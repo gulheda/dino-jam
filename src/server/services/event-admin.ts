@@ -7,12 +7,13 @@ import {
 } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, isUniqueViolation } from "../errors";
 import { parse } from "./validation";
+import { eventColumns, type EventRow } from "./event-columns";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 async function loadManaged(db: Db | Tx, actor: Actor, eventId: string, { write = true } = {}) {
   if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();
-  const [event] = await db.select().from(events).where(eq(events.id, eventId));
+  const [event] = await db.select(eventColumns).from(events).where(eq(events.id, eventId));
   if (!event) throw new NotFoundError("Etkinlik bulunamadı.");
   if (write && event.status === "archived") throw new ConflictError("Arşivlenmiş etkinlik salt okunur.");
   return event;
@@ -68,7 +69,7 @@ const TRANSITIONS: Record<string, string[]> = { draft: ["published"], published:
 export async function setEventStatus(db: Db, actor: Actor, eventId: string, to: "draft" | "published" | "archived") {
   if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();
   await db.transaction(async (tx) => {
-    const [event] = await tx.select().from(events).where(eq(events.id, eventId)).for("update");
+    const [event] = await tx.select(eventColumns).from(events).where(eq(events.id, eventId)).for("update");
     if (!event) throw new NotFoundError("Etkinlik bulunamadı.");
     if (!TRANSITIONS[event.status]!.includes(to)) throw new ConflictError("Bu durum geçişine izin verilmiyor.");
     if (to === "published") {
@@ -84,7 +85,7 @@ export async function setEventStatus(db: Db, actor: Actor, eventId: string, to: 
   });
 }
 
-export async function publishBlockers(db: Db | Tx, event: typeof events.$inferSelect) {
+export async function publishBlockers(db: Db | Tx, event: EventRow) {
   const [{ n } = { n: 0 }] = await db.select({ n: count() }).from(eventStages).where(eq(eventStages.eventId, event.id));
   return [
     !event.applicationOpensAt || !event.applicationClosesAt ? "başvuru tarihleri" : null,

@@ -18,6 +18,8 @@ export const payoutKindEnum = pgEnum("payout_kind", ["regular", "correction"]);
 export const payoutStatusEnum = pgEnum("payout_status", ["approved", "paid"]);
 export const jamSkillEnum = pgEnum("jam_skill", ["developer", "designer", "artist", "audio"]);
 export const teamChangeEnum = pgEnum("team_change", ["generated", "moved", "removed", "added", "reset"]);
+export const taskStatusEnum = pgEnum("task_status", ["todo", "doing", "done"]);
+export const ticketStatusEnum = pgEnum("ticket_status", ["open", "answered", "closed"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -113,6 +115,8 @@ export const events = pgTable("events", {
   /** Yarışma teması: themeRevealAt'ten önce hiçbir API'de okunamaz (AT-11). */
   jamTheme: text("jam_theme"),
   themeRevealAt: timestamp("theme_reveal_at", { withTimezone: true }),
+  /** Jam bitişi; uzatmalar bunu ileri alır (FR-11.2). */
+  jamEndsAt: timestamp("jam_ends_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -378,6 +382,54 @@ export const teamChanges = pgTable("team_changes", {
   changedBy: uuid("changed_by").references(() => users.id, { onDelete: "set null" }),
   changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("team_changes_event").on(t.eventId, t.changedAt)]);
+
+/** Jam süresi uzatmaları (FR-11.2). */
+export const jamExtensions = pgTable("jam_extensions", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  minutes: integer("minutes").notNull(),
+  reason: text("reason").notNull(),
+  fromEndsAt: timestamp("from_ends_at", { withTimezone: true }).notNull(),
+  toEndsAt: timestamp("to_ends_at", { withTimezone: true }).notNull(),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [index("jam_extensions_event").on(t.eventId, t.createdAt), check("jam_extensions_positive", sql`${t.minutes} > 0`)]);
+
+/** Takım görevleri (FR-11.3). */
+export const teamTasks = pgTable("team_tasks", {
+  id: id(),
+  teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  status: taskStatusEnum("status").notNull().default("todo"),
+  assigneeId: uuid("assignee_id").references(() => users.id, { onDelete: "set null" }),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("team_tasks_team").on(t.teamId, t.createdAt)]);
+
+export const devlogs = pgTable("devlogs", {
+  id: id(),
+  teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+  body: text("body").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("devlogs_team").on(t.teamId, t.createdAt)]);
+
+export const supportTickets = pgTable("support_tickets", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  teamId: uuid("team_id").references(() => teams.id, { onDelete: "set null" }),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  status: ticketStatusEnum("status").notNull().default("open"),
+  reply: text("reply"),
+  repliedBy: uuid("replied_by").references(() => users.id, { onDelete: "set null" }),
+  repliedAt: timestamp("replied_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [index("support_tickets_event").on(t.eventId, t.status, t.createdAt)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {

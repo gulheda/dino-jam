@@ -7,6 +7,7 @@ import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
 import { issueOneTimeToken } from "./auth";
 import { getEventSettings } from "./event-settings";
 import { buildShortlist } from "./review";
+import { eventColumns, type EventRow } from "./event-columns";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Decision = "accept" | "waitlist" | "reject";
@@ -27,7 +28,7 @@ const fmtDate = (d: Date) => d.toLocaleString("tr-TR", { dateStyle: "long", time
 
 /** Etkinlik satırını kilitler: kontenjan sayımı ve yazımı bu kilit altında yapılır (AT-02). */
 async function lockEvent(tx: Tx, eventId: string) {
-  const [ev] = await tx.select().from(events).where(eq(events.id, eventId)).for("update");
+  const [ev] = await tx.select(eventColumns).from(events).where(eq(events.id, eventId)).for("update");
   if (!ev) throw new NotFoundError("Etkinlik bulunamadı.");
   if (ev.status === "archived") throw new ConflictError("Arşivlenmiş etkinlikte karar verilemez.");
   return ev;
@@ -40,7 +41,7 @@ async function filledCount(tx: Tx, eventId: string) {
 }
 
 /** Kabul: hesap + katılımcı rolü + (gerekirse) aktivasyon + e-posta. Kilit altında çağrılır. */
-async function acceptLocked(tx: Tx, ev: typeof events.$inferSelect, app: typeof applications.$inferSelect, actorId: string | null, now: Date, invited: boolean) {
+async function acceptLocked(tx: Tx, ev: EventRow, app: typeof applications.$inferSelect, actorId: string | null, now: Date, invited: boolean) {
   if (await filledCount(tx, ev.id) >= ev.quota) throw new ConflictError("Kontenjan dolu; önce bir yer boşalmalı.");
   const { confirmationDays } = (await getEventSettings(tx as unknown as Db, ev.id)).selection;
   const deadline = new Date(now.getTime() + confirmationDays * DAY);
@@ -58,7 +59,7 @@ async function acceptLocked(tx: Tx, ev: typeof events.$inferSelect, app: typeof 
 }
 
 /** Boşalan yerlere sıradaki yedekleri davet eder (FR-05.4). Kilit altında çağrılır. */
-async function inviteNext(tx: Tx, ev: typeof events.$inferSelect, now: Date) {
+async function inviteNext(tx: Tx, ev: EventRow, now: Date) {
   let invited = 0;
   while (await filledCount(tx, ev.id) < ev.quota) {
     const [next] = await tx.select().from(applications)
@@ -71,7 +72,7 @@ async function inviteNext(tx: Tx, ev: typeof events.$inferSelect, now: Date) {
   return invited;
 }
 
-async function decideLocked(tx: Tx, ev: typeof events.$inferSelect, app: typeof applications.$inferSelect, actorId: string, decision: Decision, now: Date) {
+async function decideLocked(tx: Tx, ev: EventRow, app: typeof applications.$inferSelect, actorId: string, decision: Decision, now: Date) {
   if (!(OPEN as readonly string[]).includes(app.status)) throw new ConflictError("Bu başvuru için karar zaten verilmiş.");
   if (decision === "accept") return acceptLocked(tx, ev, app, actorId, now, false);
   if (decision === "waitlist") {
@@ -146,7 +147,7 @@ export async function expireInvitations(db: Db, now = new Date()) {
   let n = 0;
   for (const d of due) {
     n += await db.transaction(async (tx) => {
-      const ev = await tx.select().from(events).where(eq(events.id, d.eventId)).for("update").then((r) => r[0]!);
+      const ev = await tx.select(eventColumns).from(events).where(eq(events.id, d.eventId)).for("update").then((r) => r[0]!);
       const [done] = await tx.update(applications).set({ status: "declined" })
         .where(and(eq(applications.id, d.id), eq(applications.status, "accepted"), lte(applications.confirmDeadline, now))).returning({ id: applications.id });
       if (!done) return 0;
@@ -204,7 +205,7 @@ export async function retryEmail(db: Db, actor: Actor, outboxId: string, now = n
 /** SCR-23: doluluk ve kararlı başvurular; her biri için son e-postanın durumu. Öğrenci no / e-posta yok. */
 export async function listAdmissions(db: Db, actor: Actor, eventId: string) {
   if (!can(actor, "application.read", { eventId })) throw new ForbiddenError();
-  const [ev] = await db.select().from(events).where(eq(events.id, eventId));
+  const [ev] = await db.select(eventColumns).from(events).where(eq(events.id, eventId));
   if (!ev) throw new NotFoundError("Etkinlik bulunamadı.");
   const rows = await db.select({
     id: applications.id, fullName: applications.fullName, department: applications.department, classYear: applications.classYear,

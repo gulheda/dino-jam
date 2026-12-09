@@ -10,6 +10,7 @@ import { githubLogin } from "./github";
 import { enqueueJob } from "./jobs";
 import { getStore, type BlobStore } from "../storage";
 import { applicationInput, buildExtraSchema, type ApplicationInput, type FormFieldDef } from "./application.schema";
+import { eventColumns } from "./event-columns";
 
 const INVALID = "Formda düzeltilmesi gereken alanlar var.";
 
@@ -46,7 +47,7 @@ export async function submitApplication(db: Db, raw: ApplicationInput, { transcr
   if (!parsed.success) Object.assign(fields, parsed.error.flatten().fieldErrors);
 
   const eventId = parsed.success ? parsed.data.eventId : typeof raw.eventId === "string" ? raw.eventId : "";
-  const [event] = /^[0-9a-f-]{36}$/i.test(eventId) ? await db.select().from(events).where(eq(events.id, eventId)) : [];
+  const [event] = /^[0-9a-f-]{36}$/i.test(eventId) ? await db.select(eventColumns).from(events).where(eq(events.id, eventId)) : [];
   if (!event || event.status !== "published") throw new NotFoundError("Etkinlik bulunamadı.");
   if (!isOpen(event, now)) throw new ConflictError("Bu etkinliğin başvuru dönemi açık değil.");
 

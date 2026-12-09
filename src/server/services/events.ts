@@ -6,7 +6,7 @@ import { announcements, auditLogs, eventFaqs, eventStages, eventThemes, events }
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
 import { validateThemeTokens } from "./theme.schema";
 
-/** Vitrine açık etkinlik alanları. jamTheme burada bilerek yok (AT-11). */
+/** Vitrine açık etkinlik alanları. Jam teması burada bilerek yok (AT-11). */
 const publicEventColumns = {
   id: events.id, slug: events.slug, name: events.name, year: events.year, status: events.status,
   tagline: events.tagline, quota: events.quota, applicationOpensAt: events.applicationOpensAt,

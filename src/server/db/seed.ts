@@ -23,7 +23,7 @@ export async function seedIfEmpty(db: Db, now = new Date()) {
     const [ev] = await db.insert(events).values({
       slug: s.slug, name: s.name, year: s.year, status: s.status, tagline: s.tagline, quota: 40,
       applicationOpensAt: at(s.base - 5), applicationClosesAt: at(s.base + 12),
-      jamStartsAt: at(s.base + 45), themeRevealAt: at(s.base + 45), jamTheme: "Gizli tema",
+      jamStartsAt: at(s.base + 45), jamEndsAt: at(s.base + 47), themeRevealAt: at(s.base + 45), jamTheme: "Gizli tema",
     }).returning();
     const [theme] = await db.insert(eventThemes).values({ eventId: ev!.id, version: 1, tokens: { "color-accent-glow": s.glow } }).returning();
     await db.update(events).set({ currentThemeId: theme!.id }).where(eqId(ev!.id));

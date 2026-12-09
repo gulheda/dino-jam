@@ -8,6 +8,7 @@ import { getEventSettings, type EventSettings } from "./event-settings";
 import { githubLogin } from "./github";
 import { enqueueJob } from "./jobs";
 import { parse } from "./validation";
+import { eventColumns } from "./event-columns";
 
 type Criteria = EventSettings["review"]["criteria"];
 export type GithubState = "none" | "pending" | "retrying" | "failed" | "ok";
@@ -21,7 +22,7 @@ export const weighted = (scores: Record<string, number>, criteria: Criteria) =>
   criteria.reduce((sum, c) => sum + ((scores[c.name] ?? 0) / 10) * c.weight, 0);
 
 async function eventOf(db: Db, eventId: string) {
-  const [ev] = await db.select().from(events).where(eq(events.id, eventId));
+  const [ev] = await db.select(eventColumns).from(events).where(eq(events.id, eventId));
   if (!ev) throw new NotFoundError("Etkinlik bulunamadı.");
   return ev;
 }

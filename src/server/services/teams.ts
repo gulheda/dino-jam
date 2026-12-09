@@ -14,7 +14,7 @@ const isParticipant = (actor: Actor, eventId: string) => actor.roles.some((r) =>
 const reason = (raw: unknown) => parse(reasonInput, raw, "Gerekçe gerekli.");
 
 async function lockEvent(tx: Tx, eventId: string) {
-  const [ev] = await tx.select({ id: events.id, status: events.status }).from(events).where(eq(events.id, eventId)).for("update");
+  const [ev] = await tx.select({ id: events.id, status: events.status, jamStartsAt: events.jamStartsAt }).from(events).where(eq(events.id, eventId)).for("update");
   if (!ev) throw new NotFoundError("Etkinlik bulunamadı.");
   if (ev.status === "archived") throw new ConflictError("Arşivlenmiş etkinlikte takım değiştirilemez.");
   return ev;
@@ -92,11 +92,13 @@ export async function commitTeams(db: Db, actor: Actor, eventId: string, seed: n
   });
 }
 
-export async function resetTeams(db: Db, actor: Actor, eventId: string, rawReason: unknown) {
+export async function resetTeams(db: Db, actor: Actor, eventId: string, rawReason: unknown, now = new Date()) {
   if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();
   const why = reason(rawReason);
   return db.transaction(async (tx) => {
-    await lockEvent(tx, eventId);
+    const ev = await lockEvent(tx, eventId);
+    // Görevler ve devloglar takımla birlikte silinir; jam başladıktan sonra sıfırlama kapalı.
+    if (ev.jamStartsAt && now >= ev.jamStartsAt) throw new ConflictError("Jam başladı; takımlar artık sıfırlanamaz. Tek tek taşıyabilirsin.");
     const ts = await tx.select({ id: teams.id }).from(teams).where(eq(teams.eventId, eventId));
     if (!ts.length) throw new ConflictError("Sıfırlanacak takım yok.");
     await tx.delete(teams).where(eq(teams.eventId, eventId));
