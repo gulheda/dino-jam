@@ -121,6 +121,22 @@ export const eventStages = pgTable("event_stages", {
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
 }, (t) => [uniqueIndex("event_stage_position").on(t.eventId, t.position)]);
 
+/** Etkinlik bazlı yapılandırma (FR-20.1). Değer eventSettingsSchema ile doğrulanır. */
+export const eventSettings = pgTable("event_settings", {
+  eventId: uuid("event_id").primaryKey().references(() => events.id, { onDelete: "cascade" }),
+  settings: jsonb("settings").$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: uuid("updated_by").references(() => users.id),
+});
+
+export const eventFaqs = pgTable("event_faqs", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
+  question: text("question").notNull(),
+  answer: text("answer").notNull(),
+}, (t) => [uniqueIndex("event_faq_position").on(t.eventId, t.position)]);
+
 export const announcements = pgTable("announcements", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),

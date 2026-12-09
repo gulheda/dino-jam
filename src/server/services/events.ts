@@ -2,8 +2,9 @@ import { and, asc, desc, eq, isNotNull, lte, max } from "drizzle-orm";
 import type { Actor } from "../auth/can";
 import { can } from "../auth/can";
 import type { Db } from "../db/client";
-import { announcements, auditLogs, eventStages, eventThemes, events } from "../db/schema";
-import { ForbiddenError, NotFoundError } from "../errors";
+import { announcements, auditLogs, eventFaqs, eventStages, eventThemes, events } from "../db/schema";
+import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
+import { validateThemeTokens } from "./theme.schema";
 
 /** Vitrine açık etkinlik alanları. jamTheme burada bilerek yok (AT-11). */
 const publicEventColumns = {
@@ -19,9 +20,9 @@ export type PublicEvent = Awaited<ReturnType<typeof getLandingData>>["event"];
 export async function getLandingData(db: Db, now = new Date()) {
   const [event] = await db.select(publicEventColumns).from(events)
     .where(eq(events.status, "published")).orderBy(desc(events.year)).limit(1);
-  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [] };
+  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [] };
 
-  const [stages, news, theme, archived] = await Promise.all([
+  const [stages, news, theme, archived, faqs] = await Promise.all([
     db.select().from(eventStages).where(eq(eventStages.eventId, event.id)).orderBy(asc(eventStages.position)),
     db.select({ id: announcements.id, title: announcements.title, publishedAt: announcements.publishedAt })
       .from(announcements)
@@ -30,6 +31,8 @@ export async function getLandingData(db: Db, now = new Date()) {
     event.currentThemeId ? getThemeById(db, event.currentThemeId) : Promise.resolve(null),
     db.select({ slug: events.slug, name: events.name, year: events.year }).from(events)
       .where(eq(events.status, "archived")).orderBy(desc(events.year)),
+    db.select({ question: eventFaqs.question, answer: eventFaqs.answer }).from(eventFaqs)
+      .where(eq(eventFaqs.eventId, event.id)).orderBy(asc(eventFaqs.position)),
   ]);
 
   const candidates = [
@@ -39,7 +42,7 @@ export async function getLandingData(db: Db, now = new Date()) {
   ].filter((c): c is { label: string; at: Date } => !!c.at && c.at > now)
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 
-  return { event, stages, news, theme, archived, nextMilestone: candidates[0] ?? null };
+  return { event, stages, news, theme, archived, faqs, nextMilestone: candidates[0] ?? null };
 }
 
 export async function getThemeById(db: Db, themeId: string) {
@@ -51,14 +54,16 @@ export async function getThemeById(db: Db, themeId: string) {
  * Yeni tema sürümü yayımlar. Eski sürümler değiştirilmez; yalnızca bu etkinliğin
  * currentThemeId'si yeni sürüme taşınır. Başka etkinlikler etkilenmez (AT-20).
  */
-export async function publishThemeVersion(db: Db, actor: Actor, eventId: string, tokens: Record<string, string>) {
+export async function publishThemeVersion(db: Db, actor: Actor, eventId: string, tokens: Record<string, unknown>) {
   if (!can(actor, "event.theme.publish", { eventId })) throw new ForbiddenError();
+  const clean = validateThemeTokens(tokens);
   return db.transaction(async (tx) => {
-    const [event] = await tx.select({ id: events.id }).from(events).where(eq(events.id, eventId)).for("update");
+    const [event] = await tx.select({ id: events.id, status: events.status }).from(events).where(eq(events.id, eventId)).for("update");
     if (!event) throw new NotFoundError("Etkinlik bulunamadı.");
+    if (event.status === "archived") throw new ConflictError("Arşivlenmiş etkinliğin teması değiştirilemez.");
     const [{ v } = { v: 0 }] = await tx.select({ v: max(eventThemes.version) }).from(eventThemes)
       .where(eq(eventThemes.eventId, eventId));
-    const [theme] = await tx.insert(eventThemes).values({ eventId, version: (v ?? 0) + 1, tokens }).returning();
+    const [theme] = await tx.insert(eventThemes).values({ eventId, version: (v ?? 0) + 1, tokens: clean }).returning();
     await tx.update(events).set({ currentThemeId: theme!.id }).where(eq(events.id, eventId));
     await tx.insert(auditLogs).values({
       actorId: actor.userId, eventId, action: "theme.publish", entity: "event_theme", entityId: theme!.id,

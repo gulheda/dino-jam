@@ -1,0 +1,66 @@
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { can, type Actor } from "../auth/can";
+import type { Db } from "../db/client";
+import { auditLogs, eventSettings, events } from "../db/schema";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
+import { validateCriteriaWeights } from "./jury-criteria";
+import { parse } from "./validation";
+
+const int = (min: number, max: number) => z.coerce.number().int("Tam sayı olmalı.").min(min, `En az ${min}.`).max(max, `En fazla ${max}.`);
+
+/** Etkinlik bazlı ayarlar (FR-20.1). Sonraki modüller sabit değer yerine buradan okur. */
+export const SETTINGS_SCHEMA = {
+  selection: z.object({
+    priorityClassYears: z.array(int(1, 6)).max(6),
+    classYearBonus: int(0, 100), previousRejectBonus: int(0, 100), waitlistSize: int(0, 200), confirmationDays: int(1, 30),
+  }),
+  attendance: z.object({ thresholdPercent: int(0, 100), qrTtlSeconds: int(10, 600) }),
+  teams: z.object({ minSize: int(1, 10), maxSize: int(1, 10) }).refine((t) => t.minSize <= t.maxSize, { message: "En az kişi sayısı en çoktan büyük olamaz.", path: ["minSize"] }),
+  creativeInputs: z.object({ perTeam: int(0, 20) }),
+  payouts: z.object({ instructorHourly: int(0, 100000), assistantHourly: int(0, 100000) }),
+  jury: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(12) }),
+  certificates: z.object({ minAttendancePercent: int(0, 100), requireSubmission: z.boolean() }),
+} as const;
+
+export type SettingsSection = keyof typeof SETTINGS_SCHEMA;
+export type EventSettings = { [K in SettingsSection]: z.output<(typeof SETTINGS_SCHEMA)[K]> };
+
+export const DEFAULT_SETTINGS: EventSettings = {
+  selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3 },
+  attendance: { thresholdPercent: 70, qrTtlSeconds: 30 },
+  teams: { minSize: 3, maxSize: 5 },
+  creativeInputs: { perTeam: 3 },
+  payouts: { instructorHourly: 750, assistantHourly: 400 },
+  jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }] },
+  certificates: { minAttendancePercent: 70, requireSubmission: true },
+};
+
+/** Kayıtlı değerler varsayılanlarla birleştirilir; bozuk bölüm varsayılana düşer (şema evrimi migrasyonsuz). */
+export async function getEventSettings(db: Db, eventId: string): Promise<EventSettings> {
+  const [row] = await db.select({ settings: eventSettings.settings }).from(eventSettings).where(eq(eventSettings.eventId, eventId));
+  const out = structuredClone(DEFAULT_SETTINGS) as Record<SettingsSection, unknown>;
+  for (const key of Object.keys(SETTINGS_SCHEMA) as SettingsSection[]) {
+    const r = SETTINGS_SCHEMA[key].safeParse(row?.settings?.[key]);
+    if (r.success) out[key] = r.data;
+  }
+  return out as EventSettings;
+}
+
+export async function updateEventSettings<K extends SettingsSection>(db: Db, actor: Actor, eventId: string, section: K, raw: unknown) {
+  if (!Object.hasOwn(SETTINGS_SCHEMA, section)) throw new ValidationError("Bilinmeyen ayar bölümü.");
+  if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();
+  const [event] = await db.select({ status: events.status }).from(events).where(eq(events.id, eventId));
+  if (!event) throw new NotFoundError("Etkinlik bulunamadı.");
+  if (event.status === "archived") throw new ConflictError("Arşivlenmiş etkinliğin ayarları değiştirilemez.");
+  const value = parse(SETTINGS_SCHEMA[section] as z.ZodType, raw, "Ayarlarda düzeltilmesi gereken alanlar var.");
+  if (section === "jury") validateCriteriaWeights((value as EventSettings["jury"]).criteria);
+
+  await db.transaction(async (tx) => {
+    const [cur] = await tx.select({ settings: eventSettings.settings }).from(eventSettings).where(eq(eventSettings.eventId, eventId)).for("update");
+    const settings = { ...(cur?.settings ?? {}), [section]: value };
+    await tx.insert(eventSettings).values({ eventId, settings, updatedBy: actor.userId })
+      .onConflictDoUpdate({ target: eventSettings.eventId, set: { settings, updatedBy: actor.userId, updatedAt: new Date() } });
+    await tx.insert(auditLogs).values({ actorId: actor.userId, eventId, action: "event.settings_updated", entity: "event", entityId: eventId, data: { section } });
+  });
+}
