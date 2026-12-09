@@ -19,6 +19,7 @@ export const SETTINGS_SCHEMA = {
   teams: z.object({ minSize: int(1, 10), maxSize: int(1, 10) }).refine((t) => t.minSize <= t.maxSize, { message: "En az kişi sayısı en çoktan büyük olamaz.", path: ["minSize"] }),
   creativeInputs: z.object({ perTeam: int(0, 20) }),
   payouts: z.object({ instructorHourly: int(0, 100000), assistantHourly: int(0, 100000) }),
+  review: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(8) }),
   jury: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(12) }),
   certificates: z.object({ minAttendancePercent: int(0, 100), requireSubmission: z.boolean() }),
 } as const;
@@ -32,6 +33,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   teams: { minSize: 3, maxSize: 5 },
   creativeInputs: { perTeam: 3 },
   payouts: { instructorHourly: 750, assistantHourly: 400 },
+  review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },
   jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }] },
   certificates: { minAttendancePercent: 70, requireSubmission: true },
 };
@@ -54,7 +56,7 @@ export async function updateEventSettings<K extends SettingsSection>(db: Db, act
   if (!event) throw new NotFoundError("Etkinlik bulunamadı.");
   if (event.status === "archived") throw new ConflictError("Arşivlenmiş etkinliğin ayarları değiştirilemez.");
   const value = parse(SETTINGS_SCHEMA[section] as z.ZodType, raw, "Ayarlarda düzeltilmesi gereken alanlar var.");
-  if (section === "jury") validateCriteriaWeights((value as EventSettings["jury"]).criteria);
+  if (section === "jury" || section === "review") validateCriteriaWeights((value as EventSettings["jury"]).criteria);
 
   await db.transaction(async (tx) => {
     const [cur] = await tx.select({ settings: eventSettings.settings }).from(eventSettings).where(eq(eventSettings.eventId, eventId)).for("update");

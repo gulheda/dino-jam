@@ -6,6 +6,8 @@ import type { Db } from "../db/client";
 import { applications, auditLogs, emailOutbox, eventFormFields, eventStages, events, files } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError, isUniqueViolation } from "../errors";
 import { validatePdf } from "../files/pdf";
+import { githubLogin } from "./github";
+import { enqueueJob } from "./jobs";
 import { getStore, type BlobStore } from "../storage";
 import { applicationInput, buildExtraSchema, type ApplicationInput, type FormFieldDef } from "./application.schema";
 
@@ -81,6 +83,8 @@ export async function submitApplication(db: Db, raw: ApplicationInput, { transcr
         ...base, githubUrl: input.githubUrl ?? null, extra: cleanExtra, transcriptFileId: file!.id,
         kvkkConsentAt: now, trackingTokenHash: tokenHash(trackingToken),
       }).returning({ id: applications.id, status: applications.status });
+      const login = githubLogin(input.githubUrl);
+      if (login) await enqueueJob(tx, "github.fetch", { applicationId: app!.id, login }, now);
       await tx.insert(emailOutbox).values({
         toAddress: input.email, template: "application_received",
         payload: { name: input.fullName, event: event.name, link: `/lobi/basvuru?k=${trackingToken}` },

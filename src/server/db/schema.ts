@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid,
+  boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", [
@@ -9,6 +9,7 @@ export const roleEnum = pgEnum("role", [
 export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "archived"]);
 export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);
 export const outboxStatusEnum = pgEnum("outbox_status", ["pending", "sent", "failed"]);
+export const jobStatusEnum = pgEnum("job_status", ["pending", "done", "failed"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -171,6 +172,28 @@ export const applications = pgTable("applications", {
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("application_event_student").on(t.eventId, t.studentNo)]);
 
+/** Organizatörün bağımsız aday puanı (FR-04.2). */
+export const applicationReviews = pgTable("application_reviews", {
+  id: id(),
+  applicationId: uuid("application_id").notNull().references(() => applications.id, { onDelete: "cascade" }),
+  reviewerId: uuid("reviewer_id").notNull().references(() => users.id),
+  scores: jsonb("scores").$type<Record<string, number>>().notNull(),
+  note: text("note"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("review_application_reviewer").on(t.applicationId, t.reviewerId)]);
+
+/** GitHub profil özeti (FR-04.4); arka plan işiyle doldurulur. */
+export const githubSnapshots = pgTable("github_snapshots", {
+  applicationId: uuid("application_id").primaryKey().references(() => applications.id, { onDelete: "cascade" }),
+  login: text("login").notNull(),
+  publicRepos: integer("public_repos").notNull(),
+  followers: integer("followers").notNull(),
+  accountCreatedAt: timestamp("account_created_at", { withTimezone: true }),
+  topLanguages: jsonb("top_languages").$type<string[]>().notNull().default([]),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Etkinlik bazlı başvuru formu alanları (FR-03.4). Düzenleme ekranı FEAT-03. */
 export const eventFormFields = pgTable("event_form_fields", {
   id: id(),
@@ -195,6 +218,19 @@ export const files = pgTable("files", {
   sha256: text("sha256").notNull(),
   createdAt: createdAt(),
 });
+
+// ── Arka plan işleri ─────────────────────────────────────
+export const jobs = pgTable("jobs", {
+  id: id(),
+  type: text("type").notNull(),
+  payload: jsonb("payload").$type<Record<string, string>>().notNull(),
+  status: jobStatusEnum("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+  lastError: text("last_error"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("jobs_status_run_at").on(t.status, t.runAt)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {
