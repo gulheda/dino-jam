@@ -74,5 +74,10 @@ export function getDb(): Promise<Db> {
       });
     }
   }
-  return globalForDb.__dinoDb;
+  // Başarısız açılış önbellekte kalmasın: sonraki istek yeniden dener (yoksa sunucu yeniden başlatılana dek her istek hata verir).
+  const current = globalForDb.__dinoDb;
+  current.catch(() => {
+    if (globalForDb.__dinoDb === current) globalForDb.__dinoDb = undefined;
+  });
+  return current;
 }
