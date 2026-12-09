@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { decideAction } from "@/app/actions/admission";
 import { saveReviewAction } from "@/app/actions/review";
 import { ReviewScores } from "@/components/admin/ReviewScores";
-import { ActionForm, SubmitButton, TextAreaField } from "@/components/ui/Form";
+import { ActionForm, CheckField, SubmitButton, TextAreaField } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { APP_STATUS } from "@/lib/application-status";
 import { shortDate } from "@/lib/format";
+import { can } from "@/server/auth/can";
 import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { getApplicationForm } from "@/server/services/application";
 import { getCandidate, listCandidates } from "@/server/services/review";
-import { APP_STATUS } from "../page";
 
 export const metadata: Metadata = { title: "Aday kartı" };
 export const dynamic = "force-dynamic";
@@ -81,6 +83,23 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
               </ActionForm>
             ) : <p className="field__help">Bu etkinlikte puan verme yetkin yok (yalnızca organizatörler puanlar).</p>}
           </HudCard>
+          {can(s.actor, "application.decide", { eventId: id }) && (
+            <HudCard title="Karar">
+              {["submitted", "under_review", "waitlisted"].includes(c.status) ? (
+                <div className="decision">
+                  <p className="field__help">Kabul hesap açar ve davetiye gönderir; kontenjan doluysa kabul edilemez.{c.status === "waitlisted" && " Aday şu an yedek listesinde."}</p>
+                  <div className="decision__row">
+                    <ActionForm action={decideAction} hidden={{ applicationId: c.id, eventId: id, decision: "accept" }} className="inline-form"><SubmitButton pendingText="Kabul ediliyor…">Kabul et</SubmitButton></ActionForm>
+                    {c.status !== "waitlisted" && <ActionForm action={decideAction} hidden={{ applicationId: c.id, eventId: id, decision: "waitlist" }} className="inline-form"><SubmitButton variant="secondary" pendingText="…">Yedeğe al</SubmitButton></ActionForm>}
+                  </div>
+                  <ActionForm action={decideAction} hidden={{ applicationId: c.id, eventId: id, decision: "reject" }} className="decision__reject">
+                    <CheckField name="confirm" label="Bu adayı reddetmek istediğimi onaylıyorum" />
+                    <SubmitButton variant="danger" pendingText="…">Reddet</SubmitButton>
+                  </ActionForm>
+                </div>
+              ) : <p className="field__help">Karar verildi: <strong>{l}</strong>. Davet ve e-posta durumu <Link href={`/yonetim/etkinlikler/${id}/kabul`}>Kabul</Link> sekmesinde.</p>}
+            </HudCard>
+          )}
         </div>
       </div>
     </div>

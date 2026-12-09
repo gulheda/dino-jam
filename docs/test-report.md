@@ -1,5 +1,20 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-05 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 21 dosya, 106 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-02 | `AT-02-quota-lock.test.ts` | İki organizatör son yeri aynı anda verince biri 409 alır; onaylamış katılımcı kontenjandan sayılır; on paralel kabul isteğinde doluluk 5'te kalır. Kilit: `SELECT … FOR UPDATE` etkinlik satırı. PGlite tek bağlantılı olduğu için gerçek eş zamanlılık Postgres'te ayrıca doğrulanmalı. | geçti |
+| AT-04 | `AT-04-email-failure.test.ts` | SMTP hata verirken kabul ve hesap korunur; e-posta 1 dk sonraya planlanır, vakti gelmeden denenmez, 5. denemede `failed`; jüri yeniden gönderemez; organizatör yeniden sıraya alır, taşıyıcı dönünce `sent`. | geçti |
+| AT-05 | `AT-05-one-time-token.test.ts` | Ek: kabulde açılan hesap aktivasyondan önce giriş yapamaz; bağlantı bir kez şifre belirler, ikinci kullanım reddedilir; sonra giriş yapılır. | geçti |
+| FR-05.1–05.5 | `admission.test.ts` | Kabul: hesap, katılımcı rolü, aktivasyon, son onay tarihi (ayar: 3 gün), denetim kaydı; şifreli eski kullanıcıya yeni aktivasyon yok; jüri ve başka etkinliğin organizatörü 403; yedek sırası artar; ret e-postası; "katılmıyorum" sıradaki yedeği davet eder, ikinci yanıt 409; süre geçince yanıt 409; süresi dolan davet düşer, yerine yedek davet edilir; asil listeyi uygula puansızlara dokunmaz, ikinci uygulama boş, arşiv 409. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite): Kabul sekmesi; başarısız e-postayı yeniden dene → SIRADA; "2 kabul, 1 yedek: uygula" → doluluk 3/3; Lobi davetiye kartı; "Katılamıyorum" onay kutusu ister, sonra VAZGEÇİLDİ ve sıradaki yedek "Yedekten davet" ile kabul edilir; "Katılıyorum" → ONAYLADI; dolu kontenjana kabul "Kontenjan dolu"; aday kartından ret; jüri sayfayı göremez; 390 px'te Kabul ve Lobi taşmaz.
+
+Açık not: Üretimde SMTP taşıyıcısı yok; e-postalar kuyrukta bekler, gönderilmiş sayılmaz (FEAT-22). Başarı mesajı form kaybolunca gösterilmez; durum değişikliği sayfada görünür.
+
 ## 2026-12-09 · FEAT-04 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 18 dosya, 91 test, tümü geçti. Production build geçti.

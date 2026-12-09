@@ -53,7 +53,7 @@
       "title": "Başvuru durumu (Lobi)",
       "source": "code",
       "route": "/lobi/basvuru",
-      "status": "kodlandı (katılım onayı FEAT-05)"
+      "status": "kodlandı"
     },
     {
       "id": "SCR-21",
@@ -74,6 +74,13 @@
       "title": "Aday değerlendirme (sıralama + aday kartı)",
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/adaylar",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-23",
+      "title": "Kabul ve davet yönetimi (e-posta durumu)",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/kabul",
       "status": "kodlandı"
     }
   ]

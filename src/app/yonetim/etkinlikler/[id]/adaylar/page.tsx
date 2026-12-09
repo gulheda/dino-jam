@@ -4,7 +4,8 @@ import { refreshGithubAction } from "@/app/actions/review";
 import { Dino } from "@/components/ui/Dino";
 import { ActionForm, SubmitButton } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
-import { StatusBadge, type Status } from "@/components/ui/StatusBadge";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { APP_STATUS } from "@/lib/application-status";
 import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
@@ -14,10 +15,6 @@ import { buildShortlist, listCandidates, type CandidateFilter, type GithubState 
 export const metadata: Metadata = { title: "Aday değerlendirme" };
 export const dynamic = "force-dynamic";
 
-export const APP_STATUS: Record<string, [Status, string]> = {
-  submitted: ["pending", "BEKLİYOR"], under_review: ["upcoming", "İNCELENİYOR"], accepted: ["approved", "KABUL"],
-  waitlisted: ["upcoming", "YEDEK"], rejected: ["rejected", "RET"], confirmed: ["done", "ONAYLADI"], declined: ["locked", "VAZGEÇTİ"],
-};
 const GH: Record<GithubState, string> = { none: "—", pending: "sırada", retrying: "alınamadı, yeniden denenecek", failed: "alınamadı", ok: "" };
 const fmt = (n: number | null) => (n === null ? "—" : n.toString().replace(".", ","));
 

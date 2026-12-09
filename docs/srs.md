@@ -151,9 +151,9 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT | Beklenen davranış | FR / NFR | Test dosyası | Durum |
 | --- | --- | --- | --- | --- |
 | AT-01 | Mükerrer başvuru reddi | FR-03.2 | `tests/acceptance/AT-01-duplicate-application.test.ts` | geçti |
-| AT-02 | Eş zamanlı kabul kotayı aşmaz | FR-05.1 | — | yok |
+| AT-02 | Eş zamanlı kabul kotayı aşmaz | FR-05.1 | `tests/acceptance/AT-02-quota-lock.test.ts` | geçti (PGlite; Postgres'te tekrar) |
 | AT-03 | Önceki yıl reddedilen önceliklenir | FR-04.3 | `tests/acceptance/AT-03-previous-rejection-priority.test.ts` | geçti |
-| AT-04 | E-posta hatasında kabul korunur | FR-05.3 | — | yok |
+| AT-04 | E-posta hatasında kabul korunur | FR-05.3 | `tests/acceptance/AT-04-email-failure.test.ts` | geçti |
 | AT-05 | Geçici kimlik ikinci kez kullanılamaz | FR-05.2, NFR-SEC.3 | `tests/acceptance/AT-05-one-time-token.test.ts` | geçti (2026-12-09) |
 | AT-06 | Başkasının transkriptine 403 | FR-01.2, NFR-SEC.6 | `tests/acceptance/AT-06-transcript-access.test.ts` | geçti (2026-12-09) |
 | AT-07 | Yetkisiz etkinlik verisine erişim reddi | FR-01.2, NFR-SEC.4 | `tests/acceptance/AT-07-event-scoped-access.test.ts`, `tests/unit/can.test.ts` | geçti (2026-12-09) |

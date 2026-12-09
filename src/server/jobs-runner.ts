@@ -1,11 +1,25 @@
 import { getDb } from "./db/client";
+import { deliverOutbox, devTransport, expireInvitations, type MailTransport } from "./services/admission";
 import { httpGithubClient } from "./services/github";
 import { runPendingJobs } from "./services/jobs";
 
-/** Uygulama içinden kuyruğu bir kez işletir; hata asla çağırana sızmaz. */
+/**
+ * Üretimde SMTP adaptörü gelene kadar (FEAT-22) e-postalar kuyrukta bekler; gönderilmiş sayılmaz.
+ * Geliştirmede taşıyıcı e-postayı gönderilmiş sayar, içerik /dev/posta'da görünür.
+ */
+function mailTransport(): MailTransport | null {
+  return process.env.NODE_ENV === "production" ? null : devTransport;
+}
+
+/** Kuyrukları bir kez işletir: GitHub işleri → süresi geçen davetler → e-posta. Hata asla çağırana sızmaz. */
 export async function kickJobs() {
   try {
-    return await runPendingJobs(await getDb(), { github: httpGithubClient() });
+    const db = await getDb();
+    const github = await runPendingJobs(db, { github: httpGithubClient() });
+    const expired = await expireInvitations(db);
+    const transport = mailTransport();
+    const mail = transport ? await deliverOutbox(db, { transport }) : null;
+    return { ...github, expired, mail };
   } catch (err) {
     console.error("İş kuyruğu çalıştırılamadı", err instanceof Error ? err.name : "unknown");
     return null;

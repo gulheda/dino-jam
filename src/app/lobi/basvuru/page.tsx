@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { Dino } from "@/components/ui/Dino";
-import { Alert } from "@/components/ui/Form";
+import { respondAction } from "@/app/actions/admission";
+import { ActionForm, Alert, CheckField, SubmitButton } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { StatusBadge, type Status } from "@/components/ui/StatusBadge";
 import { shortDate } from "@/lib/format";
@@ -56,8 +57,31 @@ export default async function LobbyStatusPage({ searchParams }: { searchParams: 
                   ))}
                 </ol>
                 {app.resultAt && current < 2 && <p>Sonuçlar en geç <strong>{shortDate(app.resultAt)}</strong> tarihinde açıklanır.</p>}
-                {app.status === "accepted" && <p>Tebrikler! Katılımını onaylama bağlantısı e-postana gönderilecek.</p>}
+                {app.status === "waitlisted" && <p>Yedek listesindesin{app.waitlistRank ? <> · sıra <strong className="font-mono">{app.waitlistRank}</strong></> : null}. Bir yer boşalırsa sana davetiye e-postası gelir.</p>}
+                {app.status === "rejected" && <p>Bu yıl kontenjana giremedin. İlgin için teşekkürler; gelecek yıl başvurursan önceliklendirilirsin.</p>}
+                {app.status === "confirmed" && <p>Katılımın onaylandı. Hesabını davetiye e-postasındaki aktivasyon bağlantısıyla etkinleştirmeyi unutma.</p>}
+                {app.status === "declined" && <p>{app.respondedAt ? "Katılamayacağını bildirdin; yerini sıradaki arkadaşına verdik." : "Katılım onayı süresi içinde gelmediği için davetin düştü."}</p>}
               </HudCard>
+              {app.status === "accepted" && app.confirmDeadline && (
+                <HudCard active title="Davetiye" badge={<span className="badge badge--neon">KABUL</span>}>
+                  <div className="invite">
+                    {app.confirmDeadline > new Date() ? (
+                      <>
+                        <Dino pose="jump" size={112} label="Zıplayan Dino" />
+                        <p>Tebrikler {app.fullName.split(" ")[0]}! {app.eventName} kadrosundasın. Yerini korumak için katılımını onayla.</p>
+                        <p className="invite__deadline">Son onay: {shortDate(app.confirmDeadline)} · {app.confirmDeadline.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" })}</p>
+                        <div className="invite__actions">
+                          <ActionForm action={respondAction} hidden={{ k: k ?? "", answer: "yes" }} replaceOnSuccess className="inline-form"><SubmitButton pendingText="Kaydediliyor…">Katılıyorum</SubmitButton></ActionForm>
+                          <ActionForm action={respondAction} hidden={{ k: k ?? "", answer: "no" }} replaceOnSuccess className="decision__reject">
+                            <CheckField name="confirm" label="Katılamayacağımı ve yerimin yedeğe verileceğini anlıyorum" />
+                            <SubmitButton variant="secondary" pendingText="Kaydediliyor…">Katılamıyorum</SubmitButton>
+                          </ActionForm>
+                        </div>
+                      </>
+                    ) : <Alert tone="info">Onay süresi doldu. Yerin sıradaki yedeğe verilecek.</Alert>}
+                  </div>
+                </HudCard>
+              )}
             </>
           )}
         </div>
