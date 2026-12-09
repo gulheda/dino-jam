@@ -167,14 +167,25 @@ a { color: var(--color-accent-cyan); }
 @media (max-width: 700px) {
   .hero { --s: 1; height: calc(var(--scene-h) + var(--floor-h) + 150px); }
 }
-.parallax { position: absolute; inset: 0; --scroll: 0; --progress: 0; }
-.layer { position: absolute; inset: 0; will-change: transform; }
-[data-motion="on"] .layer { transform: translate3d(0, calc(var(--scroll) * var(--depth, 0) * 1px), 0); }
-.layer--sky { --depth: 0.6; background: linear-gradient(180deg, var(--color-bg-night) 0%, var(--color-bg-sky) 60%, var(--color-bg-sky-light) 100%); }
-.layer--rain { --depth: 0.45; }
-.layer--back { --depth: 0.22; }
-.layer--front { --depth: 0.1; }
-.layer--floor { --depth: 0; }
+/* 3B sahne: .hero tüm sahneye perspektif verir (imleç eğimi); her katman da kendi perspektifinde çizilir.
+   preserve-3d bilerek yok: tarayıcı katmanları derinliğe göre sıralayıp uzaktan gelen binayı opak gökyüzünün
+   arkasına saklıyordu; böylece katmanlar DOM sırasıyla üst üste biner.
+   --px/--py: imleç konumu (-1…1, ParallaxScene yumuşatarak yazar); --tilt: katmanın imleçle kayma payı. */
+.hero { perspective: 1100px; perspective-origin: 50% 62%; }
+.parallax { position: absolute; inset: 0; --scroll: 0; --progress: 0; --px: 0; --py: 0; }
+[data-motion="on"] .parallax { transform: scale(1.04) rotateX(calc(var(--py) * -1.6deg)) rotateY(calc(var(--px) * 2.4deg)); }
+.layer { position: absolute; inset: 0; will-change: transform; perspective: 1100px; perspective-origin: 50% 62%; }
+/* İmleç eğimi katmanları en çok ~46 px kaydırır ve sahneyi döndürür: kenar boşluğu görünmesin diye
+   katmanlar yanlardan taşar (yalnızca hassas işaretçide; dokunmatikte eğim yok, düzen aynı kalır). */
+@media (pointer: fine) { [data-motion="on"] .layer { inset: -24px -64px 0; } }
+[data-motion="on"] .layer {
+  transform: translate3d(calc(var(--px) * var(--tilt, 0) * -1px), calc(var(--scroll) * var(--depth, 0) * 1px + var(--py) * var(--tilt, 0) * -0.5px), 0);
+}
+.layer--sky { --depth: 0.6; --tilt: 10; background: linear-gradient(180deg, var(--color-bg-night) 0%, var(--color-bg-sky) 60%, var(--color-bg-sky-light) 100%); }
+.layer--rain { --depth: 0.45; --tilt: 16; }
+.layer--back { --depth: 0.22; --tilt: 22; }
+.layer--front { --depth: 0.1; --tilt: 38; }
+.layer--floor { --depth: 0; --tilt: 46; }
 .scene-img, .floor-img {
   position: absolute; left: 50%; translate: -50% 0;
   width: auto; max-width: none; min-width: 100%;
@@ -213,7 +224,7 @@ a { color: var(--color-accent-cyan); }
 }
 .hero__dino .dino { width: 100% !important; height: 100% !important; }
 .hero__dino .dino svg { width: 100%; height: 100%; }
-[data-motion="on"] .hero__dino { translate: calc(var(--progress) * 30vw) 0; }
+[data-motion="on"] .hero__dino { translate: calc(var(--progress) * 30vw) 0; transform: translate3d(calc(var(--px) * -44px), calc(var(--py) * -22px), 40px); }
 .hero__dino .dino--run { display: none; }
 [data-motion="on"] .parallax[data-scrolling="true"] .hero__dino .dino--idle { display: none; }
 [data-motion="on"] .parallax[data-scrolling="true"] .hero__dino .dino--run { display: inline-block; }
@@ -231,8 +242,8 @@ a { color: var(--color-accent-cyan); }
   text-align: center; animation: boot-out 160ms steps(2) both var(--boot);
 }
 @keyframes boot-out { to { opacity: 0; visibility: hidden; } }
-.splash__title { font-family: var(--font-display); font-size: clamp(3rem, 10vw, 6.5rem); line-height: 0.9; margin: 0; color: var(--color-mascot-white); text-shadow: 6px 6px 0 var(--color-mascot-ink), 0 0 32px color-mix(in srgb, var(--color-accent-cyan) 50%, transparent); animation: title-in 420ms steps(4) both; }
-@keyframes title-in { from { opacity: 0; translate: 0 16px; } }
+.splash__title { font-family: var(--font-display); font-size: clamp(3rem, 10vw, 6.5rem); line-height: 0.9; margin: 0; color: var(--color-mascot-white); text-shadow: 6px 6px 0 var(--color-mascot-ink), 0 0 32px color-mix(in srgb, var(--color-accent-cyan) 50%, transparent); animation: title-in 720ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes title-in { from { opacity: 0; transform: perspective(700px) rotateX(-80deg) translateZ(-120px); } }
 .splash__sub { font-family: var(--font-hud); font-size: 13px; color: var(--color-accent-cyan); margin: 0; letter-spacing: 0.08em; animation: fade-in 300ms ease-out both 250ms; }
 .splash__bar { width: min(460px, 80vw); height: 20px; padding: 3px; box-shadow: inset 0 0 0 2px var(--color-accent-cyan); margin-top: var(--space-6); animation: fade-in 200ms ease-out both 350ms; }
 .splash__fill { position: relative; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--color-accent-neon) 0 10px, transparent 10px 13px); animation: boot-fill 1950ms steps(20) both 400ms; }
@@ -249,17 +260,23 @@ a { color: var(--color-accent-cyan); }
 .splash__hint { font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); margin: 0; animation: fade-in 300ms ease-out both 800ms; }
 [data-intro="play"] body { overflow: hidden; }
 
-/* Sahne girişi: erime sırasında katmanlar sırayla yerine oturur. */
-[data-intro="play"] .layer--sky .stars { animation: fade-in 700ms ease-out both 2450ms; }
-[data-intro="play"] .layer--rain { animation: fade-in 800ms ease-out both 2600ms; }
-[data-intro="play"] .layer--back img { animation: rise-40 950ms cubic-bezier(0.22, 1, 0.36, 1) both 2500ms; }
-[data-intro="play"] .layer--front img { animation: rise-28 850ms cubic-bezier(0.22, 1, 0.36, 1) both 2700ms; }
+/* Sahne girişi = kamera uçuşu: erime sırasında kamera kampüse dalar; her katman kendi derinliğinden
+   yerine oturur (gök uzaktan, binalar arkadan, ön plan kameranın önünden, zemin yatık düzlemden). */
+[data-intro="play"] .parallax { animation: cam-in 1900ms cubic-bezier(0.22, 1, 0.36, 1) backwards 2450ms; }
+[data-intro="play"] .layer--sky .stars { animation: stars-in 1500ms cubic-bezier(0.22, 1, 0.36, 1) both 2500ms; }
+[data-intro="play"] .layer--rain { animation: fade-in 800ms ease-out both 2900ms; }
+[data-intro="play"] .layer--back img { animation: depth-back 1700ms cubic-bezier(0.22, 1, 0.36, 1) both 2550ms; }
+[data-intro="play"] .layer--front img { animation: depth-front 1500ms cubic-bezier(0.22, 1, 0.36, 1) both 2700ms; }
 [data-intro="play"] .layer--floor { animation: floor-on 520ms steps(6) both 2850ms, floor-hit 320ms ease-out 3900ms; }
+[data-intro="play"] .floor-img { transform-origin: 50% 100%; animation: floor-tilt 900ms cubic-bezier(0.16, 1, 0.3, 1) both 2800ms; }
+@keyframes cam-in { from { transform: scale(1.04) translateZ(-260px) rotateX(16deg) rotateY(-6deg); } }
+@keyframes stars-in { from { opacity: 0; transform: translateZ(-500px); } }
+@keyframes depth-back { from { opacity: 0; transform: translateZ(-900px) translateY(120px); } 30% { opacity: 1; } }
+@keyframes depth-front { from { opacity: 0; transform: translateZ(520px) translateY(90px); } 25% { opacity: 1; } }
+@keyframes floor-tilt { from { transform: rotateX(78deg); } }
 [data-intro="play"] .hero__dino > .dino--idle { animation: dino-drop 820ms both 3300ms; }
 [data-intro="play"] .hero__shadow { animation: shadow-grow 600ms ease-in both 3300ms; }
 @keyframes fade-in { from { opacity: 0; } }
-@keyframes rise-40 { from { opacity: 0; transform: translateY(40px); } }
-@keyframes rise-28 { from { opacity: 0; transform: translateY(28px); } }
 @keyframes floor-on { 0% { opacity: 0; } 33% { opacity: 0.7; } 50% { opacity: 0.15; } 75% { opacity: 0.8; } 100% { opacity: 1; } }
 @keyframes floor-hit { 0% { filter: brightness(1.9); } 100% { filter: brightness(1); } }
 @keyframes dino-drop {
@@ -273,7 +290,17 @@ a { color: var(--color-accent-cyan); }
 
 /* ── Logo bandı ────────────────────────────────────────── */
 .logo-band { background: var(--color-bg-night); text-align: center; padding: var(--space-7) 0 var(--space-6); }
-.logo-band__title { font-family: var(--font-display); font-size: clamp(3.5rem, 12vw, 9rem); line-height: 0.9; margin: 0; color: var(--color-mascot-white); text-shadow: 6px 6px 0 var(--color-mascot-ink), 0 0 40px color-mix(in srgb, var(--color-accent-glow) 45%, transparent); letter-spacing: 0.02em; }
+.logo-band { perspective: 900px; overflow: hidden; }
+/* Piksel kalınlık: bulanıksız, 1 px adımlı katmanlar (ön yüz beyaz, yan yüz turkuaz → mürekkep). */
+.logo-band__title { font-family: var(--font-display); font-size: clamp(3.5rem, 12vw, 9rem); line-height: 0.9; margin: 0; color: var(--color-mascot-white); letter-spacing: 0.02em;
+  text-shadow: 1px 1px 0 var(--color-accent-cyan), 2px 2px 0 var(--color-accent-cyan), 3px 3px 0 var(--color-accent-cyan-strong), 4px 4px 0 var(--color-accent-cyan-strong),
+    5px 5px 0 var(--color-mascot-ink), 6px 6px 0 var(--color-mascot-ink), 7px 7px 0 var(--color-mascot-ink), 8px 8px 0 var(--color-mascot-ink), 10px 10px 0 color-mix(in srgb, var(--color-mascot-ink) 50%, transparent),
+    0 0 40px color-mix(in srgb, var(--color-accent-glow) 45%, transparent);
+  transform-origin: 50% 80%; transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), opacity 600ms ease-out; }
+[data-motion="on"] .logo-band[data-reveal="pending"] .logo-band__title { opacity: 0; transform: rotateX(72deg) translateY(40px) translateZ(-160px); }
+[data-motion="on"] .logo-band[data-reveal="pending"] .logo-band__sub,
+[data-motion="on"] .logo-band[data-reveal="pending"] .logo-band__tagline { opacity: 0; transform: translateY(12px); }
+.logo-band__sub, .logo-band__tagline { transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1) 300ms, opacity 600ms ease-out 300ms; }
 [data-theme="paper"] .logo-band__title { color: var(--color-text); text-shadow: 6px 6px 0 var(--color-accent-cyan); }
 .logo-band__sub { font-family: var(--font-hud); color: var(--color-accent-cyan); font-size: 14px; margin: var(--space-3) 0 var(--space-1); text-transform: uppercase; }
 .logo-band__tagline { color: var(--color-text-muted); margin: 0; }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { ParallaxScene } from "@/components/scene/ParallaxScene";
 import { SceneLayers } from "@/components/scene/SceneLayers";
+import { Reveal3D } from "@/components/scene/Reveal3D";
 import { Splash } from "@/components/scene/Splash";
 import { Countdown } from "@/components/ui/Countdown";
 import { Dino } from "@/components/ui/Dino";
@@ -48,7 +49,7 @@ export default async function Home() {
           <a href="#baslat" className="hero__scroll">▼ KAYDIR</a>
         </section>
 
-        <section className="logo-band" aria-label="Etkinlik">
+        <Reveal3D className="logo-band" label="Etkinlik">
           <p className="logo-band__title" aria-hidden="true">DINO JAM</p>
           {event ? (
             <>
@@ -58,7 +59,7 @@ export default async function Home() {
           ) : (
             <p className="logo-band__tagline">Şu an açık bir etkinlik yok. Geçmiş yıllara arşivden göz atabilirsin.</p>
           )}
-        </section>
+        </Reveal3D>
 
         {event && (
           <section id="baslat" className="start">
