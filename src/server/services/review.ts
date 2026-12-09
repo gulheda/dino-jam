@@ -145,7 +145,8 @@ export async function buildShortlist(db: Db, actor: Actor, eventId: string) {
 /** Excel'in formül olarak çalıştıracağı hücreleri etkisizleştirir ve CSV için kaçışlar. */
 export function csvCell(v: string | number | null) {
   let s = v === null ? "" : typeof v === "number" ? String(v).replace(".", ",") : v;
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  // Saf sayı (ör. "-62,50") formül olamaz; Excel'de sayı kalsın.
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(,\d+)?$/.test(s)) s = `'${s}`;
   return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid,
+  boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", [
@@ -12,6 +12,10 @@ export const outboxStatusEnum = pgEnum("outbox_status", ["pending", "sent", "fai
 export const jobStatusEnum = pgEnum("job_status", ["pending", "done", "failed"]);
 export const attendanceStatusEnum = pgEnum("attendance_status", ["present", "late", "excused", "absent"]);
 export const attendanceMethodEnum = pgEnum("attendance_method", ["qr", "manual"]);
+export const workRoleEnum = pgEnum("work_role", ["instructor", "assistant_instructor"]);
+export const workStatusEnum = pgEnum("work_status", ["pending", "approved"]);
+export const payoutKindEnum = pgEnum("payout_kind", ["regular", "correction"]);
+export const payoutStatusEnum = pgEnum("payout_status", ["approved", "paid"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -291,6 +295,49 @@ export const attendanceChanges = pgTable("attendance_changes", {
   note: text("note"),
   changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ── Hakediş (FR-07) ───────────────────────────────────────
+/** Saat ücreti (kuruş). Kapsam: kişi, oturum ya da ikisi; ikisi de boşsa kullanılmaz (varsayılan ayarlardan). */
+export const payRates = pgTable("pay_rates", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  sessionId: uuid("session_id").references(() => trainingSessions.id, { onDelete: "cascade" }),
+  hourlyKurus: integer("hourly_kurus").notNull(),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [unique("pay_rates_scope").on(t.eventId, t.userId, t.sessionId).nullsNotDistinct(), check("pay_rates_positive", sql`${t.hourlyKurus} >= 0`)]);
+
+/** Eğitmenin oturumdaki gerçekleşen süresi; onaylanınca hakediş yazılır. */
+export const workLogs = pgTable("work_logs", {
+  id: id(),
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "restrict" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+  role: workRoleEnum("role").notNull(),
+  plannedMinutes: integer("planned_minutes").notNull(),
+  minutes: integer("minutes").notNull(),
+  status: workStatusEnum("status").notNull().default("pending"),
+  approvedBy: uuid("approved_by").references(() => users.id, { onDelete: "set null" }),
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("work_logs_session_user").on(t.sessionId, t.userId), check("work_logs_minutes", sql`${t.minutes} >= 0 AND ${t.minutes} <= 1440`)]);
+
+/** Hakediş: tutar ve saat ücreti onay anında dondurulur; düzeltme yeni satırdır (FR-07.2). */
+export const payouts = pgTable("payouts", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "restrict" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+  workLogId: uuid("work_log_id").notNull().references(() => workLogs.id, { onDelete: "restrict" }),
+  kind: payoutKindEnum("kind").notNull(),
+  minutes: integer("minutes").notNull(),
+  hourlyKurus: integer("hourly_kurus").notNull(),
+  amountKurus: integer("amount_kurus").notNull(),
+  status: payoutStatusEnum("status").notNull().default("approved"),
+  reason: text("reason"),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+}, (t) => [index("payouts_event_user").on(t.eventId, t.userId)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {
