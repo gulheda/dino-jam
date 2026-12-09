@@ -16,7 +16,7 @@ export const SETTINGS_SCHEMA = {
     classYearBonus: int(0, 100), previousRejectBonus: int(0, 100), waitlistSize: int(0, 200), confirmationDays: int(1, 30),
   }),
   attendance: z.object({ thresholdPercent: int(0, 100), qrTtlSeconds: int(10, 600) }),
-  teams: z.object({ minSize: int(1, 10), maxSize: int(1, 10) }).refine((t) => t.minSize <= t.maxSize, { message: "En az kişi sayısı en çoktan büyük olamaz.", path: ["minSize"] }),
+  teams: z.object({ minSize: int(1, 10), maxSize: int(1, 10), minDesigners: int(0, 5).default(1) }).refine((t) => t.minSize <= t.maxSize, { message: "En az kişi sayısı en çoktan büyük olamaz.", path: ["minSize"] }),
   creativeInputs: z.object({ perTeam: int(0, 20) }),
   payouts: z.object({ instructorHourly: int(0, 100000), assistantHourly: int(0, 100000) }),
   review: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(8) }),
@@ -30,7 +30,7 @@ export type EventSettings = { [K in SettingsSection]: z.output<(typeof SETTINGS_
 export const DEFAULT_SETTINGS: EventSettings = {
   selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3 },
   attendance: { thresholdPercent: 70, qrTtlSeconds: 30 },
-  teams: { minSize: 3, maxSize: 5 },
+  teams: { minSize: 3, maxSize: 5, minDesigners: 1 },
   creativeInputs: { perTeam: 3 },
   payouts: { instructorHourly: 750, assistantHourly: 400 },
   review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },

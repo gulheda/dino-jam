@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uniqueIndex, uuid,
+  boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", [
@@ -16,6 +16,8 @@ export const workRoleEnum = pgEnum("work_role", ["instructor", "assistant_instru
 export const workStatusEnum = pgEnum("work_status", ["pending", "approved"]);
 export const payoutKindEnum = pgEnum("payout_kind", ["regular", "correction"]);
 export const payoutStatusEnum = pgEnum("payout_status", ["approved", "paid"]);
+export const jamSkillEnum = pgEnum("jam_skill", ["developer", "designer", "artist", "audio"]);
+export const teamChangeEnum = pgEnum("team_change", ["generated", "moved", "removed", "added", "reset"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -338,6 +340,44 @@ export const payouts = pgTable("payouts", {
   createdAt: createdAt(),
   paidAt: timestamp("paid_at", { withTimezone: true }),
 }, (t) => [index("payouts_event_user").on(t.eventId, t.userId)]);
+
+// ── Takımlar (FR-10) ──────────────────────────────────────
+export const participantSkills = pgTable("participant_skills", {
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  skill: jamSkillEnum("skill").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.eventId, t.userId] })]);
+
+export const teams = pgTable("teams", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  position: integer("position").notNull(),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("teams_event_name").on(t.eventId, t.name)]);
+
+/** Bir etkinlikte herkesin tek takımı; takım alanı yetkisi her istekte buradan okunur (AT-12). */
+export const teamMembers = pgTable("team_members", {
+  teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.teamId, t.userId] }), uniqueIndex("team_members_event_user").on(t.eventId, t.userId)]);
+
+/** Takım değişiklik geçmişi (FR-10.3). Takım silinse de ad metin olarak kalır. */
+export const teamChanges = pgTable("team_changes", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  action: teamChangeEnum("action").notNull(),
+  fromTeam: text("from_team"),
+  toTeam: text("to_team"),
+  reason: text("reason"),
+  changedBy: uuid("changed_by").references(() => users.id, { onDelete: "set null" }),
+  changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("team_changes_event").on(t.eventId, t.changedAt)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {

@@ -29,7 +29,7 @@ describe("yapılandırma merkezi (FR-20.1)", () => {
   it("bir bölüm güncellenir, diğerleri varsayılanda kalır, denetim kaydı bölüm adıyla yazılır", async () => {
     await updateEventSettings(db, org, ev27, "teams", { minSize: 2, maxSize: 4 });
     const s = await getEventSettings(db, ev27);
-    expect(s.teams).toEqual({ minSize: 2, maxSize: 4 });
+    expect(s.teams).toEqual({ minSize: 2, maxSize: 4, minDesigners: 1 });
     expect(s.attendance).toEqual(DEFAULT_SETTINGS.attendance);
     const [log] = await db.select().from(auditLogs).where(eq(auditLogs.action, "event.settings_updated"));
     expect(log!.data).toEqual({ section: "teams" });

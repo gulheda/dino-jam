@@ -92,7 +92,7 @@ describe("etkinlik yönetimi (FR-02)", () => {
     const stages = await db.select().from(eventStages).where(eq(eventStages.eventId, copy.id));
     expect(stages.every((s) => s.startsAt.getUTCFullYear() === 2028)).toBe(true);
     expect((await db.select().from(eventFormFields).where(eq(eventFormFields.eventId, copy.id))).map((x) => x.key).sort()).toEqual(["discord", "laptop"]);
-    expect((await getEventSettings(db, copy.id)).teams).toEqual({ minSize: 2, maxSize: 4 });
+    expect((await getEventSettings(db, copy.id)).teams).toEqual({ minSize: 2, maxSize: 4, minDesigners: 1 });
     const theme = await getThemeById(db, row!.currentThemeId!);
     expect(theme!.version).toBe(1);
     expect(theme!.tokens["color-accent-glow"]).toBe("#FF00AA");
