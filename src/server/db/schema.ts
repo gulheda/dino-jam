@@ -79,9 +79,14 @@ export const emailOutbox = pgTable("email_outbox", {
   status: outboxStatusEnum("status").notNull().default("pending"),
   attempts: integer("attempts").notNull().default(0),
   lastError: text("last_error"),
+  /** Bir sonraki gönderim denemesi (FR-05.3). */
+  runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+  /** SCR-23'te e-posta durumunu göstermek için; sistem e-postalarında boş. */
+  eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
+  applicationId: uuid("application_id").references(() => applications.id, { onDelete: "set null" }),
   createdAt: createdAt(),
   sentAt: timestamp("sent_at", { withTimezone: true }),
-});
+}, (t) => [index("email_outbox_status_run_at").on(t.status, t.runAt), index("email_outbox_application").on(t.applicationId)]);
 
 // ── Etkinlik ve tema ──────────────────────────────────────
 export const events = pgTable("events", {
@@ -169,6 +174,13 @@ export const applications = pgTable("applications", {
   kvkkConsentAt: timestamp("kvkk_consent_at", { withTimezone: true }),
   /** Lobi takip bağlantısının SHA-256 özeti; ham değer yalnızca e-postada. */
   trackingTokenHash: text("tracking_token_hash").unique(),
+  /** Kabul/yedek/ret kararının anı (FR-05). */
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+  /** Katılım onayının son anı (FR-05.4). */
+  confirmDeadline: timestamp("confirm_deadline", { withTimezone: true }),
+  respondedAt: timestamp("responded_at", { withTimezone: true }),
+  /** Yedek sırası; 1 ilk davet edilecek yedektir. */
+  waitlistRank: integer("waitlist_rank"),
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("application_event_student").on(t.eventId, t.studentNo)]);
 

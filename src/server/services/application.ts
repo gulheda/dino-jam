@@ -104,6 +104,7 @@ export async function getApplicationStatus(db: Db, token: string | undefined | n
   if (!token) return null;
   const [row] = await db.select({
     id: applications.id, fullName: applications.fullName, status: applications.status, createdAt: applications.createdAt,
+    confirmDeadline: applications.confirmDeadline, waitlistRank: applications.waitlistRank, respondedAt: applications.respondedAt,
     eventId: events.id, eventName: events.name, eventSlug: events.slug,
   }).from(applications).innerJoin(events, eq(events.id, applications.eventId))
     .where(eq(applications.trackingTokenHash, tokenHash(token)));

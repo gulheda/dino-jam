@@ -10,7 +10,7 @@ export interface Actor {
 
 export type Action =
   | "event.read_private" | "event.manage" | "event.theme.publish"
-  | "application.read" | "application.review"
+  | "application.read" | "application.review" | "application.decide"
   | "payout.read" | "jury.score"
   | "system.manage";
 
@@ -26,6 +26,7 @@ const RULES: Record<Action, Role[]> = {
   "event.theme.publish": ["organizer", "admin"],
   "application.read": ["organizer", "admin"],
   "application.review": ["organizer"],
+  "application.decide": ["organizer", "admin"],
   "payout.read": ["organizer", "admin"],
   "jury.score": ["jury"],
   "system.manage": ["admin"],

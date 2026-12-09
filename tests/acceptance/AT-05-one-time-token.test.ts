@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "@/server/db/client";
-import { users } from "@/server/db/schema";
+import { emailOutbox, events, users } from "@/server/db/schema";
 import { InvalidTokenError, ValidationError } from "@/server/errors";
-import { consumeOneTimeToken, getSession, issueOneTimeToken, login } from "@/server/services/auth";
-import { freshDb, makeUser } from "../helpers";
+import { decide } from "@/server/services/admission";
+import { consumeOneTimeToken, getSession, issueOneTimeToken, loadActor, login } from "@/server/services/auth";
+import { freshDb, insertApplication, makeUser } from "../helpers";
 
 describe("AT-05 Geçici kimlik bilgisi ikinci kez kullanılamaz", () => {
   let db: Db;
@@ -50,5 +51,19 @@ describe("AT-05 Geçici kimlik bilgisi ikinci kez kullanılamaz", () => {
     const raw = await issueOneTimeToken(db, userId, "activation", 60 * 60 * 1000);
     await expect(consumeOneTimeToken(db, raw, "activation", { password: "kisa", confirm: "kisa" })).rejects.toBeInstanceOf(ValidationError);
     await expect(consumeOneTimeToken(db, raw, "activation", { password: "Gecerli2027x", confirm: "Gecerli2027x" })).resolves.toHaveProperty("token");
+  });
+
+  it("kabulde üretilen aktivasyon bağlantısı: kabulden önce giriş yok, bir kez şifre belirler, ikinci kez çalışmaz (FR-05.2, 05.5)", async () => {
+    const ev = (await db.select().from(events).where(eq(events.slug, "dino-jam-2027")))[0]!.id;
+    const org = await loadActor(db, (await makeUser(db, "kabul.org@balikesir.edu.tr", [{ role: "organizer", eventId: ev }])).id);
+    const app = await insertApplication(db, ev, { email: "kabul.yeni@ogr.balikesir.edu.tr" });
+    await decide(db, org, app.id, "accept");
+    await expect(login(db, { email: "kabul.yeni@ogr.balikesir.edu.tr", password: "Herhangi2027" })).rejects.toThrow();
+    const [m] = await db.select().from(emailOutbox).where(eq(emailOutbox.applicationId, app.id));
+    const raw = new URLSearchParams(m!.payload.activation!.split("?")[1]).get("t")!;
+    const pw = { password: "KabulSifre2027", confirm: "KabulSifre2027" };
+    await expect(consumeOneTimeToken(db, raw, "activation", pw)).resolves.toHaveProperty("token");
+    await expect(consumeOneTimeToken(db, raw, "activation", pw)).rejects.toBeInstanceOf(InvalidTokenError);
+    await expect(login(db, { email: "kabul.yeni@ogr.balikesir.edu.tr", password: "KabulSifre2027" })).resolves.toMatchObject({ mustChangePassword: false });
   });
 });
