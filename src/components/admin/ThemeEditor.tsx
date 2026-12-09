@@ -65,7 +65,7 @@ export function ThemeEditor({ current, eventName, disabled }: { current: Record<
           ))}
         </ul>
         {blocked && !disabled && <p className="field__error">Tüm kontrastlar en az 4.5:1 olmadan yayımlanamaz.</p>}
-        {!disabled && (blocked ? <button type="button" className="pixel-btn" disabled>Yeni sürüm olarak yayımla</button>
+        {!disabled && (blocked ? <button type="button" className="pixel-btn pixel-btn--primary" disabled>Yeni sürüm olarak yayımla</button>
           : <SubmitButton pendingText="Yayımlanıyor…">Yeni sürüm olarak yayımla</SubmitButton>)}
       </div>
     </div>

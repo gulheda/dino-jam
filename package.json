@@ -12,7 +12,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:seed": "tsx src/server/db/seed-cli.ts",
-    "art": "python3 scripts/art/build_scene.py"
+    "art": "python3 scripts/art/build_scene.py",
+    "jobs": "tsx scripts/run-jobs.ts"
   },
   "engines": {
     "node": ">=20"

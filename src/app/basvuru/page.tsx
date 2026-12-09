@@ -48,7 +48,7 @@ export default async function ApplyPage() {
               <Dino pose="look" size={112} label="Etrafa bakan Dino" />
               <p>Başvuru dönemi şu an kapalı.{form?.event.applicationOpensAt && form.event.applicationOpensAt > new Date()
                 ? ` Başvurular ${shortDate(form.event.applicationOpensAt)} tarihinde açılıyor.` : ""}</p>
-              <Link className="pixel-btn" href="/">Ana sayfaya dön</Link>
+              <Link className="pixel-btn pixel-btn--primary" href="/">Ana sayfaya dön</Link>
             </div>
           ) : (
             <HudCard>

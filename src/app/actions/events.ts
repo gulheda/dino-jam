@@ -71,7 +71,7 @@ export async function updateSettingsAction(_: FormState, fd: FormData) {
   const section = str(fd, "section") as SettingsSection;
   const values: Record<string, string> = {};
   let raw: unknown;
-  if (section === "jury") raw = { criteria: json(fd) };
+  if (section === "jury" || section === "review") raw = { criteria: json(fd) };
   else {
     const schema = Object.hasOwn(SETTINGS_SCHEMA, section) ? SETTINGS_SCHEMA[section] : null;
     const shape = schema ? Object.keys(schema.shape) : [];

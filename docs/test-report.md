@@ -1,5 +1,21 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-04 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 18 dosya, 91 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-03 | `AT-03-previous-rejection-priority.test.ts` | Önceki yıl reddedilen aday işaretlenir ve bonus alır (öğrenci no boşluklu yazılsa da eşleşir); önceki yıl kabul edilen ya da ilk kez başvuran bonus almaz; 2.–3. sınıf önceliği ayrı bonus olarak eklenir ve eşit puanlıların önüne geçirir; bonuslar yapılandırma merkezinden okunur; öncelik filtresi yalnızca bonuslu adayları döner. | geçti |
+| AT-21 | `AT-21-github-outage.test.ts`, `github-requeue.test.ts` | GitHub kapalıyken başvuru alınır, iş kuyruğa girer; hata kaydedilir ve geri çekilmeyle yeniden planlanır; puanlama ve sıralama GitHub verisi olmadan çalışır; servis dönünce veri dolar; 5 denemeden sonra `failed`; geçersiz kullanıcı adı için iş açılmaz. "Yenile" işi olmayanı sıraya alır, başarısızı sıfırlar, yinelenen iş üretmez; jüri 403. | geçti |
+| FR-04.1–04.5 | `review.test.ts` | Ağırlıklı puan iki değerlendiricinin ortalaması; değerlendirici diğerlerinin puanını görmez; kriter dışı/aralık dışı puan 422; jüri ve başka etkinliğin organizatörü 403; liste öğrenci no ve e-posta döndürmez; asil/yedek kontenjana göre ayrılır, puansız aday listeye girmez; CSV BOM + `;` + CRLF, formül enjeksiyonu `'` ile etkisiz, dışa aktarma denetim kaydına yazılır. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite): 5 aday; canlı ağırlıklı puan (8/7/6 → 71) kaydedilir, yeniden açınca değerler ve not gelir, düğme "güncelle" olur; 11 puan alan hatasıyla reddedilir; sıralama toplam puana göre (önceki ret +5, 2-3. sınıf +10), ilk 3 ASİL rozeti; fakülte/öncelik/durum filtreleri ve boş durum; listede öğrenci no görünmez; CSV 200 (oturumsuz 401, jüri 403); başka etkinliğin organizatörü ve bozuk aday kimliği 404 içeriği alır; "GitHub verilerini yenile" bekleyen profilleri çeker; 390 px'te taşma yok.
+
+Bulunan ve düzeltilen: "Yenile" yalnızca vakti gelmiş işleri çalıştırıyordu (`requeueGithub` eklendi); mobilde tablo başlığındaki `sr-only` öğesi sayfayı 756 px'e taşırıyordu (`.table-wrap` konumlandırıldı); beş yerde birincil düğme varyant sınıfı eksikti.
+
+Açık not: Yetkisiz/yönlendirme yanıtları akışlı render nedeniyle HTTP 200 ile gelir, içerik doğru (giriş yönlendirmesi / 404). Arka plan işleri `after()` ile tetiklenir; üretimde `npm run jobs` zamanlanmış görev olarak çalıştırılmalı (FEAT-22).
+
 ## 2026-12-09 · FEAT-03 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 14 dosya, 71 test, tümü geçti. Production build geçti.

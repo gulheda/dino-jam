@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 const TABS = [
   ["secim", "Seçim", "FEAT-04 ve FEAT-05 aday sıralaması ve kabulde kullanır."],
+  ["degerlendirme", "Değerlendirme", "SCR-22 aday puanlama kriterleri; her kriter 0–10 puanlanır, ağırlıklar toplamı 100 olmalı."],
   ["yoklama", "Yoklama", "FEAT-06 yoklama ve FEAT-15 sertifika koşulunda kullanır."],
   ["takim", "Takım", "FEAT-08 takım oluşturmada kullanır."],
   ["girdiler", "Girdiler", "FEAT-13 yaratıcı girdilerde kullanır."],
@@ -59,6 +60,12 @@ export default async function SettingsPage({ params, searchParams }: { params: P
               {num("waitlistSize", "Yedek liste", st.selection.waitlistSize, 0, 200, "Kişi")}
               {num("confirmationDays", "Katılım onay süresi", st.selection.confirmationDays, 1, 30, "Gün")}
             </div>
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "degerlendirme" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("review")} disabled={readOnly}>
+            <JuryCriteriaEditor initial={st.review.criteria} disabled={readOnly} />
             {save}
           </ActionForm>
         )}

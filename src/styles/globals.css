@@ -407,7 +407,7 @@ section[id] { scroll-margin-top: 72px; }
 .panel__body .hud-card .pixel-btn { margin-top: var(--space-3); }
 .panel__links a { color: var(--color-accent-cyan); }
 .panel__section { margin-top: var(--space-3); }
-.table-wrap { overflow-x: auto; border: 2px solid var(--color-line); }
+.table-wrap { position: relative; overflow-x: auto; border: 2px solid var(--color-line); }
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { text-align: left; font-family: var(--font-hud); font-size: 12px; text-transform: uppercase; color: var(--color-accent-cyan); background: var(--color-bg-surface); }
 .table th, .table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-line); white-space: nowrap; }
@@ -531,3 +531,40 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .form--row > .form__fieldset > .pixel-btn, .form--row > .pixel-btn { align-self: end; justify-self: start; }
 .list-editor__cell { align-content: start; }
 .list-editor__row { align-items: start; }
+
+/* ── SCR-22 Aday değerlendirme ─────────────────────────── */
+.candidates, .candidate { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); }
+.stat { margin: 0; font-family: var(--font-mono); font-size: 32px; font-weight: 700; color: var(--color-accent-neon); }
+.candidates__tools { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; align-items: end; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+.filters .field { min-width: 140px; }
+.filters__check { align-self: center; font-size: 14px; }
+.filters__clear { color: var(--color-accent-cyan); align-self: center; }
+.candidates__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.leaderboard td { vertical-align: top; white-space: normal; }
+.leaderboard td:first-child, .leaderboard td:nth-child(4), .leaderboard td:nth-child(5), .leaderboard td:nth-child(6) { white-space: nowrap; }
+.leaderboard td:nth-child(2) { min-width: 200px; }
+.leaderboard__rank { font-size: 18px; color: var(--color-text-muted); }
+.leaderboard__total { font-size: 18px; color: var(--color-text); }
+.leaderboard tr.is-top .leaderboard__rank, .leaderboard tr.is-top .leaderboard__total { color: var(--color-accent-neon); }
+.leaderboard .badge { margin: 2px 2px 0 0; }
+.table__btn { min-height: 32px; padding: 2px var(--space-2); font-size: 11px; }
+.candidate__nav { display: flex; justify-content: space-between; gap: var(--space-3); font-family: var(--font-hud); font-size: 12px; text-transform: uppercase; }
+.candidate__nav a { color: var(--color-accent-cyan); }
+.candidate__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: var(--space-4); align-items: start; }
+.candidate__info { display: grid; gap: var(--space-3); }
+.candidate__review { position: sticky; top: calc(64px + var(--space-3)); }
+.candidate__text { white-space: pre-wrap; color: var(--color-text); margin: 0; }
+.kv { margin: 0 0 var(--space-3); display: grid; gap: 2px; }
+.kv div { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-2); padding: var(--space-1) 0; border-bottom: 1px solid var(--color-line); }
+.kv dt { font-family: var(--font-hud); font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); }
+.kv dd { margin: 0; color: var(--color-text); overflow-wrap: anywhere; }
+.kv a { color: var(--color-accent-cyan); }
+.review-scores { display: grid; gap: var(--space-3); }
+.review-scores__total { margin: 0; font-family: var(--font-hud); font-size: 13px; text-transform: uppercase; color: var(--color-accent-neon); }
+@media (max-width: 900px) {
+  .candidate__grid { grid-template-columns: 1fr; }
+  .candidate__review { position: static; }
+  .kv div { grid-template-columns: 1fr; }
+}

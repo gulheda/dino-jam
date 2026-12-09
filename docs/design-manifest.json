@@ -68,6 +68,13 @@
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/ayarlar",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-22",
+      "title": "Aday değerlendirme (sıralama + aday kartı)",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/adaylar",
+      "status": "kodlandı"
     }
   ]
 }

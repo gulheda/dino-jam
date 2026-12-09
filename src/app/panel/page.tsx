@@ -39,7 +39,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
             <HudCard active title={active.eventName ?? "Tüm sistem"} badge={<span className="badge badge--neon">{ROLE_LABEL[active.role]}</span>}>
               <p>{ROLE_HINT[active.role]}</p>
               <div className="admin-grid__actions">
-                {(active.role === "organizer" || active.role === "admin") && <Link className="pixel-btn" href={active.eventId ? `/yonetim/etkinlikler/${active.eventId}` : "/yonetim/etkinlikler"}>Kontrol odası → Etkinlik</Link>}
+                {(active.role === "organizer" || active.role === "admin") && <Link className="pixel-btn pixel-btn--primary" href={active.eventId ? `/yonetim/etkinlikler/${active.eventId}` : "/yonetim/etkinlikler"}>Kontrol odası → Etkinlik</Link>}
                 {can(s.actor, "system.manage") && <Link className="pixel-btn pixel-btn--secondary" href="/yonetim/kullanicilar">Ana bilgisayar → Kullanıcılar</Link>}
               </div>
             </HudCard>
@@ -47,7 +47,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
             <div className="empty">
               <Dino pose="look" size={112} label="Etrafa bakan Dino" />
               <p>Henüz bir etkinlikte rolün yok. Başvurun kabul edildiğinde karakterin burada belirecek.</p>
-              <Link className="pixel-btn" href="/basvuru">Başvuru formu</Link>
+              <Link className="pixel-btn pixel-btn--primary" href="/basvuru">Başvuru formu</Link>
             </div>
           )}
           <p className="panel__links"><Link href="/sifre-degistir">Şifremi değiştir</Link></p>

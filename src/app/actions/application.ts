@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { kickJobs } from "@/server/jobs-runner";
 import { getDb } from "@/server/db/client";
 import { MAX_PDF_BYTES } from "@/server/files/pdf";
 import { submitApplication } from "@/server/services/application";
@@ -33,5 +35,6 @@ export async function submitApplicationAction(_: FormState, fd: FormData): Promi
   } catch (err) {
     return toFormState(err, values);
   }
+  after(kickJobs); // GitHub verisi yanıttan sonra; başarısızsa kuyrukta kalır (AT-21)
   redirect(`/lobi/basvuru?k=${encodeURIComponent(res.trackingToken)}&yeni=1`);
 }

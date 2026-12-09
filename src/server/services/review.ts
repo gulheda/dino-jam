@@ -5,6 +5,8 @@ import type { Db } from "../db/client";
 import { applicationReviews, applications, auditLogs, events, githubSnapshots, jobs } from "../db/schema";
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { getEventSettings, type EventSettings } from "./event-settings";
+import { githubLogin } from "./github";
+import { enqueueJob } from "./jobs";
 import { parse } from "./validation";
 
 type Criteria = EventSettings["review"]["criteria"];
@@ -165,4 +167,26 @@ export async function shortlistCsv(db: Db, actor: Actor, eventId: string) {
   await db.insert(auditLogs).values({ actorId: actor.userId, eventId, action: "application.exported", entity: "event", entityId: eventId,
     data: { primary: list.primary.length, waitlist: list.waitlist.length } });
   return "﻿" + lines.join("\r\n") + "\r\n";
+}
+
+/**
+ * "GitHub verilerini yenile": anlık görüntüsü olmayan adayların işini şimdiye çeker.
+ * İşi yoksa açar, başarısız olanı sıfırlar. Döndürdüğü: sıraya giren aday sayısı.
+ */
+export async function requeueGithub(db: Db, actor: Actor, eventId: string, now = new Date()) {
+  if (!can(actor, "application.read", { eventId })) throw new ForbiddenError();
+  const apps = await db.select({ id: applications.id, url: applications.githubUrl }).from(applications)
+    .leftJoin(githubSnapshots, eq(githubSnapshots.applicationId, applications.id))
+    .where(and(eq(applications.eventId, eventId), sql`${applications.githubUrl} IS NOT NULL`, sql`${githubSnapshots.applicationId} IS NULL`));
+  let n = 0;
+  for (const a of apps) {
+    const login = githubLogin(a.url);
+    if (!login) continue;
+    const touched = await db.update(jobs).set({ status: "pending", attempts: 0, lastError: null, runAt: now, updatedAt: now })
+      .where(and(eq(jobs.type, "github.fetch"), sql`${jobs.payload}->>'applicationId' = ${a.id}`, inArray(jobs.status, ["pending", "failed"])))
+      .returning({ id: jobs.id });
+    if (touched.length === 0) await enqueueJob(db, "github.fetch", { applicationId: a.id, login }, now);
+    n++;
+  }
+  return n;
 }

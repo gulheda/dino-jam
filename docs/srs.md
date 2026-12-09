@@ -152,7 +152,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | --- | --- | --- | --- | --- |
 | AT-01 | Mükerrer başvuru reddi | FR-03.2 | `tests/acceptance/AT-01-duplicate-application.test.ts` | geçti |
 | AT-02 | Eş zamanlı kabul kotayı aşmaz | FR-05.1 | — | yok |
-| AT-03 | Önceki yıl reddedilen önceliklenir | FR-04.3 | — | yok |
+| AT-03 | Önceki yıl reddedilen önceliklenir | FR-04.3 | `tests/acceptance/AT-03-previous-rejection-priority.test.ts` | geçti |
 | AT-04 | E-posta hatasında kabul korunur | FR-05.3 | — | yok |
 | AT-05 | Geçici kimlik ikinci kez kullanılamaz | FR-05.2, NFR-SEC.3 | `tests/acceptance/AT-05-one-time-token.test.ts` | geçti (2026-12-09) |
 | AT-06 | Başkasının transkriptine 403 | FR-01.2, NFR-SEC.6 | `tests/acceptance/AT-06-transcript-access.test.ts` | geçti (2026-12-09) |
@@ -170,7 +170,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-18 | Eğitmen başkasının ücretini okuyamaz | FR-07.4 | `tests/unit/can.test.ts` (temel) | kısmi |
 | AT-19 | Zararlı/izinsiz dosya reddi | FR-03.5, NFR-SEC.6 | `tests/acceptance/AT-19-file-validation.test.ts` | geçti (2026-12-09) |
 | AT-20 | Yeni tema eski etkinliği etkilemez | FR-02.3 | `tests/acceptance/AT-20-theme-isolation.test.ts`, `tests/unit/event-admin.test.ts` (kopyalama, tema doğrulama) | geçti |
-| AT-21 | GitHub kesintisinde süreç sürer | FR-04.4 | — | yok |
+| AT-21 | GitHub kesintisinde süreç sürer | FR-04.4 | `tests/acceptance/AT-21-github-outage.test.ts` | geçti |
 | AT-22 | İptal edilen belge geçersiz | FR-16.2 | — | yok |
 | AT-23 | HTML5 oyun ana site verisine erişemez | FR-12.3 | — | yok |
 | AT-24 | Eş zamanlı halk oyları tutarlı | FR-13.4 | — | yok |

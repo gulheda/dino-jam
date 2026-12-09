@@ -68,7 +68,7 @@ export function ApplicationWizard({ steps }: { steps: ReactNode[] }) {
           )}
           <div className="wizard__nav">
             {js && i > 0 && <button type="button" className="pixel-btn pixel-btn--secondary" onClick={() => go(i - 1)}>◀ Geri</button>}
-            {js && i < STEPS.length - 1 && <button type="button" className="pixel-btn" onClick={() => go(i + 1)}>İleri ▶</button>}
+            {js && i < STEPS.length - 1 && <button type="button" className="pixel-btn pixel-btn--primary" onClick={() => go(i + 1)}>İleri ▶</button>}
             {i === STEPS.length - 1 && <SubmitButton pendingText="Yükleniyor…">Başvuruyu gönder</SubmitButton>}
           </div>
         </section>
