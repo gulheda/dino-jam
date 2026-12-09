@@ -30,7 +30,7 @@ async function run(fd: FormData, ok: string, fn: (actor: Awaited<ReturnType<type
   return { ok };
 }
 
-const INFO_FIELDS = ["name", "slug", "year", "tagline", "quota", "applicationOpensAt", "applicationClosesAt", "jamStartsAt", "themeRevealAt"] as const;
+const INFO_FIELDS = ["name", "slug", "year", "tagline", "quota", "applicationOpensAt", "applicationClosesAt", "jamStartsAt", "jamEndsAt", "themeRevealAt"] as const;
 
 export async function updateEventInfoAction(_: FormState, fd: FormData) {
   const values = Object.fromEntries(INFO_FIELDS.map((k) => [k, str(fd, k)]));

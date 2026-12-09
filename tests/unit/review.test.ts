@@ -92,7 +92,7 @@ describe("aday değerlendirme (FR-04)", () => {
 
     it("kontenjan etkinlikten okunur", async () => {
       await updateEventInfo(db, orgA, id, { name: "Liste Testi", slug: "liste-testi", year: 2027, quota: 3, tagline: null,
-        applicationOpensAt: null, applicationClosesAt: null, jamStartsAt: null, themeRevealAt: null });
+        applicationOpensAt: null, applicationClosesAt: null, jamStartsAt: null, jamEndsAt: null, themeRevealAt: null });
       expect((await buildShortlist(db, orgA, id)).primary).toHaveLength(3);
     });
 

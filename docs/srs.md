@@ -160,7 +160,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-08 | Süresi dolmuş QR reddi | FR-08.1 | `tests/acceptance/AT-08-expired-qr.test.ts` | geçti |
 | AT-09 | Mükerrer yoklama reddi | FR-08.2 | `tests/acceptance/AT-09-duplicate-attendance.test.ts` | geçti |
 | AT-10 | Yetersiz tasarımcıda takım üretilmez | FR-10.2 | `tests/acceptance/AT-10-insufficient-designers.test.ts` | geçti |
-| AT-11 | Tema açıklanmadan okunamaz | FR-11.1 | — | yok |
+| AT-11 | Tema açıklanmadan okunamaz | FR-11.1 | `tests/acceptance/AT-11-theme-secrecy.test.ts` | geçti |
 | AT-12 | Ayrılan üyenin yetkisi kalkar | FR-10.3 | `tests/acceptance/AT-12-removed-member-access.test.ts` | geçti |
 | AT-13 | Son tarihten sonra teslim engeli | FR-12.1 | — | yok |
 | AT-14 | Jüri başkasının puanını değiştiremez | FR-13.2 | — | yok |

@@ -636,3 +636,38 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 @keyframes deal-in { from { opacity: 0; transform: translate3d(0, -12px, 0) rotate(-4deg); } to { opacity: 1; transform: none; } }
 [data-motion="on"] .deal { animation: deal-in 240ms steps(4) both; animation-delay: calc(var(--deal, 0) * 40ms); }
 @media (prefers-reduced-motion: reduce) { [data-motion="on"] .deal { animation: none; } }
+
+/* ── FEAT-09 jam (SCR-12, SCR-11 pano, destek) ───────────── */
+.apply__inner--wide { width: min(1080px, 100% - 2 * var(--space-3)); }
+.arena { display: grid; gap: var(--space-4); }
+.arena__stage { display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+.arena__wait { display: grid; justify-items: center; gap: var(--space-3); font-family: var(--font-hud); color: var(--color-accent-cyan); }
+.arena__theme { font-family: var(--font-display); font-size: clamp(28px, 7vw, 64px); line-height: 1.1; color: var(--color-accent-neon); text-shadow: 0 0 18px var(--color-accent-glow); overflow-wrap: anywhere; margin: 0; }
+.arena__theme--small { font-size: clamp(22px, 4vw, 36px); }
+.arena__over { font-family: var(--font-hud); color: var(--color-brick-light); }
+.arena__ext { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); text-align: left; }
+.level-start { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: var(--space-5); padding: var(--space-4); background: var(--color-bg-night); text-align: center; }
+.level-start__title { font-family: var(--font-display); font-size: clamp(32px, 9vw, 96px); color: var(--color-accent-cyan); margin: 0; letter-spacing: 0.08em; }
+.level-start__theme { font-family: var(--font-display); font-size: clamp(24px, 6vw, 64px); color: var(--color-accent-neon); margin: 0; overflow-wrap: anywhere; }
+@keyframes ch-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+[data-motion="on"] .level-start__title { animation: ch-in 320ms steps(4) both; }
+[data-motion="on"] .level-start__ch { display: inline-block; animation: ch-in 200ms steps(3) both; animation-delay: calc(400ms + var(--i, 0) * 70ms); }
+@media (prefers-reduced-motion: reduce) { [data-motion="on"] .level-start__ch, [data-motion="on"] .level-start__title { animation: none; } }
+.board { display: grid; gap: var(--space-5); }
+.kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+@media (max-width: 760px) { .kanban { grid-template-columns: minmax(0, 1fr); } }
+.kanban__col { border: 1px solid var(--color-line); padding: var(--space-3); display: grid; gap: var(--space-2); align-content: start; background: var(--color-bg-surface); }
+.kanban__head { margin: 0; font-family: var(--font-hud); font-size: 12px; text-transform: uppercase; display: flex; justify-content: space-between; color: var(--color-accent-cyan); }
+.kanban__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.kanban__card { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px dashed var(--color-line); }
+.kanban__title { overflow-wrap: anywhere; }
+.kanban__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.devlog { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.devlog li { border-left: 2px solid var(--color-accent-cyan); padding-left: var(--space-2); }
+.devlog__body { margin: var(--space-1) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tickets { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+.tickets li { display: grid; gap: var(--space-1); padding-bottom: var(--space-2); border-bottom: 1px dashed var(--color-line); }
+.tickets__head { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.tickets__reply { margin: 0; padding: var(--space-2); border: 1px solid var(--color-accent-cyan); overflow-wrap: anywhere; }
+.ticket-inbox { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.payouts__actions--start { justify-content: flex-start; }

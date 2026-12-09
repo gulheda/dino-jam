@@ -1,5 +1,33 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-09 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 34 dosya, 158 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-11 | `AT-11-theme-secrecy.test.ts` | Açıklanmadan 1 sn önce misafir, katılımcı ve organizatör için jam durumu temayı içermez. Aynı anda vitrin verisi, etkinlik editörü, etkinlik listesi, aday listesi, kabul listesi ve `jam.theme_set` denetim kaydı da içermez (denetime yalnızca uzunluk yazılır). Kaynak taraması `jamTheme` adının izinli 5 dosya dışında geçmediğini doğrular. Açıklanma anında tema herkese açılır; sonrasında değiştirmek 409. | geçti |
+| FR-11.2–11.3 | `jam.test.ts` | Temayı katılımcı yazamaz, kısa tema 422. Evreler: bekliyor → açıklandı → sürüyor → bitti. Uzatmada eğitmen 403, gerekçesiz ve 1 dk uzatma 422; 30 dk uzatma bitişi ileri alır, geçmişe ve denetime yazılır; bitmiş jam uzatılamaz (409). Görevlere başka takım ve jüri 403, takım dışından atama 422, geçersiz durum 422. Devlog kısa olunca 422; jam bitince devlog ve görev 409. Destek talebini başka takım adına açmak 403; katılımcı talep listesini göremez, yanıtlayamaz; eğitmen yanıtlar, kapatılan talep yanıtlanamaz. İzleme tablosu yalnızca organizatöre açık; jam başladıktan sonra takım sıfırlama 409. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite, tema açıklanma zamanı seed'den 120 sn sonra):
+- **Tema gizliliği:** organizatör kısa temada alan hatası alır, temayı kaydeder. Jam sekmesinin, etkinlik editörünün ve arenanın HTML'inde tema geçmez. API misafire, katılımcıya ve organizatöre `theme: null, phase: waiting` döner.
+- **Takım panosu:** boş görev hata verir; iki görev eklenir, biri "Yapılıyor" sütununa taşınır. Devlog paylaşılır, destek talebi açılır.
+- **Destek:** eğitmen panelinde "1 AÇIK" görünür, eğitmen talebi kutudan yanıtlar ve katılımcı yanıtı görür. Jüri destek kutusuna giremez.
+- **İzleme ve uzatma:** organizatörün izleme tablosu görev ilerlemesini, devlog ve son hareket zamanını gösterir. Gerekçesiz uzatma hata verir; 30 dk uzatma geçmişte ve arenada görünür.
+- **Otomatik açılış:** sayaç sıfıra inince arena API'den temayı alır ve "LEVEL START" katmanı açılır. Odak "Arenaya dön" düğmesine geçer, Esc katmanı kapatır. Arena "JAM BİTİŞİNE" sayar ve uzatmayı listeler. API artık temayı misafire de verir.
+- **Açılıştan sonra:** organizatör temayı görür, tema formu kapanır. Takım sıfırlama "Jam başladı" hatası verir. Katılımcı panelindeki Jam kartı temayı ve geri sayımı gösterir.
+- **Mobil:** 390 px'te arena, takım üssü, panel, destek kutusu ve Jam sekmesi taşmaz.
+
+Bulunan ve düzeltilen:
+- Arena sıfırda "Tema geliyor…" yazısında takılı kalıyordu. Yoklama effect'i kendi durum değişkenine bağlıydı, `setPolling` effect'i yeniden çalıştırıp döngüyü iptal ediyordu. Deneme sayacına çevrildi.
+- `events` satırını tümüyle okuyan 7 sorgu temayı da belleğe alıyordu; hepsi temasız `eventColumns` ile okunuyor.
+- Kaynak taraması `events.ts` içindeki bir yorumu yakaladı; yorum yeniden yazıldı.
+
+Açık notlar:
+- Uzatma, açık sayfalara en geç 60 sn içinde yansır.
+- Teslim (FEAT-10) gelene kadar "JAM BİTTİ" ekranı yalnızca bilgi verir.
+- Destek talepleri e-posta bildirimi göndermiyor (FEAT-14).
+
 ## 2026-12-09 · FEAT-08 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 32 dosya, 147 test, tümü geçti. Production build geçti.

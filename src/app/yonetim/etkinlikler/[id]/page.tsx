@@ -43,6 +43,7 @@ export default async function EventEditorPage({ params }: { params: Promise<{ id
             <DateTimeField name="applicationOpensAt" label="Başvuru açılış" initial={iso(event.applicationOpensAt)} />
             <DateTimeField name="applicationClosesAt" label="Başvuru kapanış" initial={iso(event.applicationClosesAt)} />
             <DateTimeField name="jamStartsAt" label="Jam başlangıcı" initial={iso(event.jamStartsAt)} help="Geri sayım hedefi" />
+            <DateTimeField name="jamEndsAt" label="Jam bitişi" initial={iso(event.jamEndsAt)} help="Uzatmalar Jam sekmesinden" />
             <DateTimeField name="themeRevealAt" label="Jam teması açıklanma" initial={iso(event.themeRevealAt)} />
             {!readOnly && <SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton>}
           </ActionForm>

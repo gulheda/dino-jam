@@ -21,20 +21,6 @@
       "status": "taslak"
     },
     {
-      "id": "SCR-05",
-      "title": "Başvuru formu (4 adım)",
-      "source": "code",
-      "route": "/basvuru",
-      "status": "kodlandı"
-    },
-    {
-      "id": "SCR-07",
-      "title": "Oyuncu paneli ana ekranı",
-      "source": "code",
-      "route": "/panel",
-      "status": "taslak"
-    },
-    {
       "id": "SCR-04",
       "title": "Giriş ve şifre işlemleri",
       "source": "code",
@@ -42,10 +28,10 @@
       "status": "kodlandı"
     },
     {
-      "id": "SCR-30",
-      "title": "Kullanıcı yönetimi",
+      "id": "SCR-05",
+      "title": "Başvuru formu (4 adım)",
       "source": "code",
-      "route": "/yonetim/kullanicilar",
+      "route": "/basvuru",
       "status": "kodlandı"
     },
     {
@@ -56,17 +42,38 @@
       "status": "kodlandı"
     },
     {
+      "id": "SCR-07",
+      "title": "Oyuncu paneli ana ekranı",
+      "source": "code",
+      "route": "/panel",
+      "status": "taslak"
+    },
+    {
+      "id": "SCR-09",
+      "title": "QR yoklama (göster / okut)",
+      "source": "code",
+      "route": "/yoklama/oturum/[id], /yoklama",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-11",
+      "title": "Takım üssü (üyeler, görevler, devlog, destek)",
+      "source": "code",
+      "route": "/takim",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-12",
+      "title": "Jam arenası (tema açılışı, geri sayım)",
+      "source": "code",
+      "route": "/jam",
+      "status": "kodlandı"
+    },
+    {
       "id": "SCR-21",
       "title": "Etkinlik ve tema editörü",
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]",
-      "status": "kodlandı"
-    },
-    {
-      "id": "SCR-29",
-      "title": "Yapılandırma merkezi",
-      "source": "code",
-      "route": "/yonetim/etkinlikler/[id]/ayarlar",
       "status": "kodlandı"
     },
     {
@@ -84,13 +91,6 @@
       "status": "kodlandı"
     },
     {
-      "id": "SCR-09",
-      "title": "QR yoklama (göster / okut)",
-      "source": "code",
-      "route": "/yoklama/oturum/[id], /yoklama",
-      "status": "kodlandı"
-    },
-    {
       "id": "SCR-24",
       "title": "Hakediş (tarifeler, süre onayı, düzeltme)",
       "source": "code",
@@ -98,17 +98,24 @@
       "status": "kodlandı (eğitim planlama FEAT-12)"
     },
     {
-      "id": "SCR-11",
-      "title": "Takım üssü (üyeler)",
-      "source": "code",
-      "route": "/takim",
-      "status": "kodlandı (görev, devlog, destek FEAT-09)"
-    },
-    {
       "id": "SCR-25",
       "title": "Takım oluşturucu (ön izleme, gerekçeli taşıma, geçmiş)",
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/takimlar",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-29",
+      "title": "Yapılandırma merkezi",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/ayarlar",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-30",
+      "title": "Kullanıcı yönetimi",
+      "source": "code",
+      "route": "/yonetim/kullanicilar",
       "status": "kodlandı"
     }
   ]

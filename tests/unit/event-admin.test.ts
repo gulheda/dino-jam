@@ -33,7 +33,7 @@ describe("etkinlik yönetimi (FR-02)", () => {
 
   it("bilgi güncelleme: slug çakışması 409, tarih sırası 422, arşiv 409, yetkisiz 403", async () => {
     const base = { name: "DINO JAM 2027", slug: "dino-jam-2027", year: 2027, tagline: "Yeni slogan", quota: 45,
-      applicationOpensAt: new Date("2027-01-01"), applicationClosesAt: new Date("2027-01-20"), jamStartsAt: null, themeRevealAt: null };
+      applicationOpensAt: new Date("2027-01-01"), applicationClosesAt: new Date("2027-01-20"), jamStartsAt: null, jamEndsAt: null, themeRevealAt: null };
     await updateEventInfo(db, org, ev["2027"]!.id, base);
     expect((await db.select().from(events).where(eq(events.id, ev["2027"]!.id)))[0]!.quota).toBe(45);
     await expect(updateEventInfo(db, org, ev["2027"]!.id, { ...base, slug: "dino-jam-2026" })).rejects.toBeInstanceOf(ConflictError);

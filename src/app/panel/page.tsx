@@ -15,6 +15,8 @@ import { getDb } from "@/server/db/client";
 import { listSessions, myAttendance } from "@/server/services/attendance";
 import { formatTl, myPayouts } from "@/server/services/payouts";
 import { mySkill, myTeam } from "@/server/services/teams";
+import { getJamState, openTicketCount } from "@/server/services/jam";
+import { Countdown } from "@/components/ui/Countdown";
 import { SkillPicker } from "@/components/teams/SkillPicker";
 
 export const metadata: Metadata = { title: "Panel" };
@@ -43,6 +45,8 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const mine = active?.eventId && active.role === "participant" ? await myAttendance(db, s.actor, active.eventId, now) : null;
   const skill = mine && active?.eventId ? await mySkill(db, s.actor, active.eventId) : null;
   const team = mine && active?.eventId ? await myTeam(db, s.actor, active.eventId) : null;
+  const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
+  const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
   return (
     <>
@@ -106,6 +110,20 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                 ) : <p>Şu an bir takımda değilsin. Takımlar açıklandığında ya da organizatör seni bir takıma eklediğinde burada görünür.</p>}
               </HudCard>
             </div>
+          )}
+          {jam && jam.phase !== "unscheduled" && (
+            <HudCard title="Jam" badge={jam.theme ? <span className="badge badge--neon">TEMA AÇIK</span> : <span className="badge badge--muted">TEMA GİZLİ</span>}>
+              {jam.phase === "ended" ? <p>Jam bitti.</p>
+                : !jam.theme && jam.themeRevealAt ? <Countdown target={jam.themeRevealAt.toISOString()} serverNow={now.toISOString()} label="TEMA AÇIKLANIYOR" />
+                : jam.jamEndsAt ? <><p>Tema: <strong>{jam.theme}</strong></p><Countdown target={(jam.phase === "running" ? jam.jamEndsAt : jam.jamStartsAt ?? jam.jamEndsAt).toISOString()} serverNow={now.toISOString()} label={jam.phase === "running" ? "JAM BİTİŞİNE" : "JAM BAŞLANGICINA"} /></> : null}
+              <Link className="pixel-btn pixel-btn--primary" href="/jam">Jam arenası</Link>
+            </HudCard>
+          )}
+          {support !== null && (
+            <HudCard title="Jam desteği" badge={support > 0 ? <span className="badge badge--brick">{support} AÇIK</span> : undefined}>
+              <p>{support > 0 ? `${support} takım yardım bekliyor.` : "Açık destek talebi yok."}</p>
+              <Link className="pixel-btn pixel-btn--secondary" href="/destek">Destek kutusu</Link>
+            </HudCard>
           )}
           {mine && (
             <HudCard title="Devamım" badge={mine.warn ? <span className="badge badge--brick">UYARI</span> : undefined}>

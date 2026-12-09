@@ -48,9 +48,10 @@ export const eventInfoInput = z.object({
   year: z.coerce.number().int().min(2020).max(2100),
   tagline: z.string().trim().max(160).nullable().optional().transform((v) => v || null),
   quota: z.coerce.number().int("Tam sayı olmalı.").min(1, "En az 1.").max(500, "En fazla 500."),
-  applicationOpensAt: optDate, applicationClosesAt: optDate, jamStartsAt: optDate, themeRevealAt: optDate,
+  applicationOpensAt: optDate, applicationClosesAt: optDate, jamStartsAt: optDate, jamEndsAt: optDate, themeRevealAt: optDate,
 }).refine((v) => !v.applicationOpensAt || !v.applicationClosesAt || v.applicationClosesAt > v.applicationOpensAt,
-  { message: "Kapanış açılıştan sonra olmalı.", path: ["applicationClosesAt"] });
+  { message: "Kapanış açılıştan sonra olmalı.", path: ["applicationClosesAt"] })
+  .refine((v) => !v.jamStartsAt || !v.jamEndsAt || v.jamEndsAt > v.jamStartsAt, { message: "Jam bitişi başlangıçtan sonra olmalı.", path: ["jamEndsAt"] });
 
 export async function updateEventInfo(db: Db, actor: Actor, eventId: string, raw: z.input<typeof eventInfoInput>) {
   const input = parse(eventInfoInput, raw);
@@ -114,7 +115,7 @@ export async function copyEvent(db: Db, actor: Actor, sourceId: string, raw: z.i
       const [ev] = await tx.insert(events).values({
         slug: input.slug, name: input.name, year: input.year, status: "draft", tagline: src.tagline, quota: src.quota,
         applicationOpensAt: shift(src.applicationOpensAt), applicationClosesAt: shift(src.applicationClosesAt),
-        jamStartsAt: shift(src.jamStartsAt), themeRevealAt: shift(src.themeRevealAt), jamTheme: null,
+        jamStartsAt: shift(src.jamStartsAt), jamEndsAt: shift(src.jamEndsAt), themeRevealAt: shift(src.themeRevealAt), jamTheme: null,
       }).returning();
       const id = ev!.id;
       const stages = await tx.select().from(eventStages).where(eq(eventStages.eventId, sourceId));
