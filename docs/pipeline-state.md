@@ -10,7 +10,7 @@ Son güncelleme: 2026-12-09
 | 4 | Çapa ekranlar | ui-design (anchor) | kısmen: SCR-01 kodlandı, SCR-02/07 tanımlı | docs/ui-anchor-screens.md, docs/design-manifest.json |
 | 5 | Planlama | implementation-planning | bitti (2026-12-08) | docs/implementation-plan.md |
 | 6 | İskelet | project-scaffolding | bitti (2026-12-08) | FEAT-00: Next.js + Drizzle/PGlite, tokenlar, SCR-01, CI |
-| 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–06 bitti (2026-12-09); sırada: FEAT-07 Eğitmen ücretleri ve hakediş | docs/features/ |
+| 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–07 bitti (2026-12-09); sırada: FEAT-08 Takım oluşturma | docs/features/ |
 | 12 | Tutarlılık | pipeline-verify | sırada | — |
 | 13 | Canlıya alma | initial-deployment | sırada | — |
 

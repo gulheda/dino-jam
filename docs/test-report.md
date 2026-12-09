@@ -1,5 +1,20 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-07 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 28 dosya, 134 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-16 | `AT-16-approved-payout-frozen.test.ts` | Varsayılan 750 TL ile onaylanan 120 dk = 1.500 TL; varsayılan 1.000 TL'ye ve kişi tarifesi 1.200 TL'ye çıkınca onaylı satır ve `payouts` kaydı 1.500 TL kalır, bekleyen satır 2.400 TL olur; kişi toplamları buna göre. | geçti |
+| AT-17 | `AT-17-duration-correction-audit.test.ts` | Gerekçesiz düzeltme 422 ve denetime hiçbir şey yazılmaz; bekleyen kayıtta dakika değişir, denetimde kim, eski (180), yeni (150), gerekçe; onaydan sonra onaylı satır değişmez, +15 dk fark onaydaki saat ücretiyle ayrı düzeltme kaydı olur ve denetimde `correctionId` ile bağlanır; süre azaltma eksi tutarlı kayıt üretir. | geçti |
+| AT-18 | `AT-18-payout-privacy.test.ts` | Eğitmen ve yardımcı eğitmen yalnızca kendi satırını görür (yardımcı varsayılanı 400 TL); başkasının hakediş satırı 403, kendi satırı okunur; organizatör okur; eğitmen ve başka etkinliğin organizatörü liste ve CSV alamaz. | geçti |
+| FR-07.1 | `payouts.test.ts` | Tutar yuvarlama; senkron yalnızca bitmiş oturumlara kayıt açar, çoğaltmaz; tarife önceliği oturum+kişi > oturum > kişi > varsayılan, "900,50" kuruşa çevrilir, aynı kapsam üzerine yazar, silince bir alt seviyeye düşer; kapsamsız, bilinmeyen kişi, negatif tarife 422; ek eğitmen kaydı, katılımcı 422, aynı kişi ve bitmemiş oturum 409; ikinci onay ve ikinci ödeme 409; eğitmen tarife koyamaz/onaylayamaz; CSV başlığı ve "Ödendi" satırı, denetim. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite): kapsamsız tarife alan hatası; kişi tarifesi bekleyenleri 900 TL'ye çeker; onaylanan satır tarife 1.200 TL'ye çıkınca 1.800 TL'de kalır; gerekçesiz düzeltme hatası, gerekçeli düzeltme 90 → 160 dk; onaylı satıra "düzeltme ekle" +15 dk / 225 TL ayrı satır; ödendi işaretleme; yardımcı eğitmen süresi 400 TL varsayılanla; kişi toplamları; CSV organizatöre 200, eğitmene 403, oturumsuza 401; eğitmen panelinde "Hakedişim" yalnızca kendi oturumları; eğitmen yönetim sekmesini göremez; 390 px'te taşma yok.
+
+Açık not: Eğitim planlama (takvim, materyal) FEAT-12'de; SCR-24 şimdilik hakediş yüzü.
+
 ## 2026-12-09 · FEAT-06 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 24 dosya, 119 test, tümü geçti. Production build geçti.

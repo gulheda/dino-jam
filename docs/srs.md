@@ -165,9 +165,9 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-13 | Son tarihten sonra teslim engeli | FR-12.1 | — | yok |
 | AT-14 | Jüri başkasının puanını değiştiremez | FR-13.2 | — | yok |
 | AT-15 | Geçersiz ağırlık toplamı reddi | FR-13.1 | `tests/acceptance/AT-15-criteria-weights.test.ts`, `tests/unit/event-settings.test.ts` (servis) | geçti (yapılandırma merkezine bağlı; puanlama FEAT-11) |
-| AT-16 | Tarife değişince onaylı hakediş değişmez | FR-07.2 | — | yok |
-| AT-17 | Süre düzeltmesi denetim kaydında | FR-07.3, NFR-SEC.7 | — | yok |
-| AT-18 | Eğitmen başkasının ücretini okuyamaz | FR-07.4 | `tests/unit/can.test.ts` (temel) | kısmi |
+| AT-16 | Tarife değişince onaylı hakediş değişmez | FR-07.2 | `tests/acceptance/AT-16-approved-payout-frozen.test.ts` | geçti |
+| AT-17 | Süre düzeltmesi denetim kaydında | FR-07.3, NFR-SEC.7 | `tests/acceptance/AT-17-duration-correction-audit.test.ts` | geçti |
+| AT-18 | Eğitmen başkasının ücretini okuyamaz | FR-07.4 | `tests/acceptance/AT-18-payout-privacy.test.ts`, `tests/unit/can.test.ts` | geçti |
 | AT-19 | Zararlı/izinsiz dosya reddi | FR-03.5, NFR-SEC.6 | `tests/acceptance/AT-19-file-validation.test.ts` | geçti (2026-12-09) |
 | AT-20 | Yeni tema eski etkinliği etkilemez | FR-02.3 | `tests/acceptance/AT-20-theme-isolation.test.ts`, `tests/unit/event-admin.test.ts` (kopyalama, tema doğrulama) | geçti |
 | AT-21 | GitHub kesintisinde süreç sürer | FR-04.4 | `tests/acceptance/AT-21-github-outage.test.ts` | geçti |

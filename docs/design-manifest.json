@@ -89,6 +89,13 @@
       "source": "code",
       "route": "/yoklama/oturum/[id], /yoklama",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-24",
+      "title": "Hakediş (tarifeler, süre onayı, düzeltme)",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/hakedis",
+      "status": "kodlandı (eğitim planlama FEAT-12)"
     }
   ]
 }

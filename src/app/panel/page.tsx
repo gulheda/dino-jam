@@ -13,6 +13,7 @@ import { can } from "@/server/auth/can";
 import { requireUser } from "@/server/auth/current";
 import { getDb } from "@/server/db/client";
 import { listSessions, myAttendance } from "@/server/services/attendance";
+import { formatTl, myPayouts } from "@/server/services/payouts";
 
 export const metadata: Metadata = { title: "Panel" };
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const teaching = active?.eventId && (active.role === "instructor" || active.role === "assistant_instructor")
     ? (await listSessions(db, s.actor, active.eventId)).filter((x) => x.endsAt > new Date(now.getTime() - 12 * 3600_000) && (active.role === "assistant_instructor" || x.instructorId === s.user.id)).slice(0, 6)
     : null;
+  const pay = teaching && active?.eventId ? await myPayouts(db, s.actor, active.eventId, now) : null;
   const mine = active?.eventId && active.role === "participant" ? await myAttendance(db, s.actor, active.eventId, now) : null;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
   return (
@@ -65,6 +67,22 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                       <span><strong>{x.title}</strong><br /><span className="field__help">{shortDate(x.startsAt)} · {time(x.startsAt)}–{time(x.endsAt)}{x.location && ` · ${x.location}`}</span></span>
                       <Link className="pixel-btn pixel-btn--primary table__btn" href={`/yoklama/oturum/${x.id}`}>QR göster<span className="sr-only">: {x.title}</span></Link>
                     </li>
+                  ))}
+                </ul>
+              )}
+            </HudCard>
+          )}
+          {pay && (
+            <HudCard title="Hakedişim">
+              <dl className="kv">
+                <div><dt>Bekleyen (tahmini)</dt><dd className="font-mono">{formatTl(pay.summary.pendingKurus)} TL</dd></div>
+                <div><dt>Onaylı</dt><dd className="font-mono">{formatTl(pay.summary.approvedKurus)} TL</dd></div>
+                <div><dt>Ödenen</dt><dd className="font-mono">{formatTl(pay.summary.paidKurus)} TL</dd></div>
+              </dl>
+              {pay.lines.length === 0 ? <p className="field__help">Oturumların bitince süren burada onay bekler.</p> : (
+                <ul className="my-attendance__list">
+                  {pay.lines.slice(-5).reverse().map((l) => (
+                    <li key={l.workLogId}><span>{l.sessionTitle} <span className="field__help">· {l.minutes} dk · {l.status === "pending" ? "bekliyor" : l.status === "paid" ? "ödendi" : "onaylı"}</span></span><span className="font-mono">{formatTl(l.amountKurus + l.corrections.reduce((a, c) => a + c.amountKurus, 0))} TL</span></li>
                   ))}
                 </ul>
               )}
