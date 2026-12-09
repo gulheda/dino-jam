@@ -1,0 +1,59 @@
+{
+  "designSystem": {
+    "tokens": "tokens.json",
+    "doc": "docs/design.md",
+    "source": "code"
+  },
+  "screens": [
+    {
+      "id": "SCR-01",
+      "title": "Açılış (splash, HD piksel sahne, bölüm haritası, geri sayım)",
+      "source": "code",
+      "route": "/",
+      "status": "kodlandı",
+      "art": "scripts/art/build_scene.py"
+    },
+    {
+      "id": "SCR-02",
+      "title": "Piksel Kampüs Haritası",
+      "source": "code",
+      "route": "/harita",
+      "status": "taslak"
+    },
+    {
+      "id": "SCR-05",
+      "title": "Başvuru formu (4 adım)",
+      "source": "code",
+      "route": "/basvuru",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-07",
+      "title": "Oyuncu paneli ana ekranı",
+      "source": "code",
+      "route": "/panel",
+      "status": "taslak"
+    },
+    {
+      "id": "SCR-04",
+      "title": "Giriş ve şifre işlemleri",
+      "source": "code",
+      "route": "/giris",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-30",
+      "title": "Kullanıcı yönetimi",
+      "source": "code",
+      "route": "/yonetim/kullanicilar",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-06",
+      "title": "Başvuru durumu (Lobi)",
+      "source": "code",
+      "route": "/lobi/basvuru",
+      "status": "kodlandı (katılım onayı FEAT-05)"
+    }
+  ]
+}

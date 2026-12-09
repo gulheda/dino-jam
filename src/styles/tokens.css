@@ -1,0 +1,71 @@
+/* Üretilmiş dosya: npm run tokens. Kaynak: tokens.json */
+:root, [data-theme="night"] {
+  --color-bg-night: #0B1A3A;
+  --color-bg-sky: #163A73;
+  --color-bg-sky-light: #1F4E95;
+  --color-bg-surface: #102650;
+  --color-accent-cyan: #2FD4E6;
+  --color-accent-neon: #8CFF3F;
+  --color-accent-cyan-strong: #0A6F7C;
+  --color-accent-neon-strong: #2F6B0C;
+  --color-accent-glow: #2FD4E6;
+  --color-mascot-white: #F4F7FB;
+  --color-mascot-ink: #0A1630;
+  --color-mascot-shade: #C9D3E3;
+  --color-brick: #B8683A;
+  --color-brick-dark: #7E4325;
+  --color-dome: #3E7FB8;
+  --color-concrete: #C7CED8;
+  --color-concrete-dark: #8E98A8;
+  --color-tower-dark: #2A2F3D;
+  --color-beige: #D9C3A5;
+  --color-maroon: #8C2F3A;
+  --color-grass: #3FAF4A;
+  --color-leaf-dark: #1F7A3A;
+  --color-paper: #EEF3F8;
+  --color-text: #F4F7FB;
+  --color-text-muted: #A9B8D3;
+  --color-line: #2B5BA0;
+  --color-flag: #D7263D;
+  --color-pine: #1E4A8C;
+  --color-window: #24477E;
+  --color-window-lit: #6FB7E8;
+  --color-brick-light: #F0A878;
+  --color-maroon-light: #FF8A95;
+  --color-grass-light: #7BE086;
+  --font-display: 'Pixelify Sans', 'Silkscreen', monospace;
+  --font-hud: 'Silkscreen', 'Pixelify Sans', monospace;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --shape-chamfer: 8px;
+  --shape-border: 2px;
+  --shape-focus: 3px;
+  --shape-shadow: 4px 4px 0 0 #0A1630;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+}
+[data-theme="terminal"] {
+  --color-bg-night: #04140C;
+  --color-bg-sky: #0B2A1A;
+  --color-bg-surface: #08201A;
+  --color-accent-cyan: #5CF2C0;
+  --color-line: #1E5C3E;
+}
+[data-theme="paper"] {
+  --color-bg-night: #EEF3F8;
+  --color-bg-sky: #DCE6F2;
+  --color-bg-surface: #FFFFFF;
+  --color-accent-cyan: #0A6F7C;
+  --color-accent-neon: #2F6B0C;
+  --color-text: #0A1630;
+  --color-text-muted: #3B4A66;
+  --color-line: #9FB3CF;
+}

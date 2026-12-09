@@ -1,0 +1,193 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid,
+} from "drizzle-orm/pg-core";
+
+export const roleEnum = pgEnum("role", [
+  "applicant", "participant", "instructor", "assistant_instructor", "jury", "organizer", "admin",
+]);
+export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "archived"]);
+export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);
+export const outboxStatusEnum = pgEnum("outbox_status", ["pending", "sent", "failed"]);
+export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
+export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
+export const applicationStatusEnum = pgEnum("application_status", [
+  "submitted", "under_review", "accepted", "waitlisted", "rejected", "confirmed", "declined",
+]);
+
+const id = () => uuid("id").primaryKey().default(sql`gen_random_uuid()`);
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+
+// ── Kimlik ────────────────────────────────────────────────
+export const users = pgTable("users", {
+  id: id(),
+  email: text("email").notNull().unique(),
+  fullName: text("full_name").notNull(),
+  passwordHash: text("password_hash"),
+  isActive: boolean("is_active").notNull().default(true),
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
+  createdAt: createdAt(),
+});
+
+/** Yetkiler etkinlik bazlıdır. eventId NULL ise rol tüm sistemde geçerlidir (yalnızca admin). */
+export const eventRoleAssignments = pgTable("event_role_assignments", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  eventId: uuid("event_id").references(() => events.id, { onDelete: "cascade" }),
+  role: roleEnum("role").notNull(),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("era_unique").on(t.userId, t.eventId, t.role)]);
+
+/** Oturum: istemcide ham belirteç, burada yalnızca SHA-256 özeti. Aktif etkinlik + rol "karakter seç" ile değişir. */
+export const sessions = pgTable("sessions", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  activeEventId: uuid("active_event_id"),
+  activeRole: roleEnum("active_role"),
+  createdAt: createdAt(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Aktivasyon ve şifre sıfırlama belirteçleri: tek kullanımlık, süreli (AT-05). */
+export const oneTimeTokens = pgTable("one_time_tokens", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  purpose: tokenPurposeEnum("purpose").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+/** Başarısız giriş sayacı ve geçici kilit (anahtar: küçük harf e-posta). */
+export const authThrottle = pgTable("auth_throttle", {
+  key: text("key").primaryKey(),
+  failures: integer("failures").notNull().default(0),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull().defaultNow(),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+});
+
+/** Giden e-posta kuyruğu: istek içinde e-posta gönderilmez (FEAT-05 işçi). */
+export const emailOutbox = pgTable("email_outbox", {
+  id: id(),
+  toAddress: text("to_address").notNull(),
+  template: text("template").notNull(),
+  payload: jsonb("payload").$type<Record<string, string>>().notNull(),
+  status: outboxStatusEnum("status").notNull().default("pending"),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  createdAt: createdAt(),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+});
+
+// ── Etkinlik ve tema ──────────────────────────────────────
+export const events = pgTable("events", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  year: integer("year").notNull(),
+  status: eventStatusEnum("status").notNull().default("draft"),
+  tagline: text("tagline"),
+  quota: integer("quota").notNull().default(40),
+  /** Aktif tema sürümü. Tema satırları değişmez; yeni tema = yeni sürüm. */
+  currentThemeId: uuid("current_theme_id"),
+  applicationOpensAt: timestamp("application_opens_at", { withTimezone: true }),
+  applicationClosesAt: timestamp("application_closes_at", { withTimezone: true }),
+  jamStartsAt: timestamp("jam_starts_at", { withTimezone: true }),
+  /** Yarışma teması: themeRevealAt'ten önce hiçbir API'de okunamaz (AT-11). */
+  jamTheme: text("jam_theme"),
+  themeRevealAt: timestamp("theme_reveal_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const eventThemes = pgTable("event_themes", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  /** tokens.json ile aynı yapıda, yalnızca ezilen renkler. */
+  tokens: jsonb("tokens").$type<Record<string, string>>().notNull(),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("event_theme_version").on(t.eventId, t.version)]);
+
+export const eventStages = pgTable("event_stages", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
+  code: text("code").notNull(),
+  title: text("title").notNull(),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+}, (t) => [uniqueIndex("event_stage_position").on(t.eventId, t.position)]);
+
+export const announcements = pgTable("announcements", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+// ── Başvuru ───────────────────────────────────────────────
+export const applications = pgTable("applications", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "restrict" }),
+  userId: uuid("user_id").references(() => users.id),
+  studentNo: text("student_no").notNull(),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone").notNull(),
+  faculty: text("faculty").notNull(),
+  department: text("department").notNull(),
+  classYear: integer("class_year").notNull(),
+  githubUrl: text("github_url"),
+  motivation: text("motivation").notNull(),
+  status: applicationStatusEnum("status").notNull().default("submitted"),
+  /** Etkinliğe özel dinamik alan yanıtları (FR-03.4). */
+  extra: jsonb("extra").$type<Record<string, string | boolean>>().notNull().default({}),
+  transcriptFileId: uuid("transcript_file_id").references(() => files.id),
+  /** KVKK açık rıza zamanı; eski kayıtlarda boş olabilir, servis yeni başvuruda zorunlu tutar. */
+  kvkkConsentAt: timestamp("kvkk_consent_at", { withTimezone: true }),
+  /** Lobi takip bağlantısının SHA-256 özeti; ham değer yalnızca e-postada. */
+  trackingTokenHash: text("tracking_token_hash").unique(),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("application_event_student").on(t.eventId, t.studentNo)]);
+
+/** Etkinlik bazlı başvuru formu alanları (FR-03.4). Düzenleme ekranı FEAT-03. */
+export const eventFormFields = pgTable("event_form_fields", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  key: text("key").notNull(),
+  label: text("label").notNull(),
+  type: formFieldTypeEnum("type").notNull(),
+  required: boolean("required").notNull().default(false),
+  options: jsonb("options").$type<string[]>().notNull().default([]),
+  help: text("help"),
+  position: integer("position").notNull().default(0),
+}, (t) => [uniqueIndex("form_field_event_key").on(t.eventId, t.key)]);
+
+// ── Dosyalar (ADR-0005) ───────────────────────────────────
+export const files = pgTable("files", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "restrict" }),
+  purpose: filePurposeEnum("purpose").notNull(),
+  storageKey: text("storage_key").notNull().unique(),
+  contentType: text("content_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: text("sha256").notNull(),
+  createdAt: createdAt(),
+});
+
+// ── Denetim ───────────────────────────────────────────────
+export const auditLogs = pgTable("audit_logs", {
+  id: id(),
+  actorId: uuid("actor_id").references(() => users.id),
+  eventId: uuid("event_id"),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  entityId: text("entity_id"),
+  data: jsonb("data"),
+  createdAt: createdAt(),
+});
