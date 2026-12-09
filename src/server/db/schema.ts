@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid,
+  boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", [
@@ -10,6 +10,8 @@ export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "ar
 export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);
 export const outboxStatusEnum = pgEnum("outbox_status", ["pending", "sent", "failed"]);
 export const jobStatusEnum = pgEnum("job_status", ["pending", "done", "failed"]);
+export const attendanceStatusEnum = pgEnum("attendance_status", ["present", "late", "excused", "absent"]);
+export const attendanceMethodEnum = pgEnum("attendance_method", ["qr", "manual"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -243,6 +245,52 @@ export const jobs = pgTable("jobs", {
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("jobs_status_run_at").on(t.status, t.runAt)]);
+
+// ── Yoklama (FR-08) ───────────────────────────────────────
+/** Eğitim oturumu. Takvim ve materyaller FEAT-12; burada yoklama ve hakediş için en sade hâli. */
+export const trainingSessions = pgTable("training_sessions", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+  instructorId: uuid("instructor_id").references(() => users.id, { onDelete: "set null" }),
+  location: text("location"),
+  createdAt: createdAt(),
+}, (t) => [index("training_sessions_event").on(t.eventId, t.startsAt), check("training_sessions_order", sql`${t.endsAt} > ${t.startsAt}`)]);
+
+/** Süreli QR kodu: ham değer yalnızca ekranda, burada SHA-256 özeti (FR-08.1). */
+export const attendanceCodes = pgTable("attendance_codes", {
+  id: id(),
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+});
+
+/** Oturum başına kişi başına tek yoklama: veritabanı kısıtı (FR-08.2, AT-09). */
+export const attendance = pgTable("attendance", {
+  id: id(),
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  status: attendanceStatusEnum("status").notNull(),
+  method: attendanceMethodEnum("method").notNull(),
+  recordedBy: uuid("recorded_by").references(() => users.id, { onDelete: "set null" }),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  note: text("note"),
+}, (t) => [uniqueIndex("attendance_session_user").on(t.sessionId, t.userId)]);
+
+/** Yoklama değişiklik geçmişi (FR-08.3). */
+export const attendanceChanges = pgTable("attendance_changes", {
+  id: id(),
+  attendanceId: uuid("attendance_id").notNull().references(() => attendance.id, { onDelete: "cascade" }),
+  changedBy: uuid("changed_by").references(() => users.id, { onDelete: "set null" }),
+  fromStatus: attendanceStatusEnum("from_status").notNull(),
+  toStatus: attendanceStatusEnum("to_status").notNull(),
+  note: text("note"),
+  changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {
