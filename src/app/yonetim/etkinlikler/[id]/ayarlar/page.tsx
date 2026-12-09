@@ -80,6 +80,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
           <ActionForm action={updateSettingsAction} hidden={hid("teams")} disabled={readOnly} className="form form--row">
             {num("minSize", "En az kişi", st.teams.minSize, 1, 10)}
             {num("maxSize", "En çok kişi", st.teams.maxSize, 1, 10)}
+            {num("minDesigners", "Takım başına en az tasarımcı", st.teams.minDesigners, 0, 5)}
             {save}
           </ActionForm>
         )}

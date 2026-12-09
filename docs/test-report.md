@@ -1,5 +1,34 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-08 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 32 dosya, 147 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-10 | `AT-10-insufficient-designers.test.ts` | 10 katılımcı, 1 tasarımcı, kural 3–5 kişi ve takım başına 1 tasarımcı: ön izleme "2 takım için en az 2 tasarımcı gerekir; şu an 1 tasarımcı var" der; kaydetme 422 verir ve `teams`, `team_members`, `team_changes` tablolarına hiçbir satır yazılmaz. | geçti |
+| AT-12 | `AT-12-removed-member-access.test.ts` | Üye takım alanını görür; gerekçesiz çıkarma 422; gerekçeli çıkarmadan sonraki ilk istekte takım alanı 403 ve `myTeam` boş; geçmişte `removed` satırı eski takım adı ve gerekçeyle, denetimde `team.member_moved`. Başka takımın üyesi 403, organizatör okur. | geçti |
+| FR-10.1 | `team-builder.test.ts` | 3–40 kişide boylar [min, max] içinde ve en fazla 1 fark, her takımda tasarımcı, herkes tam bir kez; her beceri takımlar arasında en fazla 1 farkla dağılır; aynı tohum aynı sonucu verir; adlar tükenince numaralanır; katılımcı yoksa ya da boy kuralı karşılanamıyorsa neden yazılır. | geçti |
+| FR-10.1–10.3 | `teams.test.ts` | Katılımcı yalnızca kendi rolünü seçer, geçersiz rol 422; ön izleme yazmaz ve aynı tohumla kayıt birebir aynıdır; katılımcı takım kuramaz; ikinci kurma 409; gerekçe en az 5 karakter; dolu takıma taşıma 409; çıkarma ve geri ekleme `removed` ve `added` olarak yazılır; sıfırlama gerekçe ister, takımları siler, geçmiş kalır. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite, 10 katılımcı):
+- Katılımcı panelinde "Jam rolün" ve "Takımım" kartları görünür; rol kaydedilir; takım üssü boş durumdadır.
+- Takım başına tasarımcı 2'ye çıkarılınca hata paneli "2 takım için en az 4 tasarımcı gerekir; şu an 3 tasarımcı var" der ve kaydet düğmesi gizlenir.
+- Kural 1'e dönünce: aynı tohum aynı ön izlemeyi, farklı tohum farklı dağıtımı verir; kaydedilen takımlar ön izlemeyle aynıdır.
+- Gerekçesiz çıkarmada alan hatası görünür. Gerekçeyle çıkarılan katılımcı "takımsız" listesine geçer, geçmişe yazılır; takım üssü ve panel kartı "bir takımda değilsin" der. Takımdaki üye kendi takımını görür.
+- Jüri yönetim sayfasında 404 görür.
+- Sıfırlama onay kutusu olmadan hata verir; onayla sıfırlanınca ön izleme döner ve geçmiş korunur.
+- 390 px'te yönetim sayfası, takım üssü ve panel taşmaz.
+
+Bulunan ve düzeltilen:
+- Yeni `teams.minDesigners` ayarı iki eski ayar testinde beklenen nesneyi değiştirdi; testler güncellendi.
+- Kartlarda "Taşı / çıkar" bağlantısı bazen satır içinde, bazen alt satırda görünüyordu; artık hep alt satırda.
+- Çıkarılan üyeye "takımlar henüz açıklanmadı" yazıyordu; metin düzeltildi.
+
+Açık not:
+- Takım alanında görev, devlog ve destek FEAT-09'da gelecek.
+- Taşıma en az boyu zorlamaz; boyu en azın altına düşen takım kartında "AZ" rozeti görünür.
+
 ## 2026-12-09 · FEAT-07 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 28 dosya, 134 test, tümü geçti. Production build geçti.

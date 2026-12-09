@@ -14,6 +14,8 @@ import { requireUser } from "@/server/auth/current";
 import { getDb } from "@/server/db/client";
 import { listSessions, myAttendance } from "@/server/services/attendance";
 import { formatTl, myPayouts } from "@/server/services/payouts";
+import { mySkill, myTeam } from "@/server/services/teams";
+import { SkillPicker } from "@/components/teams/SkillPicker";
 
 export const metadata: Metadata = { title: "Panel" };
 export const dynamic = "force-dynamic";
@@ -39,6 +41,8 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
     : null;
   const pay = teaching && active?.eventId ? await myPayouts(db, s.actor, active.eventId, now) : null;
   const mine = active?.eventId && active.role === "participant" ? await myAttendance(db, s.actor, active.eventId, now) : null;
+  const skill = mine && active?.eventId ? await mySkill(db, s.actor, active.eventId) : null;
+  const team = mine && active?.eventId ? await myTeam(db, s.actor, active.eventId) : null;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
   return (
     <>
@@ -87,6 +91,21 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                 </ul>
               )}
             </HudCard>
+          )}
+          {mine && active?.eventId && (
+            <div className="payouts__grid">
+              <HudCard title="Jam rolün">
+                <SkillPicker eventId={active.eventId} skill={skill} />
+              </HudCard>
+              <HudCard title="Takımım" badge={team ? <span className="badge badge--neon">{team.size} KİŞİ</span> : undefined}>
+                {team ? (
+                  <>
+                    <p><strong>{team.name}</strong></p>
+                    <Link className="pixel-btn pixel-btn--primary" href="/takim">Takım üssüne git</Link>
+                  </>
+                ) : <p>Şu an bir takımda değilsin. Takımlar açıklandığında ya da organizatör seni bir takıma eklediğinde burada görünür.</p>}
+              </HudCard>
+            </div>
           )}
           {mine && (
             <HudCard title="Devamım" badge={mine.warn ? <span className="badge badge--brick">UYARI</span> : undefined}>

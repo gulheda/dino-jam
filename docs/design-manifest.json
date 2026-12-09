@@ -96,6 +96,20 @@
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/hakedis",
       "status": "kodlandı (eğitim planlama FEAT-12)"
+    },
+    {
+      "id": "SCR-11",
+      "title": "Takım üssü (üyeler)",
+      "source": "code",
+      "route": "/takim",
+      "status": "kodlandı (görev, devlog, destek FEAT-09)"
+    },
+    {
+      "id": "SCR-25",
+      "title": "Takım oluşturucu (ön izleme, gerekçeli taşıma, geçmiş)",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/takimlar",
+      "status": "kodlandı"
     }
   ]
 }

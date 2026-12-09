@@ -159,9 +159,9 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-07 | Yetkisiz etkinlik verisine erişim reddi | FR-01.2, NFR-SEC.4 | `tests/acceptance/AT-07-event-scoped-access.test.ts`, `tests/unit/can.test.ts` | geçti (2026-12-09) |
 | AT-08 | Süresi dolmuş QR reddi | FR-08.1 | `tests/acceptance/AT-08-expired-qr.test.ts` | geçti |
 | AT-09 | Mükerrer yoklama reddi | FR-08.2 | `tests/acceptance/AT-09-duplicate-attendance.test.ts` | geçti |
-| AT-10 | Yetersiz tasarımcıda takım üretilmez | FR-10.2 | — | yok |
+| AT-10 | Yetersiz tasarımcıda takım üretilmez | FR-10.2 | `tests/acceptance/AT-10-insufficient-designers.test.ts` | geçti |
 | AT-11 | Tema açıklanmadan okunamaz | FR-11.1 | — | yok |
-| AT-12 | Ayrılan üyenin yetkisi kalkar | FR-10.3 | — | yok |
+| AT-12 | Ayrılan üyenin yetkisi kalkar | FR-10.3 | `tests/acceptance/AT-12-removed-member-access.test.ts` | geçti |
 | AT-13 | Son tarihten sonra teslim engeli | FR-12.1 | — | yok |
 | AT-14 | Jüri başkasının puanını değiştiremez | FR-13.2 | — | yok |
 | AT-15 | Geçersiz ağırlık toplamı reddi | FR-13.1 | `tests/acceptance/AT-15-criteria-weights.test.ts`, `tests/unit/event-settings.test.ts` (servis) | geçti (yapılandırma merkezine bağlı; puanlama FEAT-11) |
