@@ -38,7 +38,10 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
           {active ? (
             <HudCard active title={active.eventName ?? "Tüm sistem"} badge={<span className="badge badge--neon">{ROLE_LABEL[active.role]}</span>}>
               <p>{ROLE_HINT[active.role]}</p>
-              {can(s.actor, "system.manage") && <Link className="pixel-btn pixel-btn--secondary" href="/yonetim/kullanicilar">Ana bilgisayar → Kullanıcılar</Link>}
+              <div className="admin-grid__actions">
+                {(active.role === "organizer" || active.role === "admin") && <Link className="pixel-btn" href={active.eventId ? `/yonetim/etkinlikler/${active.eventId}` : "/yonetim/etkinlikler"}>Kontrol odası → Etkinlik</Link>}
+                {can(s.actor, "system.manage") && <Link className="pixel-btn pixel-btn--secondary" href="/yonetim/kullanicilar">Ana bilgisayar → Kullanıcılar</Link>}
+              </div>
             </HudCard>
           ) : (
             <div className="empty">

@@ -10,7 +10,7 @@ import { HudCard } from "@/components/ui/HudCard";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { shortDate, stageState } from "@/lib/format";
-import { themeStyle } from "@/lib/theme";
+import { themeLayout, themeStyle } from "@/lib/theme";
 import { getDb } from "@/server/db/client";
 import { getLandingData } from "@/server/services/events";
 
@@ -20,7 +20,7 @@ const STATE_BADGE = { done: "done", active: "active", upcoming: "upcoming" } as 
 
 export default async function Home() {
   const now = new Date();
-  const { event, stages, news, theme, nextMilestone, archived } = await getLandingData(await getDb(), now);
+  const { event, stages, news, theme, nextMilestone, archived, faqs } = await getLandingData(await getDb(), now);
   const applicationOpen = !!event?.applicationOpensAt && event.applicationOpensAt <= now
     && (!event.applicationClosesAt || now < event.applicationClosesAt);
 
@@ -38,7 +38,7 @@ export default async function Home() {
         <section className="hero" aria-labelledby="hero-title">
           <h1 id="hero-title" className="sr-only">{event?.name ?? "DINO JAM"}</h1>
           <ParallaxScene label="Balıkesir kampüs sahnesi: Saat Kulesi, BAÜN binası ve Balıkesir Teknokent önünde devre çizgili zeminde duran Dino">
-            <SceneLayers />
+            <SceneLayers calm={themeLayout(theme?.tokens) === "sade"} />
             <div className="hero__dino">
               <Dino pose="idle" size={168} label="Dino" />
               <Dino pose="run" size={168} label="" />
@@ -124,6 +124,22 @@ export default async function Home() {
                   );
                 })}
               </ol>
+            </div>
+          </section>
+        )}
+        {faqs.length > 0 && (
+          <section className="faq" aria-labelledby="sss-baslik">
+            <div className="container">
+              <p className="eyebrow">Yardım</p>
+              <h2 id="sss-baslik" className="section-title">Sık sorulan sorular</h2>
+              <div className="faq__list">
+                {faqs.map((f) => (
+                  <details key={f.question} className="faq__item">
+                    <summary>{f.question}</summary>
+                    <p>{f.answer}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
         )}

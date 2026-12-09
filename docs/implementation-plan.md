@@ -7,7 +7,7 @@ Sürüm 0.1 · 8 Aralık 2026 · Sıra: P1 çekirdek akış (başvurudan jüriye
 | FEAT-00 | Walking skeleton: tokenlar, sahne, açılış DB'den, `can()`, test altyapısı, CI | 02, 20 | SCR-01 | AT-15, AT-20 | P1 | bitti |
 | FEAT-01 | Kimlik: giriş, oturum, Argon2id, hız sınırı, rol değiştir, şifre işlemleri | 01, 22 | SCR-04, 30 | AT-05, AT-07 | P1 | bitti (2026-12-09) |
 | FEAT-02 | Başvuru formu ve Lobi durumu, transkript yükleme | 03, 24 | SCR-05, 06 | AT-01, AT-06, AT-19 | P1 | bitti (2026-12-09) |
-| FEAT-03 | Etkinlik ve tema editörü, yapılandırma merkezi | 02, 20 | SCR-21, 29 | AT-20 | P1 | sırada |
+| FEAT-03 | Etkinlik ve tema editörü, yapılandırma merkezi | 02, 20 | SCR-21, 29 | AT-20 | P1 | bitti (2026-12-09) |
 | FEAT-04 | Aday değerlendirme, öncelik kuralları, GitHub adaptörü, dışa aktarma | 04 | SCR-22 | AT-03, AT-21 | P1 | sırada |
 | FEAT-05 | Kabul, kontenjan kilidi, e-posta outbox, katılım onayı, yedek daveti | 05 | SCR-06, 23 | AT-02, AT-04, AT-05 | P1 | sırada |
 | FEAT-06 | Yoklama: süreli QR, manuel, devam oranı | 08 | SCR-09 | AT-08, AT-09 | P1 | sırada |

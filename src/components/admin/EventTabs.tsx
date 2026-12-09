@@ -1,0 +1,14 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export function EventTabs({ id }: { id: string }) {
+  const path = usePathname();
+  const tabs = [[`/yonetim/etkinlikler/${id}`, "Etkinlik ve tema"], [`/yonetim/etkinlikler/${id}/ayarlar`, "Yapılandırma merkezi"]] as const;
+  return (
+    <nav className="tabs" aria-label="Etkinlik bölümleri">
+      {tabs.map(([href, label]) => <Link key={href} href={href} className="tabs__tab" aria-current={path === href ? "page" : undefined}>{label}</Link>)}
+    </nav>
+  );
+}

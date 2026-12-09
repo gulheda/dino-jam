@@ -54,6 +54,20 @@
       "source": "code",
       "route": "/lobi/basvuru",
       "status": "kodlandı (katılım onayı FEAT-05)"
+    },
+    {
+      "id": "SCR-21",
+      "title": "Etkinlik ve tema editörü",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-29",
+      "title": "Yapılandırma merkezi",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/ayarlar",
+      "status": "kodlandı"
     }
   ]
 }

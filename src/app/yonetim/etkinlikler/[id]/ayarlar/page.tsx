@@ -1,0 +1,122 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { replaceFormFieldsAction, updateSettingsAction } from "@/app/actions/events";
+import { JuryCriteriaEditor } from "@/components/admin/JuryTotal";
+import { ListEditor } from "@/components/admin/ListEditor";
+import { ActionForm, CheckField, Field, SubmitButton } from "@/components/ui/Form";
+import { HudCard } from "@/components/ui/HudCard";
+import { requireUser } from "@/server/auth/current";
+import { orNotFound } from "@/server/auth/guards";
+import { getDb } from "@/server/db/client";
+import { getEventForEdit, listFormFields } from "@/server/services/event-admin";
+import { getEventSettings } from "@/server/services/event-settings";
+
+export const metadata: Metadata = { title: "Yapılandırma merkezi" };
+export const dynamic = "force-dynamic";
+
+const TABS = [
+  ["secim", "Seçim", "FEAT-04 ve FEAT-05 aday sıralaması ve kabulde kullanır."],
+  ["yoklama", "Yoklama", "FEAT-06 yoklama ve FEAT-15 sertifika koşulunda kullanır."],
+  ["takim", "Takım", "FEAT-08 takım oluşturmada kullanır."],
+  ["girdiler", "Girdiler", "FEAT-13 yaratıcı girdilerde kullanır."],
+  ["ucret", "Ücret", "FEAT-07 hakediş hesabında kullanır."],
+  ["juri", "Jüri", "FEAT-11 puanlamada kullanır; ağırlıklar toplamı 100 olmalı (AT-15)."],
+  ["sertifika", "Sertifika", "FEAT-15 sertifika üretiminde kullanır."],
+  ["form", "Başvuru formu", "SCR-05 başvuru formunun etkinliğe özel alanları."],
+] as const;
+
+export default async function SettingsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
+  const { id } = await params;
+  const { sekme } = await searchParams;
+  const tab = TABS.find(([k]) => k === sekme) ?? TABS[0];
+  const s = await requireUser(`/yonetim/etkinlikler/${id}/ayarlar`);
+  const db = await getDb();
+  const { readOnly } = await orNotFound(getEventForEdit(db, s.actor, id));
+  const st = await getEventSettings(db, id);
+  const hid = (section: string) => ({ eventId: id, section });
+  const save = !readOnly && <SubmitButton pendingText="Kaydediliyor…">Kaydet</SubmitButton>;
+  const num = (name: string, label: string, v: number, min: number, max: number, help?: string) =>
+    <Field name={name} label={label} type="number" min={min} max={max} defaultValue={String(v)} help={help} />;
+
+  return (
+    <div className="settings">
+      <nav className="subtabs" aria-label="Ayar bölümleri">
+        {TABS.map(([k, l]) => <Link key={k} href={`?sekme=${k}`} className="subtabs__tab" aria-current={k === tab[0] ? "page" : undefined}>{l}</Link>)}
+      </nav>
+      <HudCard title={`SCR-29 · ${tab[1]}`}>
+        <p className="field__help">{tab[2]}</p>
+        {tab[0] === "secim" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("selection")} disabled={readOnly}>
+            <fieldset className="field check-group">
+              <legend className="field__label">Öncelikli sınıflar</legend>
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <label key={n} className="check"><input type="checkbox" name="priorityClassYears" value={n} defaultChecked={st.selection.priorityClassYears.includes(n)} /> {n}. sınıf</label>
+              ))}
+            </fieldset>
+            <div className="form--row form">
+              {num("classYearBonus", "Öncelikli sınıf bonusu", st.selection.classYearBonus, 0, 100, "Puan")}
+              {num("previousRejectBonus", "Önceki ret bonusu", st.selection.previousRejectBonus, 0, 100, "Puan")}
+              {num("waitlistSize", "Yedek liste", st.selection.waitlistSize, 0, 200, "Kişi")}
+              {num("confirmationDays", "Katılım onay süresi", st.selection.confirmationDays, 1, 30, "Gün")}
+            </div>
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "yoklama" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("attendance")} disabled={readOnly} className="form form--row">
+            {num("thresholdPercent", "Devam eşiği", st.attendance.thresholdPercent, 0, 100, "%")}
+            {num("qrTtlSeconds", "QR kod süresi", st.attendance.qrTtlSeconds, 10, 600, "Saniye; kısa süre paylaşılan kodu geçersiz kılar")}
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "takim" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("teams")} disabled={readOnly} className="form form--row">
+            {num("minSize", "En az kişi", st.teams.minSize, 1, 10)}
+            {num("maxSize", "En çok kişi", st.teams.maxSize, 1, 10)}
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "girdiler" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("creativeInputs")} disabled={readOnly} className="form form--row">
+            {num("perTeam", "Takım başına girdi", st.creativeInputs.perTeam, 0, 20)}
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "ucret" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("payouts")} disabled={readOnly} className="form form--row">
+            {num("instructorHourly", "Eğitmen saat ücreti", st.payouts.instructorHourly, 0, 100000, "TL")}
+            {num("assistantHourly", "Yardımcı eğitmen saat ücreti", st.payouts.assistantHourly, 0, 100000, "TL")}
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "juri" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("jury")} disabled={readOnly}>
+            <JuryCriteriaEditor initial={st.jury.criteria} disabled={readOnly} />
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "sertifika" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("certificates")} disabled={readOnly}>
+            {num("minAttendancePercent", "Asgari devam", st.certificates.minAttendancePercent, 0, 100, "%")}
+            <CheckField name="requireSubmission" label="Oyun teslimi şart" required={false} defaultValue={st.certificates.requireSubmission ? "on" : ""} />
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "form" && (
+          <ActionForm action={replaceFormFieldsAction} hidden={{ eventId: id }} disabled={readOnly}>
+            <p className="field__help">Standart alanlar (ad, öğrenci no, e-posta, telefon, okul, transkript, motivasyon, KVKK) her zaman vardır. Buradaki alanlar 3. adımda görünür. Kaldırılan alanın eski yanıtları başvurularda saklanır.</p>
+            <ListEditor addLabel="Alan ekle" disabled={readOnly} max={20} columns={[
+              { key: "key", label: "Anahtar", type: "text", width: "140px", placeholder: "discord" },
+              { key: "label", label: "Etiket", type: "text", width: "260px" },
+              { key: "type", label: "Tür", type: "select", width: "130px", options: [["text", "Kısa metin"], ["textarea", "Uzun metin"], ["select", "Liste"], ["checkbox", "Onay kutusu"], ["url", "Bağlantı"]] },
+              { key: "required", label: "Zorunlu", type: "checkbox", width: "80px" },
+              { key: "options", label: "Seçenekler (virgülle)", type: "tags", width: "240px" },
+              { key: "help", label: "Yardım metni", type: "text", width: "240px" },
+            ]} initial={(await listFormFields(db, s.actor, id)).map((f) => ({ key: f.key, label: f.label, type: f.type, required: f.required, options: f.options.join(", "), help: f.help ?? "" }))} />
+            {save}
+          </ActionForm>
+        )}
+      </HudCard>
+    </div>
+  );
+}

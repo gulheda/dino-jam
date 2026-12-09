@@ -1,5 +1,18 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-03 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 14 dosya, 71 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-20 | `AT-20-theme-isolation.test.ts`, `event-admin.test.ts` | Yeni sürüm yalnızca kendi etkinliğine bağlanır; kopyalanan etkinlik temayı v1 olarak alır, kaynak değişmez; arşiv teması kilitli. Tema izin listesi dışı anahtar, geçersiz font ve 4.5:1 altı kontrast reddedilir. | geçti |
+| AT-15 | `AT-15-criteria-weights.test.ts`, `event-settings.test.ts` | Toplamı 99 olan kriter seti yapılandırma merkezinden kaydedilemez; 100 kaydedilir. | geçti |
+| FR-20.1 | `event-settings.test.ts` | Kayıt yokken varsayılanlar; bölüm güncellemesi diğerlerini korur; tutarsız değer 422; başka etkinlik 403; arşiv 409; denetim kaydı bölüm adıyla. | geçti |
+| FR-02.1–02.2 | `event-admin.test.ts` | Organizatör yalnızca kendi etkinliğini görür; slug çakışması 409; tarih sırası 422; arşivden çıkış ve başvurulu etkinliği taslağa alma 409; kopyalamada tarihler bir yıl kayar, alanlar/ayarlar/tema gelir, başvurular gelmez, kopyalayan organizatör olur. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite): genel bilgi kaydı ve tarih hatası; hatalı aşama satırı ve düzeltilmiş kayıt; SSS kaydı vitrine düşer; düşük kontrastta yayımla düğmesi pasif; yeni tema (renk, Silkscreen, sade düzen) vitrinde uygulanır, eski sürüm yeniden yayımlanır; jüri toplamı canlı 99/100 ve sunucu reddi; takım min>max hatası; çift anahtarlı form alanı hatası; yeni alan başvuru formunda görünür; kopyalama taslak etkinliğe yönlendirir; başka etkinliğin organizatörü 404; 390 px'te taşma yok.
+
 ## 2026-12-09 · FEAT-02 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 12 dosya, 58 test, tümü geçti. Production build geçti.
