@@ -157,8 +157,8 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-05 | Geçici kimlik ikinci kez kullanılamaz | FR-05.2, NFR-SEC.3 | `tests/acceptance/AT-05-one-time-token.test.ts` | geçti (2026-12-09) |
 | AT-06 | Başkasının transkriptine 403 | FR-01.2, NFR-SEC.6 | `tests/acceptance/AT-06-transcript-access.test.ts` | geçti (2026-12-09) |
 | AT-07 | Yetkisiz etkinlik verisine erişim reddi | FR-01.2, NFR-SEC.4 | `tests/acceptance/AT-07-event-scoped-access.test.ts`, `tests/unit/can.test.ts` | geçti (2026-12-09) |
-| AT-08 | Süresi dolmuş QR reddi | FR-08.1 | — | yok |
-| AT-09 | Mükerrer yoklama reddi | FR-08.2 | — | yok |
+| AT-08 | Süresi dolmuş QR reddi | FR-08.1 | `tests/acceptance/AT-08-expired-qr.test.ts` | geçti |
+| AT-09 | Mükerrer yoklama reddi | FR-08.2 | `tests/acceptance/AT-09-duplicate-attendance.test.ts` | geçti |
 | AT-10 | Yetersiz tasarımcıda takım üretilmez | FR-10.2 | — | yok |
 | AT-11 | Tema açıklanmadan okunamaz | FR-11.1 | — | yok |
 | AT-12 | Ayrılan üyenin yetkisi kalkar | FR-10.3 | — | yok |

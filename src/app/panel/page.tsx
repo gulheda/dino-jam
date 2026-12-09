@@ -5,9 +5,14 @@ import { TopBar } from "@/components/TopBar";
 import { Dino } from "@/components/ui/Dino";
 import { Alert } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
-import { ROLE_LABEL } from "@/lib/format";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { ATTENDANCE_LABEL } from "@/lib/attendance";
+import { ROLE_LABEL, shortDate } from "@/lib/format";
 import { can } from "@/server/auth/can";
 import { requireUser } from "@/server/auth/current";
+import { getDb } from "@/server/db/client";
+import { listSessions, myAttendance } from "@/server/services/attendance";
 
 export const metadata: Metadata = { title: "Panel" };
 export const dynamic = "force-dynamic";
@@ -26,6 +31,13 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const s = await requireUser("/panel");
   const { m } = await searchParams;
   const active = s.roles.find((r) => r.role === s.session.activeRole && r.eventId === s.session.activeEventId);
+  const db = await getDb();
+  const now = new Date();
+  const teaching = active?.eventId && (active.role === "instructor" || active.role === "assistant_instructor")
+    ? (await listSessions(db, s.actor, active.eventId)).filter((x) => x.endsAt > new Date(now.getTime() - 12 * 3600_000) && (active.role === "assistant_instructor" || x.instructorId === s.user.id)).slice(0, 6)
+    : null;
+  const mine = active?.eventId && active.role === "participant" ? await myAttendance(db, s.actor, active.eventId, now) : null;
+  const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
   return (
     <>
       <TopBar />
@@ -43,7 +55,42 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                 {can(s.actor, "system.manage") && <Link className="pixel-btn pixel-btn--secondary" href="/yonetim/kullanicilar">Ana bilgisayar → Kullanıcılar</Link>}
               </div>
             </HudCard>
-          ) : (
+          ) : null}
+          {teaching && (
+            <HudCard title="Oturumlarım">
+              {teaching.length === 0 ? <p>Yaklaşan oturumun yok. Organizatör seni bir oturuma eğitmen olarak atadığında burada görünür.</p> : (
+                <ul className="session-list">
+                  {teaching.map((x) => (
+                    <li key={x.id}>
+                      <span><strong>{x.title}</strong><br /><span className="field__help">{shortDate(x.startsAt)} · {time(x.startsAt)}–{time(x.endsAt)}{x.location && ` · ${x.location}`}</span></span>
+                      <Link className="pixel-btn pixel-btn--primary table__btn" href={`/yoklama/oturum/${x.id}`}>QR göster<span className="sr-only">: {x.title}</span></Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </HudCard>
+          )}
+          {mine && (
+            <HudCard title="Devamım" badge={mine.warn ? <span className="badge badge--brick">UYARI</span> : undefined}>
+              <div className="my-attendance">
+                {mine.rate === null ? <p>Henüz biten oturum yok. Oturumlarda eğitmenin ekranındaki QR kodu okutarak yoklama verirsin.</p> : (
+                  <>
+                    <ProgressBar value={mine.rate} max={100} label={`Devam oranı · eşik %${mine.threshold}`} />
+                    {mine.warn && <Alert tone="error">Devam oranın %{mine.rate}; sertifika ve jam için gereken %{mine.threshold} eşiğinin altında. Kaçırdığın oturum için mazeretin varsa eğitmenine bildir.</Alert>}
+                  </>
+                )}
+                {mine.sessions.length > 0 && (
+                  <ul className="my-attendance__list">
+                    {mine.sessions.map((x) => {
+                      const lab = x.status ? ATTENDANCE_LABEL[x.status] : null;
+                      return <li key={x.id}><span>{x.title} <span className="field__help">· {shortDate(x.startsAt)}</span></span>{lab ? <StatusBadge status={lab[0]} label={lab[1]} /> : <span className="field__help">yaklaşan</span>}</li>;
+                    })}
+                  </ul>
+                )}
+              </div>
+            </HudCard>
+          )}
+          {!active && (
             <div className="empty">
               <Dino pose="look" size={112} label="Etrafa bakan Dino" />
               <p>Henüz bir etkinlikte rolün yok. Başvurun kabul edildiğinde karakterin burada belirecek.</p>

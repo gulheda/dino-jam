@@ -82,6 +82,13 @@
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/kabul",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-09",
+      "title": "QR yoklama (göster / okut)",
+      "source": "code",
+      "route": "/yoklama/oturum/[id], /yoklama",
+      "status": "kodlandı"
     }
   ]
 }

@@ -1,5 +1,21 @@
 # Test Raporu
 
+## 2026-12-09 · FEAT-06 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 24 dosya, 119 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-08 | `AT-08-expired-qr.test.ts` | Kod ayardaki süre (30 sn) kadar geçerli; 30. ve 31. saniyede 410, kayıt yazılmaz; uydurma/boş kod 410; ekran kodu yenilese de önceki kod kendi süresi bitene kadar geçerli. | geçti |
+| AT-09 | `AT-09-duplicate-attendance.test.ts` | Aynı ya da yeni kodla ikinci okutma 409, tek satır; eş zamanlı iki okutmadan biri yazılır; `UNIQUE(session_id, user_id)` doğrudan eklemeyi de engeller; manuel işaretlenmiş kişinin QR okutması 409. | geçti |
+| FR-08.1–08.4 | `attendance.test.ts` | Oturum: ters tarih ve etkinlikte eğitmen olmayan e-posta 422, eğitmen oturum açamaz; başka etkinliğin eğitmeni ve jüri kod üretemez; başka etkinliğin katılımcısı 403; başlangıçtan 15 dk sonra "geç"; manuel düzeltme geçmişe ve denetime yazılır, aynı duruma tekrar işaretleme geçmiş üretmez; devam oranı yalnızca bitmiş oturumları sayar, mazeret paydadan düşer, eşik ayardan; yoklamalı oturum silinemez. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite): organizatör ters tarihli oturumda alan hatası alır, doğru oturumu ekler; eğitmen panelinde "Oturumlarım"; "Yoklamayı başlat" → QR SVG + geri sayan çubuk; katılımcı bağlantıyı açınca "Yoklaman alındı", ikinci açılışta "zaten alınmış"; girişsiz açılış girişe yönlendirir ve geri döner; jüri "katılımcısı değilsin"; 33 sn sonra aynı kod "süresi doldu"; eğitmen listesinde QR ile gelen görünür, manuel Gelmedi → Mazeretli "geçmiş (1)"; katılımcı panelinde devam oranı ve eşik uyarısı; jüri QR sayfasını göremez, eğitmen yönetim sekmesini göremez; 390 px'te QR, panel ve okutma sayfası taşmaz.
+
+Bulunan ve düzeltilen: Drizzle bağlantılı alt sorgularda sütunu tablo adı olmadan yazdığı için sayımlar yanlış tabloya bakıyordu; ayrı gruplu sorgulara çevrildi.
+
+Açık not: Girişsiz okutan katılımcı girişi 30 sn içinde bitiremezse kodun süresi dolar; ekrandaki yeni kodu okutması gerekir (sayfa bunu söyler). Eşik altı e-posta uyarısı FEAT-14'te.
+
 ## 2026-12-09 · FEAT-05 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 21 dosya, 106 test, tümü geçti. Production build geçti.
