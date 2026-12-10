@@ -19,7 +19,7 @@ const TABS = [
   ["degerlendirme", "Değerlendirme", "SCR-22 aday puanlama kriterleri; her kriter 0–10 puanlanır, ağırlıklar toplamı 100 olmalı."],
   ["yoklama", "Yoklama", "FEAT-06 yoklama ve FEAT-15 sertifika koşulunda kullanır."],
   ["takim", "Takım", "FEAT-08 takım oluşturmada kullanır."],
-  ["girdiler", "Girdiler", "FEAT-13 yaratıcı girdilerde kullanır."],
+  ["girdiler", "Girdiler", "Katılımcının yazacağı girdi sayıları ve takım sandığı. Son tarih Girdiler sekmesinde."],
   ["ucret", "Ücret", "FEAT-07 hakediş hesabında kullanır."],
   ["juri", "Jüri", "FEAT-11 puanlamada kullanır; ağırlıklar toplamı 100 olmalı (AT-15)."],
   ["sertifika", "Sertifika", "FEAT-15 sertifika üretiminde kullanır."],
@@ -86,7 +86,10 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         )}
         {tab[0] === "girdiler" && (
           <ActionForm action={updateSettingsAction} hidden={hid("creativeInputs")} disabled={readOnly} className="form form--row">
-            {num("perTeam", "Takım başına girdi", st.creativeInputs.perTeam, 0, 20)}
+            {num("concepts", "Kişi başı kavram", st.creativeInputs.concepts, 0, 5)}
+            {num("colors", "Kişi başı renk", st.creativeInputs.colors, 0, 5)}
+            {num("sentences", "Kişi başı cümle", st.creativeInputs.sentences, 0, 3)}
+            {num("perTeam", "Takım sandığına girdi", st.creativeInputs.perTeam, 0, 20, "Jam başında her takıma dağıtılır")}
             {save}
           </ActionForm>
         )}

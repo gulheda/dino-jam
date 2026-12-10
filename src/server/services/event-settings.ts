@@ -17,7 +17,7 @@ export const SETTINGS_SCHEMA = {
   }),
   attendance: z.object({ thresholdPercent: int(0, 100), qrTtlSeconds: int(10, 600) }),
   teams: z.object({ minSize: int(1, 10), maxSize: int(1, 10), minDesigners: int(0, 5).default(1) }).refine((t) => t.minSize <= t.maxSize, { message: "En az kişi sayısı en çoktan büyük olamaz.", path: ["minSize"] }),
-  creativeInputs: z.object({ perTeam: int(0, 20) }),
+  creativeInputs: z.object({ concepts: int(0, 5).default(2), colors: int(0, 5).default(2), sentences: int(0, 3).default(1), perTeam: int(0, 20) }),
   payouts: z.object({ instructorHourly: int(0, 100000), assistantHourly: int(0, 100000) }),
   review: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(8) }),
   jury: z.object({
@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3 },
   attendance: { thresholdPercent: 70, qrTtlSeconds: 30 },
   teams: { minSize: 3, maxSize: 5, minDesigners: 1 },
-  creativeInputs: { perTeam: 3 },
+  creativeInputs: { concepts: 2, colors: 2, sentences: 1, perTeam: 3 },
   payouts: { instructorHourly: 750, assistantHourly: 400 },
   review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },
   jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }], tieBreak: "criteria" },

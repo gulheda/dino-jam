@@ -159,6 +159,13 @@
       "source": "code",
       "route": "/egitim",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-10",
+      "title": "Yaratıcı girdiler (kavram, renk seçici, cümle)",
+      "source": "code",
+      "route": "/girdiler",
+      "status": "onaylı"
     }
   ]
 }

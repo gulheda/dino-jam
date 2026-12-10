@@ -26,6 +26,7 @@ export const juryScoreStatusEnum = pgEnum("jury_score_status", ["draft", "submit
 export const awardKindEnum = pgEnum("award_kind", ["rank", "criterion", "special", "public"]);
 export const materialKindEnum = pgEnum("material_kind", ["file", "link"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
+export const creativeKindEnum = pgEnum("creative_kind", ["concept", "color", "sentence"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
   "submitted", "under_review", "accepted", "waitlisted", "rejected", "confirmed", "declined",
@@ -124,6 +125,9 @@ export const events = pgTable("events", {
   jamEndsAt: timestamp("jam_ends_at", { withTimezone: true }),
   resultsRevealAt: timestamp("results_reveal_at", { withTimezone: true }),
   votingClosesAt: timestamp("voting_closes_at", { withTimezone: true }),
+  /** Yaratıcı girdi son tarihi (FR-09.1); boşsa tema açıklama zamanı. */
+  inputsCloseAt: timestamp("inputs_close_at", { withTimezone: true }),
+  inputsDrawnAt: timestamp("inputs_drawn_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -560,6 +564,30 @@ export const sessionFeedback = pgTable("session_feedback", {
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.sessionId, t.userId] }), check("session_feedback_rating", sql`${t.rating} BETWEEN 1 AND 5`)]);
+
+// ── Yaratıcı girdiler (FR-09.1) ───────────────────────────
+/** Katılımcının girdisi. Yazan dışında yalnızca organizatör görür; takım sandığında yazan gizlidir. */
+export const creativeInputs = pgTable("creative_inputs", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  kind: creativeKindEnum("kind").notNull(),
+  slot: integer("slot").notNull(),
+  value: text("value").notNull(),
+  hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+  hiddenBy: uuid("hidden_by").references(() => users.id, { onDelete: "set null" }),
+  hiddenReason: text("hidden_reason"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("creative_inputs_slot").on(t.eventId, t.userId, t.kind, t.slot), check("creative_inputs_slot_range", sql`${t.slot} BETWEEN 0 AND 9`)]);
+
+/** Takım sandığı: dağıtılan girdiler. */
+export const creativeDraws = pgTable("creative_draws", {
+  teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  inputId: uuid("input_id").notNull().references(() => creativeInputs.id, { onDelete: "cascade" }),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  position: integer("position").notNull(),
+}, (t) => [primaryKey({ columns: [t.teamId, t.inputId] }), uniqueIndex("creative_draws_position").on(t.teamId, t.position)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {
