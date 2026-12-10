@@ -19,6 +19,7 @@ import { getJamState, openTicketCount } from "@/server/services/jam";
 import { myGameSummary } from "@/server/services/games";
 import { listJuryGames } from "@/server/services/jury";
 import { nextSession } from "@/server/services/training";
+import { inputsProgress } from "@/server/services/creative";
 import { hhmm, dayKey } from "@/lib/training";
 import { GAME_STATUS_LABEL } from "@/lib/games";
 import { Countdown } from "@/components/ui/Countdown";
@@ -52,6 +53,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const team = mine && active?.eventId ? await myTeam(db, s.actor, active.eventId) : null;
   const game = team && active?.eventId ? await myGameSummary(db, s.actor, active.eventId) : null;
   const training = active?.eventId && ["participant", "instructor", "assistant_instructor"].includes(active.role) ? await nextSession(db, s.actor, active.eventId, now) : null;
+  const inputs = active?.role === "participant" && active.eventId ? await inputsProgress(db, s.actor, active.eventId, now) : null;
   const juryDesk = active?.role === "jury" && active.eventId ? await listJuryGames(db, s.actor, active.eventId).catch(() => null) : null;
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
@@ -119,6 +121,13 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                 ) : <p>Şu an bir takımda değilsin. Takımlar açıklandığında ya da organizatör seni bir takıma eklediğinde burada görünür.</p>}
               </HudCard>
             </div>
+          )}
+          {inputs && (
+            <HudCard active={inputs.open && inputs.filled < inputs.required} title="Yaratıcı girdiler" badge={<span className={`badge ${inputs.filled >= inputs.required ? "badge--neon" : "badge--cyan"}`}>{inputs.filled}/{inputs.required}</span>}>
+              <ProgressBar value={inputs.filled} max={inputs.required} label={`${inputs.filled}/${inputs.required} girdi`} />
+              <p>{inputs.open ? (inputs.deadline ? `Sandık ${shortDate(inputs.deadline)} tarihinde kilitlenir.` : "Kavram, renk ve cümleni sandığa koy.") : "Sandık kilitlendi."}</p>
+              <Link className={`pixel-btn ${inputs.open && inputs.filled < inputs.required ? "pixel-btn--primary" : "pixel-btn--secondary"}`} href="/girdiler">{inputs.open ? "Girdileri yaz" : "Girdilerim"}</Link>
+            </HudCard>
           )}
           {training && training.total > 0 && (
             <HudCard active={training.next?.state === "now"} title="Eğitim kampı" badge={<span className="badge badge--cyan">{training.done}/{training.total}</span>}>

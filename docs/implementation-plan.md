@@ -17,7 +17,7 @@ Sürüm 0.1 · 8 Aralık 2026 · Sıra: P1 çekirdek akış (başvurudan jüriye
 | FEAT-10 | Oyun teslimi ve izole HTML5 oynatıcı | 12 | SCR-13, 14 | AT-13, AT-23 | P1 | bitti |
 | FEAT-11 | Jüri, kriterler, sonuçlar, halkın favorisi | 13 | SCR-15, 16, 26 | AT-14, AT-15, AT-24 | P1 | bitti |
 | FEAT-12 | Eğitim kampı | 06 | SCR-08 | — | P2 | bitti |
-| FEAT-13 | Yaratıcı girdiler | 09 | SCR-10 | — | P2 | sırada |
+| FEAT-13 | Yaratıcı girdiler | 09 | SCR-10 | — | P2 | bitti |
 | FEAT-14 | Duyuru ve bildirim | 14 | SCR-27, 07 | — | P2 | sırada |
 | FEAT-15 | Sertifika ve doğrulama | 16 | SCR-18 | AT-22 | P2 | sırada |
 | FEAT-16 | Etkinlik arşivi ve Hall of Fame | 18 | SCR-19, 16 | AT-20 | P2 | sırada |

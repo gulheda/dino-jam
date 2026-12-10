@@ -833,3 +833,50 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .checks { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
 .checks__opt { display: flex; gap: var(--space-2); align-items: center; min-height: 36px; }
 .checks__opt input { width: 20px; height: 20px; accent-color: var(--color-accent-neon); }
+
+/* ── FEAT-13 Yaratıcı girdiler ───────────────────────────── */
+.creative-form { display: grid; gap: var(--space-4); }
+.color-slot { border: 0; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); min-width: 0; }
+.palette { display: grid; grid-template-columns: repeat(8, minmax(28px, 40px)); gap: var(--space-1); }
+.palette__swatch {
+  aspect-ratio: 1; min-height: 28px; padding: 0; cursor: pointer; border: 2px solid var(--color-bg-night);
+  box-shadow: inset 0 0 0 2px var(--color-line);
+}
+.palette__swatch[aria-checked="true"] { outline: 3px solid var(--color-accent-neon); outline-offset: 2px; }
+.palette__swatch:focus-visible { outline: 3px solid var(--color-accent-cyan); outline-offset: 2px; }
+.color-slot__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.color-slot__preview { width: 40px; height: 40px; border: 2px dashed var(--color-line); }
+.color-slot__preview[style] { border-style: solid; border-color: var(--color-mascot-white); }
+.color-slot__custom { display: inline-flex; gap: var(--space-1); align-items: center; font-size: 14px; color: var(--color-text-muted); }
+.color-slot__custom input { width: 44px; height: 36px; padding: 0; border: 2px solid var(--color-line); background: none; cursor: pointer; }
+.color-slot__hex { font-family: var(--font-mono); font-size: 14px; }
+.color-slot__clear { background: none; border: 0; padding: 0; color: var(--color-accent-cyan); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; }
+
+.chest-items { list-style: none; margin: var(--space-2) 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chest-item {
+  display: inline-flex; gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-2);
+  background: var(--color-bg-surface); border: 2px solid var(--color-line); overflow-wrap: anywhere; max-width: 100%;
+}
+.chest-item--concept { border-color: var(--color-accent-neon); font-family: var(--font-hud); font-size: 14px; text-transform: uppercase; }
+.chest-item--sentence { flex-basis: 100%; border-color: var(--color-accent-cyan); font-style: italic; }
+.chest-item small { color: var(--color-text-muted); font-family: var(--font-mono); }
+.chest-item__swatch { display: inline-block; width: 24px; height: 24px; flex: none; border: 2px solid var(--color-mascot-white); }
+.chest-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: var(--space-3); }
+.chest-card { padding: var(--space-2) var(--space-3); border: 2px solid var(--color-line); }
+.chest-card__title { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: var(--space-2); }
+.color-cell { display: inline-flex; gap: var(--space-2); align-items: center; }
+.row--muted td { color: var(--color-text-muted); }
+.row-action summary { cursor: pointer; color: var(--color-brick-light); font-family: var(--font-hud); font-size: 12px; }
+.form--tight { gap: var(--space-2); margin-top: var(--space-2); }
+.plain-list { margin: var(--space-2) 0 0; padding-left: var(--space-4); }
+
+/* Kilitli sandık: CSS pikselleri, görsel dosya yok. */
+.chest-locked { display: grid; justify-items: center; text-align: center; gap: var(--space-2); }
+.chest { position: relative; width: 96px; height: 80px; margin: var(--space-3) 0; }
+.chest__lid, .chest__body { position: absolute; left: 0; right: 0; background: var(--color-trophy-dark); border: 4px solid var(--color-mascot-ink); }
+.chest__lid { top: 0; height: 32px; box-shadow: inset 0 6px 0 var(--color-trophy); }
+.chest__body { bottom: 0; height: 52px; box-shadow: inset 0 -6px 0 var(--color-mascot-ink); }
+.chest__lock { position: absolute; left: 50%; top: 24px; width: 20px; height: 24px; margin-left: -10px; background: var(--color-trophy); border: 4px solid var(--color-mascot-ink); }
+[data-motion="on"] .chest-locked .chest { animation: chest-shake 2.4s steps(2) infinite; }
+@keyframes chest-shake { 0%, 90% { transform: none; } 95% { transform: translateX(-3px); } 100% { transform: translateX(3px); } }
+@media (max-width: 480px) { .palette { grid-template-columns: repeat(8, 1fr); } }

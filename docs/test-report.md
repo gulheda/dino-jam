@@ -1,5 +1,27 @@
 # Test Raporu
 
+## 2026-12-10 · FEAT-13 yaratıcı girdiler doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 43 dosya, 206 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-09.1.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| FR-09.1 dağıtım | `creative.test.ts` | Takım kendi üyelerinin girdisini almaz, bir takıma aynı girdi iki kez düşmez, havuz yetince her girdi tek takıma gider, tür sırası kavram → renk → cümle. Havuz yetmezse girdi tekrar kullanılır; uygun girdi yoksa sandık eksik kalır. | geçti |
+| FR-09.1 girdi | `creative.test.ts` | Yalnızca katılımcı yazar (eğitmen ve dışarıdan biri 403). Kısa kavram, geçersiz renk, kısa cümle alan bazlı 422; aynı kavram iki kez ve çok satırlı değer 422. Kısmi kayıt, güncelleme ve boş alanla silme çalışır; renk büyük harfe çevrilir. Son tarih boşsa tema açıklama anıdır. Süre dolunca kayıt 409. | geçti |
+| FR-09.1 gizlilik | `creative.test.ts` | Katılımcının yanıtında başkasının girdisi geçmez. Havuzu yalnızca organizatör görür. Sandık tema açıklanmadan üyeye boş döner; başka takımın sandığı 403. Sandık yanıtında yazan bilgisi yok. Gizlenen girdi dağıtılmaz; denetim kaydına içerik yazılmaz. | geçti |
+| FR-09.1 organizatör | `creative.test.ts` | Son tarih tema açıklamasından sonra olamaz (422). Dağıtım süreden önce ve tema açıklandıktan sonra 409. Açıklamadan önce yeniden dağıtılabilir. Dağıtımdan sonra son tarih değişmez; açılan sandıkta gizleme 409. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite; 6 katılımcı, 2 takım, tema açıklaması ~3 dk sonra):
+- **SCR-10:** panelde "Yaratıcı girdiler 0/5" kartı var. Formda 2 palet × 16 kare görünür. Renk tıklamayla ve ok tuşlarıyla seçilir. Hatalı gönderimde alan hataları gelir; kavram, renk ve cümle değerleri korunur. Geçerli kayıt "Girdilerin sandıkta" der; yeniden yüklemede değerler yerinde. Panel 5/5 gösterir. 390 px'te taşma yok.
+- **Gizlilik:** başka katılımcının `/girdiler` HTML'inde ilk katılımcının girdisi yok. Katılımcı Girdiler sekmesinde 404 alır.
+- **Girdiler sekmesi:** 6/6 tamamlandı. Süre dolmadan dağıtım düğmesi kapalı. Tema açıklamasından sonraki son tarih reddedilir. Geçmiş bir son tarih kaydedilir. Bir girdi gerekçeyle gizlenir. Sandıklar 3/3 dolar ve gizlenen girdi dağıtılmaz.
+- **Kilit:** süre dolunca katılımcı kilitli sandığı ve kendi girdilerini görür. Takım üssünde sandık kilitli, sayaç işliyor; başkalarının girdisi sayfada geçmiyor.
+- **Açılış:** tema anında iki takımın sandığı açılır (kavram, renk karesi, cümle); yazan adı görünmez. Organizatörde dağıtım ve gizleme kilitlenir.
+
+Açık notlar:
+- Gizleme sonrası onay ayrı bir uyarıyla değil, satırdaki GİZLİ rozeti ve gerekçeyle gösterilir.
+- Takım sandığını oyuna katma zorunluluğu denetlenmez; jüri tema uyumunda değerlendirebilir.
+
 ## 2026-12-10 · FEAT-12 eğitim kampı doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 42 dosya, 197 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-06.1–06.2.
