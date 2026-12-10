@@ -172,7 +172,7 @@
       "title": "Duyuru ve e-posta şablonları",
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/duyurular",
-      "status": "onaylı"
+      "status": "kodlandı"
     }
   ]
 }

@@ -175,7 +175,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-23 | HTML5 oyun ana site verisine erişemez | FR-12.3 | `tests/acceptance/AT-23-game-isolation.test.ts` + tarayıcıda kötü niyetli oyunla uçtan uca (test raporu, FEAT-10) | geçti |
 | AT-24 | Eş zamanlı halk oyları tutarlı | FR-13.4 | `tests/acceptance/AT-24-concurrent-votes.test.ts` | geçti (PGlite; Postgres'te AT-02 ile birlikte tekrar edilecek) |
 
-AT dışı FR kapsamı: FR-06.1–06.2 (eğitim kampı, FEAT-12) → `tests/unit/training.test.ts`; FR-09.1 (yaratıcı girdiler, FEAT-13) → `tests/unit/creative.test.ts`; durum: geçti (2026-12-10).
+AT dışı FR kapsamı: FR-06.1–06.2 (eğitim kampı, FEAT-12) → `tests/unit/training.test.ts`; FR-09.1 (yaratıcı girdiler, FEAT-13) → `tests/unit/creative.test.ts`; FR-14.1–14.2 (duyuru, şablon, hatırlatma, FEAT-14) → `tests/unit/notifications.test.ts`; durum: geçti (2026-12-10).
 
 Kalite kontrolü: 24 AT'nin tümü en az bir FR'ye bağlı; 12 P1 modülünün her birinin FR'si var.
 

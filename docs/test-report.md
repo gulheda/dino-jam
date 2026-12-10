@@ -1,5 +1,31 @@
 # Test Raporu
 
+## 2026-12-10 · FEAT-14 duyuru ve bildirim doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 44 dosya, 215 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-14.1–14.2.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| FR-14.1 hedef ve plan | `notifications.test.ts` | Katılımcı ve başka etkinliğin organizatörü duyuru yazamaz (403). Kısa başlık ve izinsiz rol (admin) 422. Jüriye özel duyuruyu yalnızca jüri görür. Taslak görünmez; planlı duyuru zamanı gelince görünür. Başka etkinliğin katılımcısı görmez. Vitrin yalnızca `is_public` olanları gösterir. | geçti |
+| FR-14.1 okunma | `notifications.test.ts` | Okunma kişi başına tutulur; iki kez okundu demek sayıyı değiştirmez. Görünmeyen duyuru okundu sayılamaz (404). "Tümünü okundu say" doğru sayıyı döner. Organizatör listesinde okunma/alıcı sayısı doğru. | geçti |
+| FR-14.1 e-posta | `notifications.test.ts` | Hemen yayınlanan duyuru hedef kitleye bir kez kuyruğa girer; tekrar dağıtım 0 döner. Planlı duyuru zamanından önce gitmez. Zamanı gelince iki eş zamanlı dağıtımdan yalnızca biri gönderir (toplam 5). E-postası gitmiş duyuru değiştirilemez ve silinemez (409). | geçti |
+| FR-14.2 şablon | `notifications.test.ts` | Yer tutucu, koşullu bölüm ve mutlak bağlantı doğru üretilir. Bilinmeyen alan, kapanmamış bölüm, silinmiş bağlantı ve çok satırlı konu reddedilir. Etkinlik dışı şablon (şifre sıfırlama) düzenlenemez (404). Özelleştirilen şablon teslimde kullanılır (konu ve gövde transport'a gider). Varsayılana dönülebilir. | geçti |
+| FR-14.2 hatırlatma | `notifications.test.ts` | Katılım onayı hatırlatması pencereden önce gitmez, pencerede bir kez gider, sonra tekrarlanmaz. Girdisi eksik iki katılımcıya bir kez gider. Teslim hatırlatması ayar 0 iken kapalıdır; açılınca yalnızca kesinleşmemiş takımın üyesine gider. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite, iş saati 5 sn):
+- **SCR-27 duyurular:** kısa başlıkla yayınlama alan hatası verir; hedef rol ve e-posta seçimi korunur. "Şimdi yayınla" duyuruyu yayınlar ve 2 katılımcıya e-postayı kuyruğa alır. 70 sn sonraya planlanan duyuru PLANLI görünür. Taslak eklenir, düzenlenir, silinir. E-postası gitmiş duyuru kilitlidir.
+- **SCR-27 şablonlar:** 10 şablon listelenir. Önizleme yazarken güncellenir. Bilinmeyen `{{sifre}}` alanı reddedilir. Özel şablon kaydedilir, ÖZEL rozeti çıkar, önizlemede mutlak bağlantı görünür. Gövdeden `{{body}}` silinince kayıt reddedilir.
+- **Zil ve /bildirimler:** katılımcının zilinde "5 okunmamış" yazar. "Okundu" düğmesi bunu 4'e indirir. "Tümünü okundu say" sıfırlar. Jüri yalnızca katılımcıya giden duyuruyu görmez ve Duyurular sekmesinde 404 alır.
+- **Planlı yayın:** zamanı gelince duyuru katılımcının listesine ve vitrine düşer; iş saati e-postasını gönderir ("E-posta gitti"). Vitrinde katılımcıya özel duyuru yok.
+- **Mobil:** 390 px'te taşma yok, zil görünür.
+
+Bulunan: tarayıcı betiği formdaki ilk düğmeye tıklıyordu ("Şimdi yayınla" yerine "Kaydet"). Uygulama hatası değildi; betik metne göre düğme seçecek şekilde düzeltildi.
+
+Açık notlar:
+- Üretimde gerçek SMTP yok (FEAT-22); outbox bekler.
+- Dakikalık iş saati `src/instrumentation.ts` içinde, süreç içi çalışır. Birden çok sunucu örneğinde gönderimler kilitlerle tekilleşir. Yine de canlıya almada ayrı zamanlayıcı değerlendirilecek.
+- Hedef rol etiketleri oyun dilindedir (Oyuncu, Usta).
+
 ## 2026-12-10 · FEAT-13 yaratıcı girdiler doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 43 dosya, 206 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-09.1.
