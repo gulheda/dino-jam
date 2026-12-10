@@ -8,11 +8,15 @@ const securityHeaders = [
 ];
 
 const config: NextConfig = {
-  // Transkript ≤ 10 MB + form alanları; asıl sınır servis katmanında (validatePdf).
-  experimental: { serverActions: { bodySizeLimit: "11mb" } },
+  // Oyun paketi ≤ 50 MB + form alanları; asıl sınırlar servis katmanında (validatePdf, parseGamePackage).
+  experimental: { serverActions: { bodySizeLimit: "52mb" } },
   serverExternalPackages: ["@electric-sql/pglite", "@node-rs/argon2"],
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // /oyna/* oyun dosyalarıdır: çerçevelenmeleri gerekir; kendi CSP'lerini (sandbox + frame-ancestors) route verir.
+    return [
+      { source: "/((?!oyna/).*)", headers: securityHeaders },
+      { source: "/oyna/:path*", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] },
+    ];
   },
 };
 

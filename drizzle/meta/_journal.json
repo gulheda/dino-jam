@@ -71,6 +71,13 @@
       "when": 1796820453896,
       "tag": "0009_jam",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796821854385,
+      "tag": "0010_games",
+      "breakpoints": true
     }
   ]
 }

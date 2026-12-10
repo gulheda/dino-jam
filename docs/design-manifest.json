@@ -117,6 +117,20 @@
       "source": "code",
       "route": "/yonetim/kullanicilar",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-13",
+      "title": "Oyun teslimi ve sürüm geçmişi",
+      "source": "code",
+      "route": "/takim/oyun",
+      "status": "onaylı"
+    },
+    {
+      "id": "SCR-14",
+      "title": "Oyun sayfası ve izole HTML5 oynatıcı",
+      "source": "code",
+      "route": "/oyunlar/[id]",
+      "status": "onaylı"
     }
   ]
 }

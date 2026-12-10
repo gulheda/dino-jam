@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid,
+  type AnyPgColumn, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
 export const roleEnum = pgEnum("role", [
@@ -20,6 +20,8 @@ export const jamSkillEnum = pgEnum("jam_skill", ["developer", "designer", "artis
 export const teamChangeEnum = pgEnum("team_change", ["generated", "moved", "removed", "added", "reset"]);
 export const taskStatusEnum = pgEnum("task_status", ["todo", "doing", "done"]);
 export const ticketStatusEnum = pgEnum("ticket_status", ["open", "answered", "closed"]);
+export const gameStatusEnum = pgEnum("game_status", ["draft", "submitted", "published"]);
+export const gameBuildKindEnum = pgEnum("game_build_kind", ["html", "zip", "link"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -430,6 +432,49 @@ export const supportTickets = pgTable("support_tickets", {
   repliedAt: timestamp("replied_at", { withTimezone: true }),
   createdAt: createdAt(),
 }, (t) => [index("support_tickets_event").on(t.eventId, t.status, t.createdAt)]);
+
+// ── Oyun teslimi (FEAT-10) ────────────────────────────────
+export const games = pgTable("games", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull().default(""),
+  status: gameStatusEnum("status").notNull().default("draft"),
+  finalVersionId: uuid("final_version_id").references((): AnyPgColumn => gameVersions.id, { onDelete: "set null" }),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  publishedBy: uuid("published_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("games_team").on(t.teamId), index("games_event").on(t.eventId, t.status)]);
+
+export const gameVersions = pgTable("game_versions", {
+  id: id(),
+  gameId: uuid("game_id").notNull().references(() => games.id, { onDelete: "cascade" }),
+  number: integer("number").notNull(),
+  kind: gameBuildKindEnum("kind").notNull(),
+  entryPath: text("entry_path"),
+  externalUrl: text("external_url"),
+  notes: text("notes").notNull().default(""),
+  playKey: text("play_key").notNull(),
+  totalBytes: integer("total_bytes").notNull().default(0),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex("game_versions_number").on(t.gameId, t.number),
+  uniqueIndex("game_versions_play_key").on(t.playKey),
+  check("game_versions_build", sql`(${t.kind} = 'link' AND ${t.externalUrl} IS NOT NULL) OR (${t.kind} <> 'link' AND ${t.entryPath} IS NOT NULL)`),
+]);
+
+export const gameAssets = pgTable("game_assets", {
+  versionId: uuid("version_id").notNull().references(() => gameVersions.id, { onDelete: "cascade" }),
+  path: text("path").notNull(),
+  storageKey: text("storage_key").notNull(),
+  contentType: text("content_type").notNull(),
+  contentEncoding: text("content_encoding"),
+  sizeBytes: integer("size_bytes").notNull(),
+}, (t) => [primaryKey({ columns: [t.versionId, t.path] })]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {
