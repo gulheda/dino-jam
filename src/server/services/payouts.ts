@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, lte } from "drizzle-orm";
 import { can, type Actor } from "../auth/can";
 import type { Db } from "../db/client";
-import { auditLogs, eventRoleAssignments, payRates, payouts, trainingSessions, users, workLogs } from "../db/schema";
+import { auditLogs, eventRoleAssignments, payRates, payouts, trainingSessions, users, workLogs, sessionInstructors } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError, isUniqueViolation } from "../errors";
 import { getEventSettings } from "./event-settings";
 import { correctionInput, rateInput, workInput } from "./payouts.schema";
@@ -83,11 +83,15 @@ export async function syncWorkLogs(db: Db, eventId: string, now = new Date()) {
   const ended = await db.select().from(trainingSessions)
     .where(and(eq(trainingSessions.eventId, eventId), lte(trainingSessions.endsAt, now)));
   for (const s of ended) {
-    if (!s.instructorId) continue;
-    const role = await eventRole(db, s.instructorId, eventId);
-    if (!role) continue;
+    // Çok eğitmenli oturum (FR-06.1): her eğitmen kendi rolüyle kayıt alır.
+    const staff = (await db.select({ userId: sessionInstructors.userId }).from(sessionInstructors).where(eq(sessionInstructors.sessionId, s.id))).map((r) => r.userId);
+    if (s.instructorId && !staff.includes(s.instructorId)) staff.push(s.instructorId);
     const planned = Math.round((s.endsAt.getTime() - s.startsAt.getTime()) / 60_000);
-    await db.insert(workLogs).values({ sessionId: s.id, userId: s.instructorId, role, plannedMinutes: planned, minutes: Math.min(planned, 1440) }).onConflictDoNothing();
+    for (const userId of staff) {
+      const role = await eventRole(db, userId, eventId);
+      if (!role) continue;
+      await db.insert(workLogs).values({ sessionId: s.id, userId, role, plannedMinutes: planned, minutes: Math.min(planned, 1440) }).onConflictDoNothing();
+    }
   }
 }
 

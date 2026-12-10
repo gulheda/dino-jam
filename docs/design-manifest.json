@@ -152,6 +152,13 @@
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/juri",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-08",
+      "title": "Eğitim takvimi ve eğitim detayı",
+      "source": "code",
+      "route": "/egitim",
+      "status": "onaylı"
     }
   ]
 }

@@ -24,6 +24,7 @@ export const gameStatusEnum = pgEnum("game_status", ["draft", "submitted", "publ
 export const gameBuildKindEnum = pgEnum("game_build_kind", ["html", "zip", "link"]);
 export const juryScoreStatusEnum = pgEnum("jury_score_status", ["draft", "submitted"]);
 export const awardKindEnum = pgEnum("award_kind", ["rank", "criterion", "special", "public"]);
+export const materialKindEnum = pgEnum("material_kind", ["file", "link"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -263,7 +264,7 @@ export const jobs = pgTable("jobs", {
 }, (t) => [index("jobs_status_run_at").on(t.status, t.runAt)]);
 
 // ── Yoklama (FR-08) ───────────────────────────────────────
-/** Eğitim oturumu. Takvim ve materyaller FEAT-12; burada yoklama ve hakediş için en sade hâli. */
+/** Eğitim oturumu (FR-06, FR-08). instructor_id baş eğitmen; tüm eğitmenler session_instructors içinde. */
 export const trainingSessions = pgTable("training_sessions", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
@@ -272,7 +273,9 @@ export const trainingSessions = pgTable("training_sessions", {
   endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
   instructorId: uuid("instructor_id").references(() => users.id, { onDelete: "set null" }),
   location: text("location"),
+  description: text("description").notNull().default(""),
   createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("training_sessions_event").on(t.eventId, t.startsAt), check("training_sessions_order", sql`${t.endsAt} > ${t.startsAt}`)]);
 
 /** Süreli QR kodu: ham değer yalnızca ekranda, burada SHA-256 özeti (FR-08.1). */
@@ -515,6 +518,48 @@ export const publicVotes = pgTable("public_votes", {
   gameId: uuid("game_id").notNull().references(() => games.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 }, (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index("public_votes_game").on(t.gameId)]);
+
+// ── Eğitim kampı (FEAT-12) ────────────────────────────────
+export const sessionInstructors = pgTable("session_instructors", {
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.sessionId, t.userId] })]);
+
+export const sessionMaterials = pgTable("session_materials", {
+  id: id(),
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "cascade" }),
+  kind: materialKindEnum("kind").notNull(),
+  title: text("title").notNull(),
+  storageKey: text("storage_key"),
+  contentType: text("content_type"),
+  sizeBytes: integer("size_bytes"),
+  url: text("url"),
+  uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("session_materials_session").on(t.sessionId, t.createdAt),
+  check("session_materials_kind", sql`(${t.kind} = 'file' AND ${t.storageKey} IS NOT NULL) OR (${t.kind} = 'link' AND ${t.url} IS NOT NULL)`),
+]);
+
+export const sessionQuestions = pgTable("session_questions", {
+  id: id(),
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  body: text("body").notNull(),
+  answer: text("answer"),
+  answeredBy: uuid("answered_by").references(() => users.id, { onDelete: "set null" }),
+  answeredAt: timestamp("answered_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [index("session_questions_session").on(t.sessionId, t.createdAt)]);
+
+export const sessionFeedback = pgTable("session_feedback", {
+  sessionId: uuid("session_id").notNull().references(() => trainingSessions.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.sessionId, t.userId] }), check("session_feedback_rating", sql`${t.rating} BETWEEN 1 AND 5`)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {

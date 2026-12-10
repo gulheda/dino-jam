@@ -2,7 +2,7 @@ import { and, asc, count, eq, gt, inArray } from "drizzle-orm";
 import { can, type Actor } from "../auth/can";
 import { randomToken, tokenHash } from "../auth/tokens";
 import type { Db } from "../db/client";
-import { attendance, attendanceChanges, attendanceCodes, auditLogs, eventRoleAssignments, events, trainingSessions, users } from "../db/schema";
+import { attendance, attendanceChanges, attendanceCodes, auditLogs, eventRoleAssignments, events, sessionInstructors, trainingSessions, users } from "../db/schema";
 import { ConflictError, ForbiddenError, InvalidTokenError, NotFoundError, ValidationError, isUniqueViolation } from "../errors";
 import { markInput, sessionInput, type AttendanceStatus } from "./attendance.schema";
 import { getEventSettings } from "./event-settings";
@@ -41,6 +41,7 @@ export async function createSession(db: Db, actor: Actor, eventId: string, raw: 
     instructorId = row.id;
   }
   const [s] = await db.insert(trainingSessions).values({ eventId, title: input.title, startsAt: input.startsAt, endsAt: input.endsAt, location: input.location, instructorId }).returning();
+  if (instructorId) await db.insert(sessionInstructors).values({ sessionId: s!.id, userId: instructorId });
   await db.insert(auditLogs).values({ actorId: actor.userId, eventId, action: "attendance.session_created", entity: "training_session", entityId: s!.id });
   return s!;
 }
