@@ -22,6 +22,8 @@ export const taskStatusEnum = pgEnum("task_status", ["todo", "doing", "done"]);
 export const ticketStatusEnum = pgEnum("ticket_status", ["open", "answered", "closed"]);
 export const gameStatusEnum = pgEnum("game_status", ["draft", "submitted", "published"]);
 export const gameBuildKindEnum = pgEnum("game_build_kind", ["html", "zip", "link"]);
+export const juryScoreStatusEnum = pgEnum("jury_score_status", ["draft", "submitted"]);
+export const awardKindEnum = pgEnum("award_kind", ["rank", "criterion", "special", "public"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
@@ -119,6 +121,8 @@ export const events = pgTable("events", {
   themeRevealAt: timestamp("theme_reveal_at", { withTimezone: true }),
   /** Jam bitişi; uzatmalar bunu ileri alır (FR-11.2). */
   jamEndsAt: timestamp("jam_ends_at", { withTimezone: true }),
+  resultsRevealAt: timestamp("results_reveal_at", { withTimezone: true }),
+  votingClosesAt: timestamp("voting_closes_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -475,6 +479,42 @@ export const gameAssets = pgTable("game_assets", {
   contentEncoding: text("content_encoding"),
   sizeBytes: integer("size_bytes").notNull(),
 }, (t) => [primaryKey({ columns: [t.versionId, t.path] })]);
+
+// ── Jüri ve sonuçlar (FEAT-11) ────────────────────────────
+export const juryScores = pgTable("jury_scores", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  gameId: uuid("game_id").notNull().references(() => games.id, { onDelete: "cascade" }),
+  juryId: uuid("jury_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  scores: jsonb("scores").$type<Record<string, number>>().notNull(),
+  feedback: text("feedback").notNull().default(""),
+  status: juryScoreStatusEnum("status").notNull().default("draft"),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("jury_scores_game_jury").on(t.gameId, t.juryId), index("jury_scores_event").on(t.eventId)]);
+
+export const awards = pgTable("awards", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: awardKindEnum("kind").notNull(),
+  rank: integer("rank"),
+  criterion: text("criterion"),
+  gameId: uuid("game_id").references(() => games.id, { onDelete: "set null" }),
+  position: integer("position").notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [
+  index("awards_event").on(t.eventId, t.position),
+  check("awards_kind_fields", sql`(${t.kind} <> 'rank' OR ${t.rank} BETWEEN 1 AND 10) AND (${t.kind} <> 'criterion' OR ${t.criterion} IS NOT NULL)`),
+]);
+
+export const publicVotes = pgTable("public_votes", {
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  gameId: uuid("game_id").notNull().references(() => games.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.eventId, t.userId] }), index("public_votes_game").on(t.gameId)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {

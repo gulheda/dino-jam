@@ -20,7 +20,10 @@ export const SETTINGS_SCHEMA = {
   creativeInputs: z.object({ perTeam: int(0, 20) }),
   payouts: z.object({ instructorHourly: int(0, 100000), assistantHourly: int(0, 100000) }),
   review: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(8) }),
-  jury: z.object({ criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(12) }),
+  jury: z.object({
+    criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(12),
+    tieBreak: z.enum(["criteria", "shared"], { message: "Eşitlik kuralı seç." }).default("criteria"),
+  }),
   certificates: z.object({ minAttendancePercent: int(0, 100), requireSubmission: z.boolean() }),
 } as const;
 
@@ -34,7 +37,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   creativeInputs: { perTeam: 3 },
   payouts: { instructorHourly: 750, assistantHourly: 400 },
   review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },
-  jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }] },
+  jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }], tieBreak: "criteria" },
   certificates: { minAttendancePercent: 70, requireSubmission: true },
 };
 

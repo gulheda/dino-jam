@@ -3,7 +3,7 @@ import Link from "next/link";
 import { replaceFormFieldsAction, updateSettingsAction } from "@/app/actions/events";
 import { JuryCriteriaEditor } from "@/components/admin/JuryTotal";
 import { ListEditor } from "@/components/admin/ListEditor";
-import { ActionForm, CheckField, Field, SubmitButton } from "@/components/ui/Form";
+import { ActionForm, CheckField, Field, SelectField, SubmitButton } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
@@ -100,6 +100,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
         {tab[0] === "juri" && (
           <ActionForm action={updateSettingsAction} hidden={hid("jury")} disabled={readOnly}>
             <JuryCriteriaEditor initial={st.jury.criteria} disabled={readOnly} />
+            <SelectField name="tieBreak" label="Eşitlik kuralı" defaultValue={st.jury.tieBreak} options={[["criteria", "Kriter sırasına göre ayır (ilk kriter önce)"], ["shared", "Sırayı paylaştır"]]} help="Ağırlıklı toplamı eşit oyunlar için." />
             {save}
           </ActionForm>
         )}
