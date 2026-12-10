@@ -28,7 +28,8 @@ export default async function DevMailPage() {
                 <li key={m.id}>
                   <HudCard title={m.template} badge={<span className="badge badge--muted">{m.status}</span>}>
                     <p className="font-mono">{m.toAddress} · {m.createdAt.toLocaleString("tr-TR")}</p>
-                    {m.payload.deadline && <p>Son onay: {m.payload.deadline}</p>}
+                    <p><strong>{m.rendered.subject}</strong></p>
+                    <pre className="mail-body">{m.rendered.text}</pre>
                     {Object.entries(m.payload).filter(([, v]) => v.startsWith("/")).map(([k, v]) => <p key={k}><a href={v}>{v.split("?")[0]} bağlantısını aç</a></p>)}
                   </HudCard>
                 </li>

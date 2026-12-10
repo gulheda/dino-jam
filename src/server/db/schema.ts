@@ -166,14 +166,46 @@ export const eventFaqs = pgTable("event_faqs", {
   answer: text("answer").notNull(),
 }, (t) => [uniqueIndex("event_faq_position").on(t.eventId, t.position)]);
 
+/** Duyuru (FR-14.1). published_at planlı yayın zamanıdır; boşsa taslak. audience boşsa etkinlikteki herkes. */
 export const announcements = pgTable("announcements", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   body: text("body").notNull(),
   publishedAt: timestamp("published_at", { withTimezone: true }),
+  audience: roleEnum("audience").array().notNull().default(sql`'{}'::role[]`),
+  isPublic: boolean("is_public").notNull().default(true),
+  sendEmail: boolean("send_email").notNull().default(false),
+  emailedAt: timestamp("emailed_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
   createdAt: createdAt(),
-});
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("announcements_event_published").on(t.eventId, t.publishedAt)]);
+
+export const announcementReads = pgTable("announcement_reads", {
+  announcementId: uuid("announcement_id").notNull().references(() => announcements.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  readAt: timestamp("read_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.announcementId, t.userId] })]);
+
+/** Etkinliğe özel e-posta şablonu (FR-14.2). Satır yoksa koddaki varsayılan kullanılır. */
+export const emailTemplates = pgTable("email_templates", {
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  key: text("key").notNull(),
+  subject: text("subject").notNull(),
+  body: text("body").notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.eventId, t.key] })]);
+
+/** Son tarih hatırlatması: aynı son tarih için kişiye bir kez. */
+export const reminderSends = pgTable("reminder_sends", {
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  deadlineAt: timestamp("deadline_at", { withTimezone: true }).notNull(),
+  sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [primaryKey({ columns: [t.eventId, t.kind, t.userId, t.deadlineAt] })]);
 
 // ── Başvuru ───────────────────────────────────────────────
 export const applications = pgTable("applications", {

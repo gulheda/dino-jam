@@ -26,7 +26,7 @@ export async function getLandingData(db: Db, now = new Date()) {
     db.select().from(eventStages).where(eq(eventStages.eventId, event.id)).orderBy(asc(eventStages.position)),
     db.select({ id: announcements.id, title: announcements.title, publishedAt: announcements.publishedAt })
       .from(announcements)
-      .where(and(eq(announcements.eventId, event.id), isNotNull(announcements.publishedAt), lte(announcements.publishedAt, now)))
+      .where(and(eq(announcements.eventId, event.id), eq(announcements.isPublic, true), isNotNull(announcements.publishedAt), lte(announcements.publishedAt, now)))
       .orderBy(desc(announcements.publishedAt)).limit(6),
     event.currentThemeId ? getThemeById(db, event.currentThemeId) : Promise.resolve(null),
     db.select({ slug: events.slug, name: events.name, year: events.year }).from(events)

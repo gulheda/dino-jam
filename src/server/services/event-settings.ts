@@ -25,6 +25,8 @@ export const SETTINGS_SCHEMA = {
     tieBreak: z.enum(["criteria", "shared"], { message: "Eşitlik kuralı seç." }).default("criteria"),
   }),
   certificates: z.object({ minAttendancePercent: int(0, 100), requireSubmission: z.boolean() }),
+  /** Son tarihten kaç saat önce hatırlatma e-postası gider; 0 kapalı (FR-14.2). */
+  reminders: z.object({ confirmHours: int(0, 168), inputsHours: int(0, 168), submissionHours: int(0, 168) }),
 } as const;
 
 export type SettingsSection = keyof typeof SETTINGS_SCHEMA;
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },
   jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }], tieBreak: "criteria" },
   certificates: { minAttendancePercent: 70, requireSubmission: true },
+  reminders: { confirmHours: 24, inputsHours: 24, submissionHours: 3 },
 };
 
 /** Kayıtlı değerler varsayılanlarla birleştirilir; bozuk bölüm varsayılana düşer (şema evrimi migrasyonsuz). */

@@ -22,6 +22,7 @@ const TABS = [
   ["girdiler", "Girdiler", "Katılımcının yazacağı girdi sayıları ve takım sandığı. Son tarih Girdiler sekmesinde."],
   ["ucret", "Ücret", "FEAT-07 hakediş hesabında kullanır."],
   ["juri", "Jüri", "FEAT-11 puanlamada kullanır; ağırlıklar toplamı 100 olmalı (AT-15)."],
+  ["hatirlatma", "Hatırlatmalar", "Son tarihten kaç saat önce hatırlatma e-postası gideceği; 0 kapalı. Metinler Duyurular → E-posta şablonlarında."],
   ["sertifika", "Sertifika", "FEAT-15 sertifika üretiminde kullanır."],
   ["form", "Başvuru formu", "SCR-05 başvuru formunun etkinliğe özel alanları."],
 ] as const;
@@ -90,6 +91,14 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             {num("colors", "Kişi başı renk", st.creativeInputs.colors, 0, 5)}
             {num("sentences", "Kişi başı cümle", st.creativeInputs.sentences, 0, 3)}
             {num("perTeam", "Takım sandığına girdi", st.creativeInputs.perTeam, 0, 20, "Jam başında her takıma dağıtılır")}
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "hatirlatma" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("reminders")} disabled={readOnly} className="form form--row">
+            {num("confirmHours", "Katılım onayı", st.reminders.confirmHours, 0, 168, "Saat önce")}
+            {num("inputsHours", "Yaratıcı girdiler", st.reminders.inputsHours, 0, 168, "Saat önce")}
+            {num("submissionHours", "Oyun teslimi", st.reminders.submissionHours, 0, 168, "Saat önce")}
             {save}
           </ActionForm>
         )}

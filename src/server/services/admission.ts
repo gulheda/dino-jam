@@ -5,13 +5,14 @@ import type { Db } from "../db/client";
 import { applications, auditLogs, emailOutbox, eventRoleAssignments, events, users } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
 import { issueOneTimeToken } from "./auth";
+import { renderOutbox } from "./mail";
 import { getEventSettings } from "./event-settings";
 import { buildShortlist } from "./review";
 import { eventColumns, type EventRow } from "./event-columns";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Decision = "accept" | "waitlist" | "reject";
-export type MailMessage = { to: string; template: string; payload: Record<string, string> };
+export type MailMessage = { to: string; template: string; payload: Record<string, string>; subject?: string; text?: string };
 export interface MailTransport { send(m: MailMessage): Promise<void> }
 
 /** Geliştirme taşıyıcısı: gönderilmiş sayar, içerik /dev/posta'da görünür. SMTP adaptörü FEAT-22. */
@@ -172,7 +173,8 @@ export async function deliverOutbox(db: Db, { transport, now = new Date(), limit
       .where(and(eq(emailOutbox.id, m.id), eq(emailOutbox.status, "pending"), eq(emailOutbox.runAt, m.runAt))).returning({ id: emailOutbox.id });
     if (!claimed) continue;
     try {
-      await transport.send({ to: m.toAddress, template: m.template, payload: m.payload });
+      const { subject, text } = await renderOutbox(db, m);
+      await transport.send({ to: m.toAddress, template: m.template, payload: m.payload, subject, text });
       await db.update(emailOutbox).set({ status: "sent", sentAt: now, attempts: m.attempts + 1, lastError: null }).where(eq(emailOutbox.id, m.id));
       out.sent++;
     } catch (err) {
