@@ -257,3 +257,12 @@ export async function listPublishedGames(db: Db, now = new Date()) {
     .where(eq(games.status, "published")).orderBy(asc(events.name), asc(teams.position));
   return rows.map(({ resultsRevealAt, votingClosesAt, ...r }) => ({ ...r, votingOpen: votingOpen({ resultsRevealAt, votingClosesAt }, now), resultsRevealed: revealed({ resultsRevealAt }, now) }));
 }
+
+/** SCR-14 oy kutusu durumu. Oy sayısı açıklanmadan gösterilmez. */
+export async function voteState(db: Db, actor: Actor | null, game: { gameId: string; eventId: string; teamId: string; status: string }, now = new Date()) {
+  const e = await eventTimes(db, game.eventId);
+  const open = game.status === "published" && votingOpen(e, now);
+  if (!actor) return { open, mine: null as string | null, ownTeam: false, eventSlug: e.slug, revealed: revealed(e, now) };
+  const [m] = await db.select({ u: teamMembers.userId }).from(teamMembers).where(and(eq(teamMembers.teamId, game.teamId), eq(teamMembers.userId, actor.userId)));
+  return { open, mine: await myVote(db, actor, game.eventId), ownTeam: !!m, eventSlug: e.slug, revealed: revealed(e, now) };
+}

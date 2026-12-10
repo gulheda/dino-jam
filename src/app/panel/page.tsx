@@ -17,6 +17,7 @@ import { formatTl, myPayouts } from "@/server/services/payouts";
 import { mySkill, myTeam } from "@/server/services/teams";
 import { getJamState, openTicketCount } from "@/server/services/jam";
 import { myGameSummary } from "@/server/services/games";
+import { listJuryGames } from "@/server/services/jury";
 import { GAME_STATUS_LABEL } from "@/lib/games";
 import { Countdown } from "@/components/ui/Countdown";
 import { SkillPicker } from "@/components/teams/SkillPicker";
@@ -48,6 +49,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const skill = mine && active?.eventId ? await mySkill(db, s.actor, active.eventId) : null;
   const team = mine && active?.eventId ? await myTeam(db, s.actor, active.eventId) : null;
   const game = team && active?.eventId ? await myGameSummary(db, s.actor, active.eventId) : null;
+  const juryDesk = active?.role === "jury" && active.eventId ? await listJuryGames(db, s.actor, active.eventId).catch(() => null) : null;
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
@@ -114,6 +116,12 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                 ) : <p>Şu an bir takımda değilsin. Takımlar açıklandığında ya da organizatör seni bir takıma eklediğinde burada görünür.</p>}
               </HudCard>
             </div>
+          )}
+          {juryDesk && (
+            <HudCard active={juryDesk.done < juryDesk.total} title="Jüri masası" badge={<span className={`badge ${juryDesk.done === juryDesk.total && juryDesk.total > 0 ? "badge--neon" : "badge--cyan"}`}>{juryDesk.done}/{juryDesk.total}</span>}>
+              <ProgressBar value={juryDesk.done} max={Math.max(1, juryDesk.total)} label={`${juryDesk.done}/${juryDesk.total} oyun puanlandı`} />
+              <Link className="pixel-btn pixel-btn--primary" href="/juri">{juryDesk.total === 0 ? "Jüri masası" : juryDesk.done < juryDesk.total ? "Puanlamaya devam et" : "Puanlarını gör"}</Link>
+            </HudCard>
           )}
           {jam && jam.phase !== "unscheduled" && (
             <HudCard title="Jam" badge={jam.theme ? <span className="badge badge--neon">TEMA AÇIK</span> : <span className="badge badge--muted">TEMA GİZLİ</span>}>

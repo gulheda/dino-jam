@@ -163,8 +163,8 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-11 | Tema açıklanmadan okunamaz | FR-11.1 | `tests/acceptance/AT-11-theme-secrecy.test.ts` | geçti |
 | AT-12 | Ayrılan üyenin yetkisi kalkar | FR-10.3 | `tests/acceptance/AT-12-removed-member-access.test.ts` | geçti |
 | AT-13 | Son tarihten sonra teslim engeli | FR-12.1 | `tests/acceptance/AT-13-late-submission.test.ts`, `tests/unit/games.test.ts` | geçti |
-| AT-14 | Jüri başkasının puanını değiştiremez | FR-13.2 | — | yok |
-| AT-15 | Geçersiz ağırlık toplamı reddi | FR-13.1 | `tests/acceptance/AT-15-criteria-weights.test.ts`, `tests/unit/event-settings.test.ts` (servis) | geçti (yapılandırma merkezine bağlı; puanlama FEAT-11) |
+| AT-14 | Jüri başkasının puanını değiştiremez | FR-13.2 | `tests/acceptance/AT-14-jury-own-scores.test.ts` | geçti |
+| AT-15 | Geçersiz ağırlık toplamı reddi | FR-13.1 | `tests/acceptance/AT-15-criteria-weights.test.ts`, `tests/unit/event-settings.test.ts` (servis) | geçti (puanlama ve sonuç hesabı FEAT-11'de bu ağırlıkları kullanır) |
 | AT-16 | Tarife değişince onaylı hakediş değişmez | FR-07.2 | `tests/acceptance/AT-16-approved-payout-frozen.test.ts` | geçti |
 | AT-17 | Süre düzeltmesi denetim kaydında | FR-07.3, NFR-SEC.7 | `tests/acceptance/AT-17-duration-correction-audit.test.ts` | geçti |
 | AT-18 | Eğitmen başkasının ücretini okuyamaz | FR-07.4 | `tests/acceptance/AT-18-payout-privacy.test.ts`, `tests/unit/can.test.ts` | geçti |
@@ -173,7 +173,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 | AT-21 | GitHub kesintisinde süreç sürer | FR-04.4 | `tests/acceptance/AT-21-github-outage.test.ts` | geçti |
 | AT-22 | İptal edilen belge geçersiz | FR-16.2 | — | yok |
 | AT-23 | HTML5 oyun ana site verisine erişemez | FR-12.3 | `tests/acceptance/AT-23-game-isolation.test.ts` + tarayıcıda kötü niyetli oyunla uçtan uca (test raporu, FEAT-10) | geçti |
-| AT-24 | Eş zamanlı halk oyları tutarlı | FR-13.4 | — | yok |
+| AT-24 | Eş zamanlı halk oyları tutarlı | FR-13.4 | `tests/acceptance/AT-24-concurrent-votes.test.ts` | geçti (PGlite; Postgres'te AT-02 ile birlikte tekrar edilecek) |
 
 Kalite kontrolü: 24 AT'nin tümü en az bir FR'ye bağlı; 12 P1 modülünün her birinin FR'si var.
 

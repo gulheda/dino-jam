@@ -108,12 +108,12 @@ export function CheckField({ name, label, help, required = true, children, defau
   );
 }
 
-export function SubmitButton({ children, pendingText = "Kontrol ediliyor…", variant = "primary" }: {
-  children: ReactNode; pendingText?: string; variant?: "primary" | "secondary" | "danger";
+export function SubmitButton({ children, pendingText = "Kontrol ediliyor…", variant = "primary", name, value }: {
+  children: ReactNode; pendingText?: string; variant?: "primary" | "secondary" | "danger"; name?: string; value?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={`pixel-btn pixel-btn--${variant}`} disabled={pending} aria-busy={pending}>
+    <button type="submit" name={name} value={value} className={`pixel-btn pixel-btn--${variant}`} disabled={pending} aria-busy={pending}>
       {pending ? pendingText : children}
     </button>
   );

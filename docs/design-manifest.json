@@ -131,6 +131,27 @@
       "source": "code",
       "route": "/oyunlar/[id]",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-15",
+      "title": "Jüri masası (puanlama formu)",
+      "source": "code",
+      "route": "/juri",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-16",
+      "title": "Sonuçlar ve Hall of Fame",
+      "source": "code",
+      "route": "/sonuclar/[slug]",
+      "status": "kodlandı"
+    },
+    {
+      "id": "SCR-26",
+      "title": "Jüri ve kriter yönetimi",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/juri",
+      "status": "kodlandı"
     }
   ]
 }

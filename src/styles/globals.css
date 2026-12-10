@@ -746,3 +746,55 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 @keyframes play-pulse { 50% { opacity: 0.55; } }
 .player__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); }
 @media (prefers-reduced-motion: reduce) { .slot, .player__play { animation: none !important; } }
+
+/* ── FEAT-11: jüri masası (SCR-15), jüri yönetimi (SCR-26), sonuçlar (SCR-16) ── */
+.jury-list, .game-grid, .award-grid { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.game-grid__desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.games-section + .games-section { margin-top: var(--space-6); }
+.vote-banner { display: inline-block; margin: 0; padding: var(--space-1) var(--space-3); font-family: var(--font-hud); font-size: 12px; color: var(--color-mascot-ink); background: var(--color-accent-neon); }
+.jury-score__row { display: grid; grid-template-columns: 1fr 3ch; align-items: center; gap: var(--space-3); }
+.jury-score__range { width: 100%; accent-color: var(--color-accent-neon); min-height: 32px; }
+.jury-score__value { font-family: var(--font-hud); font-size: 20px; color: var(--color-accent-neon); text-align: right; }
+.jury-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.criteria-list { list-style: none; margin: 0 0 var(--space-2); padding: 0; display: grid; gap: var(--space-1); }
+.criteria-list li { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--color-line); padding: var(--space-1) 0; }
+.jury-matrix th, .jury-matrix td { text-align: center; white-space: nowrap; }
+.jury-matrix th[scope="row"] { text-align: left; }
+.jury-matrix__cell.is-submitted { color: var(--color-accent-neon); font-weight: 700; }
+.jury-matrix__cell.is-draft { color: var(--color-accent-cyan); }
+.jury-matrix__cell.is-none { color: var(--color-brick-light); }
+.award-admin { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.award-admin li { display: flex; justify-content: space-between; align-items: start; gap: var(--space-2); border-bottom: 1px dashed var(--color-line); padding-bottom: var(--space-2); }
+.award-admin p { margin: var(--space-1) 0 0; }
+
+.trophy__fill { fill: var(--color-trophy); }
+.trophy__shade { fill: var(--color-trophy-dark); }
+.trophy { filter: drop-shadow(0 0 8px var(--color-trophy)); flex: none; }
+.award-card { display: flex; gap: var(--space-3); align-items: center; }
+.award-card p { margin: 0; }
+
+.podium { list-style: none; margin: var(--space-6) 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-3); }
+.podium__step { display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
+.podium__names p { margin: 0 0 var(--space-1); overflow-wrap: anywhere; }
+.podium__block {
+  width: 100%; display: grid; place-items: center; font-family: var(--font-hud); font-size: 40px; color: var(--color-mascot-ink);
+  background: var(--color-accent-cyan); box-shadow: 6px 6px 0 var(--color-mascot-ink);
+}
+.podium__step--1 .podium__block { height: 150px; background: var(--color-accent-neon); }
+.podium__step--2 .podium__block { height: 110px; }
+.podium__step--3 .podium__block { height: 80px; background: var(--color-concrete); }
+.podium__hero { position: relative; display: grid; justify-items: center; }
+.podium__hero .trophy { position: absolute; right: -18px; top: 6px; }
+[data-motion="on"] .podium__block { animation: podium-rise 700ms steps(7) both; transform-origin: bottom; }
+[data-motion="on"] .podium__step--2 .podium__block { animation-delay: 300ms; }
+[data-motion="on"] .podium__step--3 .podium__block { animation-delay: 150ms; }
+[data-motion="on"] .podium__step--1 .podium__block { animation-delay: 450ms; }
+[data-motion="on"] .podium__hero { animation: hero-drop 600ms steps(6) 1100ms both; }
+@keyframes podium-rise { from { transform: scaleY(0); } }
+@keyframes hero-drop { from { opacity: 0; transform: translateY(-40px); } }
+@media (max-width: 560px) {
+  .podium { grid-template-columns: minmax(0, 1fr); }
+  .podium__step--1 { order: -1; }
+  .podium__block { height: 48px !important; font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .podium__block, .podium__hero { animation: none !important; } }

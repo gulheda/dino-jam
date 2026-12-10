@@ -12,6 +12,7 @@ import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { getTeamGame } from "@/server/services/games";
 import { myTeam } from "@/server/services/teams";
+import { teamFeedback } from "@/server/services/jury";
 
 export const metadata: Metadata = { title: "Oyun kaydı" };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,8 @@ export default async function GameSubmitPage() {
   const team = role?.eventId ? await myTeam(db, s.actor, role.eventId) : null;
   const now = new Date();
   const g = team ? await orNotFound(getTeamGame(db, s.actor, team.id, now)) : null;
+  // Jüri geri bildirimi sonuçlarla açılır; önce 403 döner, burada sessizce gizlenir.
+  const feedback = team ? await teamFeedback(db, s.actor, team.id, now).catch(() => null) : null;
 
   return (
     <>
@@ -79,6 +82,14 @@ export default async function GameSubmitPage() {
                 )}
               </div>
 
+              {feedback && (
+                <HudCard active title="Jüri geri bildirimi" badge={<span className="badge badge--neon">{feedback.length}</span>}>
+                  {feedback.length === 0 ? <p>Jüri yazılı geri bildirim bırakmadı.</p> : (
+                    <ul className="devlog">{feedback.map((f, i) => <li key={i}><p className="devlog__body">{f}</p></li>)}</ul>
+                  )}
+                  <p className="field__help">Geri bildirimler isimsizdir.</p>
+                </HudCard>
+              )}
               <h2 className="section-title">Slotlar</h2>
               {g.versions.length === 0 ? (
                 <div className="checkin">

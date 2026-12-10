@@ -1,5 +1,32 @@
 # Test Raporu
 
+## 2026-12-10 · FEAT-11 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 41 dosya, 189 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-14 | `AT-14-jury-own-scores.test.ts` | B jürisi aynı oyunu puanlayınca kendi satırı açılır; A'nın puanı ve geri bildirimi bayt bayt aynı kalır. Girdiye A'nın `juryId`'si ve satır `id`'si eklense de yok sayılır, satır sayısı 2 kalır. B masasında A'nın notunu görmez. Organizatör, takım üyesi ve başka etkinliğin jürisi 403 alır. Sonuçlar açıklanınca jüri kendi puanını da değiştiremez (409). | geçti |
+| AT-24 | `AT-24-concurrent-votes.test.ts` | 30 kişi aynı anda, her biri üçer kez oy verir (90 istek). Tam 30 oy yazılır, 60 istek 409 alır. Her kişinin tek satırı var; sonuç önizlemesindeki oy toplamı tabloyla aynı. Kendi takımının oyununa ve yayında olmayan oyuna oy verilemez. | geçti (PGlite) |
+| FR-13.1–13.3 | `jury.test.ts` | Eksik kriter, 11 ve 1,5 puan 422. Kesinleşmemiş oyun 409. Taslak sonuca sayılmaz; eksik sayısı ve jüri başına gönderilen/taslak doğru. Eşit toplamlı iki oyun (70) "kriter sırası" kuralında ilk kriterle ayrılır, "paylaş" kuralında aynı sırayı alır. Ödüller doğru dağılır: sıralama (eşitse paylaşılır), kriter (eşitse paylaşılır), özel ve halkın favorisi. Oylama bitişi açıklamadan sonra olamaz. Açıklamadan önce açık sonuç yanıtında toplam, oy, kazanan ve geri bildirim yok. Kapanan oylamaya oy 409. Açıklamadan sonra sıralama ve ödüller açılır, jüri kimliği hiç geçmez. Takım geri bildirimini isimsiz görür, başka takım göremez. Ödül ve takvim kilitlenir. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite; 2 takım, 2 jüri, iki oyun yayında):
+- **SCR-15:** jüri panelinde "Jüri masası 0/2" kartı var. Listede iki oyun "PUANLANMADI" görünür. Kaydırıcılarla taslak kaydedilir; rozet TASLAK olur ve değerler korunur. Gönderince toplam 81,0 olur. İkinci jüri birincinin geri bildirimini görmez. Katılımcı jüri masasında 404 alır.
+- **SCR-26:** eksik matrisi "1 EKSİK" gösterir; ikinci jüri bir oyunu puanlamadı. Sırasız sıralama ödülü alan hatası verir. Dört ödül eklenir, önizleme 80,50 / 60,00 gösterir.
+- **Halkın favorisi:** `/oyunlar`'da "oylama açık" bandı var. Ziyaretçi oy verir; aynı oyunda "oy verdin ✓", diğer oyunda "başka bir oyuna verdin" görünür. Takım üyesi kendi oyununda "oy veremezsin" görür. Anonim kişi giriş bağlantısı görür.
+- **Planlı açıklama:** organizatör açıklamayı 90 sn sonraya kurar. Bekleme sayfasının HTML'inde oyun adı ve kürsü yok, sayaç işliyor. Sayaç sıfırlanınca sayfa kendiliğinden yenilenir. Kürsüde 1. Yankı Mağarası (80,5), 2. Fosil Avcısı (60,0) ve kupa tutan Dino var; ödüller ve tam sıralama da açılır.
+- **Açıklamadan sonra:** jüri formu kilitli. Takım oyun kaydında isimsiz geri bildirimi görür. Organizatörün ödül ve takvim formları kapanır.
+- **Mobil:** 390 px'te sonuçlar ve jüri masası taşmaz; kürsü tek sütuna iner.
+
+Bulunan ve düzeltilen:
+- Kupa paletteki açık maviyle çiziliyordu. `tokens.json`'a `color.trophy` (#F2C14E) ve `color.trophy-dark` eklendi, `npm run tokens` ile üretildi.
+- Oy düğmesinin giriş bağlantısı yanlış parametre (`sonra`) kullanıyordu; `next` yapıldı.
+
+Açık notlar:
+- AT-24 PGlite'ta geçti. Gerçek eş zamanlılık Postgres'te AT-02 ile birlikte yeniden koşturulmalı; garanti PK + `ON CONFLICT` olduğu için sonuç değişmemeli.
+- Jüri, etkinliğin tüm kesinleşmiş oyunlarını puanlar; oyun bazında jüri ataması yok.
+- Hall of Fame (SCR-16'nın arşiv kısmı) FEAT-16'da.
+
 ## 2026-12-10 · FEAT-10 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 38 dosya, 177 test, tümü geçti. Production build geçti.
