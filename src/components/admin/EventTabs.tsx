@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 export function EventTabs({ id }: { id: string }) {
   const path = usePathname();
-  const tabs = [[`/yonetim/etkinlikler/${id}`, "Etkinlik ve tema"], [`/yonetim/etkinlikler/${id}/adaylar`, "Adaylar"], [`/yonetim/etkinlikler/${id}/kabul`, "Kabul"], [`/yonetim/etkinlikler/${id}/yoklama`, "Yoklama"], [`/yonetim/etkinlikler/${id}/hakedis`, "Hakediş"], [`/yonetim/etkinlikler/${id}/takimlar`, "Takımlar"], [`/yonetim/etkinlikler/${id}/jam`, "Jam"], [`/yonetim/etkinlikler/${id}/oyunlar`, "Oyunlar"], [`/yonetim/etkinlikler/${id}/juri`, "Jüri"], [`/yonetim/etkinlikler/${id}/ayarlar`, "Yapılandırma merkezi"]] as const;
+  const tabs = [[`/yonetim/etkinlikler/${id}`, "Etkinlik ve tema"], [`/yonetim/etkinlikler/${id}/adaylar`, "Adaylar"], [`/yonetim/etkinlikler/${id}/kabul`, "Kabul"], [`/yonetim/etkinlikler/${id}/egitim`, "Eğitim"], [`/yonetim/etkinlikler/${id}/yoklama`, "Yoklama"], [`/yonetim/etkinlikler/${id}/hakedis`, "Hakediş"], [`/yonetim/etkinlikler/${id}/takimlar`, "Takımlar"], [`/yonetim/etkinlikler/${id}/jam`, "Jam"], [`/yonetim/etkinlikler/${id}/oyunlar`, "Oyunlar"], [`/yonetim/etkinlikler/${id}/juri`, "Jüri"], [`/yonetim/etkinlikler/${id}/ayarlar`, "Yapılandırma merkezi"]] as const;
   return (
     <nav className="tabs" aria-label="Etkinlik bölümleri">
       {tabs.map(([href, label]) => <Link key={href} href={href} className="tabs__tab" aria-current={path === href || (href.endsWith("/adaylar") && path.startsWith(href)) ? "page" : undefined}>{label}</Link>)}

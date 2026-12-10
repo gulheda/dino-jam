@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { currentSession, requireUser } from "@/server/auth/current";
 import { getDb } from "@/server/db/client";
 import { AppError } from "@/server/errors";
-import { checkIn, createSession, deleteSession, issueQr, markAttendance } from "@/server/services/attendance";
+import { checkIn, deleteSession, issueQr, markAttendance } from "@/server/services/attendance";
 import { toFormState, str, type FormState } from "./form-state";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
@@ -22,19 +22,6 @@ async function origin() {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   return `${proto}://${host}`;
-}
-
-export async function createSessionAction(_: FormState, fd: FormData): Promise<FormState> {
-  const eventId = str(fd, "eventId");
-  const s = await requireUser(`/yonetim/etkinlikler/${eventId}/yoklama`);
-  const values = { title: str(fd, "title"), startsAt: str(fd, "startsAt"), endsAt: str(fd, "endsAt"), location: str(fd, "location"), instructorEmail: str(fd, "instructorEmail") };
-  try {
-    await createSession(await getDb(), s.actor, eventId, values);
-  } catch (err) {
-    return toFormState(err, values);
-  }
-  revalidatePath(`/yonetim/etkinlikler/${eventId}/yoklama`);
-  return { ok: `"${values.title.trim()}" oturumu eklendi.` };
 }
 
 export async function deleteSessionAction(_: FormState, fd: FormData): Promise<FormState> {

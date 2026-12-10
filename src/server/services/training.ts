@@ -7,7 +7,8 @@ import {
 } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import type { BlobStore } from "../storage";
-import { detectMaterial, extOf } from "@/lib/material";
+import { detectMaterial, extOf, MATERIAL_MAX_BYTES } from "@/lib/material";
+import { validatePdf } from "../files/pdf";
 import { safeExternalUrl } from "@/lib/game-package";
 import { answerInput, cancelReason, materialInput, questionInput, ratingInput, sessionPlanInput } from "./training.schema";
 import { parse } from "./validation";
@@ -209,6 +210,11 @@ export async function addMaterial(db: Db, actor: Actor, sessionId: string, raw: 
   if (upload && upload.bytes.byteLength > 0) {
     const t = detectMaterial(upload.name, upload.bytes);
     if ("error" in t) throw new ValidationError("Dosya kabul edilmedi.", { file: [t.error] });
+    // PDF'ler başvurudaki kuralla taranır: betik, ek dosya, dış eylem yok (AT-19 ile aynı).
+    if (t.contentType === "application/pdf") {
+      try { validatePdf(upload.name, upload.bytes, { field: "file", label: "Materyal", maxBytes: MATERIAL_MAX_BYTES }); }
+      catch (e) { throw e instanceof ValidationError ? new ValidationError("Dosya kabul edilmedi.", e.fields) : e; }
+    }
     key = `materials/${randomToken()}`;
     await store.put(key, upload.bytes);
     row = { sessionId, kind: "file", title: input.title, storageKey: key, contentType: t.contentType, sizeBytes: upload.bytes.byteLength, uploadedBy: actor.userId };
@@ -289,4 +295,20 @@ export async function nextSession(db: Db, actor: Actor, eventId: string, now = n
   if (!viewer(actor, eventId)) return null;
   const list = await listSchedule(db, actor, eventId, now);
   return { next: list.find((s) => s.state !== "done") ?? null, total: list.length, done: list.filter((s) => s.state === "done").length };
+}
+
+/** Plan formundaki eğitmen seçenekleri. */
+export async function eventInstructors(db: Db, actor: Actor, eventId: string) {
+  if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();
+  return db.selectDistinct({ userId: users.id, fullName: users.fullName, role: eventRoleAssignments.role }).from(eventRoleAssignments)
+    .innerJoin(users, eq(users.id, eventRoleAssignments.userId))
+    .where(and(eq(eventRoleAssignments.eventId, eventId), inArray(eventRoleAssignments.role, [...STAFF_ROLES]))).orderBy(asc(users.fullName));
+}
+
+/** Organizatör düzenleme ekranı için oturum + eğitmen kimlikleri. */
+export async function getSessionForEdit(db: Db, actor: Actor, sessionId: string) {
+  const s = await sessionOf(db, sessionId);
+  if (!can(actor, "event.manage", { eventId: s.eventId })) throw new ForbiddenError();
+  const ids = (await db.select({ userId: sessionInstructors.userId }).from(sessionInstructors).where(eq(sessionInstructors.sessionId, s.id))).map((r) => r.userId);
+  return { ...s, instructorIds: ids };
 }

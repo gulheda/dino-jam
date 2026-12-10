@@ -18,6 +18,8 @@ import { mySkill, myTeam } from "@/server/services/teams";
 import { getJamState, openTicketCount } from "@/server/services/jam";
 import { myGameSummary } from "@/server/services/games";
 import { listJuryGames } from "@/server/services/jury";
+import { nextSession } from "@/server/services/training";
+import { hhmm, dayKey } from "@/lib/training";
 import { GAME_STATUS_LABEL } from "@/lib/games";
 import { Countdown } from "@/components/ui/Countdown";
 import { SkillPicker } from "@/components/teams/SkillPicker";
@@ -49,6 +51,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const skill = mine && active?.eventId ? await mySkill(db, s.actor, active.eventId) : null;
   const team = mine && active?.eventId ? await myTeam(db, s.actor, active.eventId) : null;
   const game = team && active?.eventId ? await myGameSummary(db, s.actor, active.eventId) : null;
+  const training = active?.eventId && ["participant", "instructor", "assistant_instructor"].includes(active.role) ? await nextSession(db, s.actor, active.eventId, now) : null;
   const juryDesk = active?.role === "jury" && active.eventId ? await listJuryGames(db, s.actor, active.eventId).catch(() => null) : null;
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
@@ -116,6 +119,14 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                 ) : <p>Şu an bir takımda değilsin. Takımlar açıklandığında ya da organizatör seni bir takıma eklediğinde burada görünür.</p>}
               </HudCard>
             </div>
+          )}
+          {training && training.total > 0 && (
+            <HudCard active={training.next?.state === "now"} title="Eğitim kampı" badge={<span className="badge badge--cyan">{training.done}/{training.total}</span>}>
+              {training.next ? (
+                <p>{training.next.state === "now" ? "Şimdi: " : "Sıradaki: "}<strong>{training.next.title}</strong><br /><small>{dayKey(training.next.startsAt)} · {hhmm(training.next.startsAt)}{training.next.location && ` · ${training.next.location}`}</small></p>
+              ) : <p>Tüm oturumlar tamamlandı.</p>}
+              <Link className="pixel-btn pixel-btn--primary" href={training.next ? `/egitim/${training.next.id}` : "/egitim"}>{training.next ? "Oturuma git" : "Görev listesi"}</Link>
+            </HudCard>
           )}
           {juryDesk && (
             <HudCard active={juryDesk.done < juryDesk.total} title="Jüri masası" badge={<span className={`badge ${juryDesk.done === juryDesk.total && juryDesk.total > 0 ? "badge--neon" : "badge--cyan"}`}>{juryDesk.done}/{juryDesk.total}</span>}>

@@ -70,6 +70,8 @@ describe("eğitim kampı (FR-06.1, FR-06.2)", () => {
     await expect(addMaterial(db, p1, sid, { title: "Notlar" }, { name: "n.pdf", bytes: pdfBytes() }, store)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(addMaterial(db, other, sid, { title: "Notlar" }, { name: "n.pdf", bytes: pdfBytes() }, store)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(addMaterial(db, egt, sid, { title: "Sahte" }, { name: "x.pdf", bytes: new TextEncoder().encode("<script>") }, store)).rejects.toBeInstanceOf(ValidationError);
+    const jsPdf = new TextEncoder().encode("%PDF-1.7\n1 0 obj << /OpenAction << /S /JavaScript /JS (app.alert(1)) >> >> endobj\n%%EOF\n");
+    await expect(addMaterial(db, egt, sid, { title: "Betikli" }, { name: "b.pdf", bytes: jsPdf }, store)).rejects.toBeInstanceOf(ValidationError);
     await expect(addMaterial(db, egt, sid, { title: "Program" }, { name: "x.exe", bytes: new Uint8Array([0x4d, 0x5a]) }, store)).rejects.toBeInstanceOf(ValidationError);
     await expect(addMaterial(db, egt, sid, { title: "Link", url: "javascript:alert(1)" }, undefined, store)).rejects.toBeInstanceOf(ValidationError);
     const m = await addMaterial(db, yrd, sid, { title: "Slaytlar" }, { name: "slayt.pdf", bytes: pdfBytes() }, store);

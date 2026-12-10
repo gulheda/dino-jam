@@ -158,7 +158,7 @@
       "title": "Eğitim takvimi ve eğitim detayı",
       "source": "code",
       "route": "/egitim",
-      "status": "onaylı"
+      "status": "kodlandı"
     }
   ]
 }

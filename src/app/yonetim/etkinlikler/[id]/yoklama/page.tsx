@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createSessionAction, deleteSessionAction } from "@/app/actions/attendance";
-import { DateTimeField } from "@/components/admin/ListEditor";
+import { deleteSessionAction } from "@/app/actions/attendance";
 import { Dino } from "@/components/ui/Dino";
-import { ActionForm, Field, SubmitButton } from "@/components/ui/Form";
+import { ActionForm, SubmitButton } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { shortDate } from "@/lib/format";
 import { requireUser } from "@/server/auth/current";
@@ -64,16 +63,7 @@ export default async function EventAttendancePage({ params }: { params: Promise<
         )}
       </section>
 
-      <HudCard title="Yeni oturum">
-        <ActionForm action={createSessionAction} hidden={{ eventId: id }} className="form form--row">
-          <Field name="title" label="Başlık" maxLength={120} />
-          <DateTimeField name="startsAt" label="Başlangıç" initial={null} required />
-          <DateTimeField name="endsAt" label="Bitiş" initial={null} required />
-          <Field name="location" label="Yer" required={false} maxLength={120} />
-          <Field name="instructorEmail" label="Eğitmen e-postası" type="email" required={false} help="Etkinlikte eğitmen rolü olan biri" />
-          <SubmitButton pendingText="Ekleniyor…">Oturum ekle</SubmitButton>
-        </ActionForm>
-      </HudCard>
+      <p className="field__help">Oturumları <Link href={`/yonetim/etkinlikler/${id}/egitim`}>Eğitim</Link> sekmesinden planla; çok eğitmenli plan ve değişiklik bildirimi orada.</p>
 
       <section aria-labelledby="devam">
         <h2 id="devam" className="hud-title">Devam oranı</h2>

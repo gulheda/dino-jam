@@ -1,5 +1,27 @@
 # Test Raporu
 
+## 2026-12-10 · FEAT-12 eğitim kampı doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 42 dosya, 197 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-06.1–06.2.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| FR-06.1 | `training.test.ts` | Bitiş başlangıçtan önce olunca 422. Eğitmen rolü olmayan kişi eğitmen yapılamaz. Yalnızca açıklama değişince bildirim yazılmaz; saat, yer, başlık veya eğitmen değişince katılımcılara ve eğitmenlere `session_changed` e-postası kuyruğa girer, değişikliği yapan hariç. Yoklaması olan oturum iptal edilemez (409); iptal edilen oturum için `session_cancelled` gider. Çok eğitmenli oturumda her eğitmene ayrı hakediş kaydı açılır. | geçti |
+| FR-06.2 | `training.test.ts` | Materyal: izinli tür ve boyut dışı 422; betik içeren PDF 422. Katılımcı indirebilir, jüri ve başka etkinlik 404. Soru yalnızca katılımcıdan, yanıt yalnızca oturum eğitmeni veya organizatörden. Değerlendirme oturum başlamadan 409, tekrarında güncellenir. Eğitmen ortalama ve yorumları isimsiz görür. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite; 3 oturum: biten, süren, yaklaşan):
+- **Eğitim sekmesi:** takvim tablosu durumlarla birlikte görünür. Ters saat aralığı alan hatası verir. Oturum iki eğitmenle eklenir. Yalnızca açıklamayı değiştirmek "bildirim gerektiren değişiklik yok" der; yeri değiştirmek 4 kişiye bildirimi kuyruğa alır. Gerekçesiz iptal reddedilir; gerekçeli iptal takvime döner ve bildirim mesajını gösterir. Yoklama sekmesi oturum planlamayı Eğitim sekmesine yönlendirir.
+- **SCR-08:** panelde "Eğitim kampı 1/3 · Şimdi: Pixel art atölyesi" kartı var. Görev listesinde üç oturum ve durumları görünür. Boş envanter mesajı, kısa soru hatası, soru kaydı ve 4 kalplik değerlendirme çalışır. Kalpler `--color-flag` ile boyanır. Katılımcı özeti göremez, eğitmen "4.0 / 5 · 1 değerlendirme" görür.
+- **Materyal:** PDF ve bağlantı envantere eklenir. Betikli PDF reddedilir. İndirme katılımcıya 200 ve `attachment` döner, jüriye 404, anonim kişiye 401. Jüri oturum detayında 404 alır.
+- **Mobil:** 390 px'te liste ve detay taşmaz.
+
+Bulunan ve düzeltilen:
+- Materyal yüklemesinde PDF etkin içerik taraması yoktu; `/OpenAction /JavaScript` içeren PDF kabul ediliyordu. `validatePdf` alan, etiket ve boyut seçenekleri alacak şekilde genelleştirildi; materyal PDF'leri artık başvurudaki kuralla (AT-19) taranır. Birim teste eklendi.
+- Doğrulama hatasından sonra eğitmen kutuları boşalıyordu (React form sıfırlaması); oturum eğitmensiz kaydedilebiliyordu. Seçim sunucudan dönen değerle geri yükleniyor.
+
+Açık notlar:
+- E-postalar kuyruğa yazılır; gerçek gönderim canlıya almada (FEAT-22) bağlanacak. `/dev/posta` production'da kapalı olduğundan kuyruk birim testlerle denetlendi.
+
 ## 2026-12-10 · FEAT-11 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 41 dosya, 189 test, tümü geçti. Production build geçti.
