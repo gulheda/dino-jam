@@ -14,7 +14,7 @@ Sürüm 0.1 · 8 Aralık 2026 · Sıra: P1 çekirdek akış (başvurudan jüriye
 | FEAT-07 | Eğitmen ücretleri ve hakediş | 07 | SCR-24 | AT-16, AT-17, AT-18 | P1 | bitti |
 | FEAT-08 | Takım oluşturma | 10 | SCR-25, 11 | AT-10, AT-12 | P1 | bitti |
 | FEAT-09 | Game Jam süreci: tema açılışı, geri sayım, görev, devlog, destek | 11 | SCR-12, 11 | AT-11 | P1 | bitti |
-| FEAT-10 | Oyun teslimi ve izole HTML5 oynatıcı | 12 | SCR-13, 14 | AT-13, AT-23 | P1 | sırada |
+| FEAT-10 | Oyun teslimi ve izole HTML5 oynatıcı | 12 | SCR-13, 14 | AT-13, AT-23 | P1 | bitti |
 | FEAT-11 | Jüri, kriterler, sonuçlar, halkın favorisi | 13 | SCR-15, 16, 26 | AT-14, AT-15, AT-24 | P1 | sırada |
 | FEAT-12 | Eğitim kampı | 06 | SCR-08 | — | P2 | sırada |
 | FEAT-13 | Yaratıcı girdiler | 09 | SCR-10 | — | P2 | sırada |

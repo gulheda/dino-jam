@@ -112,15 +112,15 @@ export async function saveVersion(db: Db, actor: Actor, teamId: string, raw: unk
     | { kind: "link"; externalUrl: string };
   if (hasFile) {
     const p = parseGamePackage(upload.name, upload.bytes);
-    if (!p.ok) throw new ValidationError(p.reason, { file: [p.reason] });
+    if (!p.ok) throw new ValidationError("Oyun paketi kabul edilmedi.", { file: [p.reason] });
     build = { kind: p.kind, entryPath: p.entryPath, totalBytes: p.totalBytes,
       assets: p.assets.map((a) => ({ ...a, storageKey: `game/${randomToken()}` })) };
   } else if (input.externalUrl) {
     const url = safeExternalUrl(input.externalUrl);
-    if (!url) throw new ValidationError("Bağlantı https:// ile başlamalı.", { externalUrl: ["Bağlantı https:// ile başlamalı."] });
+    if (!url) throw new ValidationError("Bağlantı kabul edilmedi.", { externalUrl: ["Bağlantı https:// ile başlamalı."] });
     build = { kind: "link", externalUrl: url };
   } else {
-    throw new ValidationError("Bir .html/.zip dosyası ya da https bağlantısı ekle.", { file: ["Dosya seç ya da bağlantı gir."] });
+    throw new ValidationError("Bir .html/.zip dosyası ya da https bağlantısı ekle.", { file: ["Dosya seç ya da aşağıya bağlantı gir."] });
   }
 
   const written: string[] = [];
@@ -236,7 +236,7 @@ export async function listEventGames(db: Db, actor: Actor, eventId: string) {
 
 // ── Oyun sayfası (SCR-14) ve oynatıcı ──────────────────────
 
-export async function getGamePage(db: Db, actor: Actor | null, gameId: string) {
+export async function getGamePage(db: Db, actor: Actor | null, gameId: string, opts: { versionNumber?: number } = {}) {
   if (!isUuid(gameId)) throw new NotFoundError("Oyun bulunamadı.");
   const [g] = await db.select({
     id: games.id, title: games.title, description: games.description, status: games.status, finalVersionId: games.finalVersionId,
@@ -244,16 +244,22 @@ export async function getGamePage(db: Db, actor: Actor | null, gameId: string) {
   }).from(games).innerJoin(teams, eq(teams.id, games.teamId)).innerJoin(events, eq(events.id, games.eventId)).where(eq(games.id, gameId));
   if (!g) throw new NotFoundError("Oyun bulunamadı.");
   const isPublic = g.status === "published";
-  if (!isPublic) {
+  // Takım ve organizatör eski sürümleri de önizleyebilir; jüri yalnızca kesin sürümü görür.
+  const owner = !!actor && (can(actor, "event.manage", { eventId: g.eventId }) || (await isMember(db, g.teamId, actor.userId)));
+  if (!isPublic && !owner) {
     // Yetkisiz kişiye 404: taslak oyunun varlığı da sızdırılmaz.
-    const staff = !!actor && (can(actor, "event.manage", { eventId: g.eventId }) || (g.status === "submitted" && can(actor, "jury.score", { eventId: g.eventId })));
-    if (!staff && !(actor && (await isMember(db, g.teamId, actor.userId)))) throw new NotFoundError("Oyun bulunamadı.");
+    const jury = !!actor && g.status === "submitted" && can(actor, "jury.score", { eventId: g.eventId });
+    if (!jury) throw new NotFoundError("Oyun bulunamadı.");
   }
   const cols = { id: gameVersions.id, number: gameVersions.number, kind: gameVersions.kind, entryPath: gameVersions.entryPath, externalUrl: gameVersions.externalUrl, playKey: gameVersions.playKey };
+  if (owner && opts.versionNumber) {
+    const [v] = await db.select(cols).from(gameVersions).where(and(eq(gameVersions.gameId, g.id), eq(gameVersions.number, opts.versionNumber)));
+    if (v) return { ...g, version: v, preview: !isPublic || v.id !== g.finalVersionId, owner };
+  }
   const [version] = g.finalVersionId
     ? await db.select(cols).from(gameVersions).where(eq(gameVersions.id, g.finalVersionId))
     : await db.select(cols).from(gameVersions).where(eq(gameVersions.gameId, g.id)).orderBy(desc(gameVersions.number)).limit(1);
-  return { ...g, version: version ?? null, preview: !isPublic };
+  return { ...g, version: version ?? null, preview: !isPublic, owner };
 }
 
 /** Oyun dosyası: oynatma anahtarı bir yetenek bağlantısıdır; oturum okunmaz (AT-23). */

@@ -101,6 +101,9 @@ describe("oyun teslimi (FR-12.1, FR-12.2)", () => {
     await expect(getGamePage(db, a, gb.id)).rejects.toBeInstanceOf(NotFoundError);
     expect((await getGamePage(db, b, gb.id)).preview).toBe(true);
     expect((await getGamePage(db, org, gb.id)).version).not.toBeNull();
+    // Eski sürüm önizlemesi yalnızca takım/organizatöre; herkese açık sayfada yok sayılır.
+    expect((await getGamePage(db, a, ga.id, { versionNumber: 2 })).version!.kind).toBe("link");
+    expect((await getGamePage(db, null, ga.id, { versionNumber: 2 })).version!.kind).toBe("zip");
     await setPublished(db, org, ga.id, false, now);
     await expect(getGamePage(db, null, ga.id)).rejects.toBeInstanceOf(NotFoundError);
     expect((await getGamePage(db, jury, ga.id)).version!.id).toBe(ga.finalVersionId);

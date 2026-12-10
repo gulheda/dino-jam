@@ -16,6 +16,8 @@ import { listSessions, myAttendance } from "@/server/services/attendance";
 import { formatTl, myPayouts } from "@/server/services/payouts";
 import { mySkill, myTeam } from "@/server/services/teams";
 import { getJamState, openTicketCount } from "@/server/services/jam";
+import { myGameSummary } from "@/server/services/games";
+import { GAME_STATUS_LABEL } from "@/lib/games";
 import { Countdown } from "@/components/ui/Countdown";
 import { SkillPicker } from "@/components/teams/SkillPicker";
 
@@ -45,6 +47,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const mine = active?.eventId && active.role === "participant" ? await myAttendance(db, s.actor, active.eventId, now) : null;
   const skill = mine && active?.eventId ? await mySkill(db, s.actor, active.eventId) : null;
   const team = mine && active?.eventId ? await myTeam(db, s.actor, active.eventId) : null;
+  const game = team && active?.eventId ? await myGameSummary(db, s.actor, active.eventId) : null;
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
@@ -106,6 +109,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
                   <>
                     <p><strong>{team.name}</strong></p>
                     <Link className="pixel-btn pixel-btn--primary" href="/takim">Takım üssüne git</Link>
+                    {game && <p className="field__help">Oyun kaydı: <strong>{GAME_STATUS_LABEL[game.status]}</strong> · {game.versions} slot · <Link href="/takim/oyun">SAVE GAME</Link></p>}
                   </>
                 ) : <p>Şu an bir takımda değilsin. Takımlar açıklandığında ya da organizatör seni bir takıma eklediğinde burada görünür.</p>}
               </HudCard>

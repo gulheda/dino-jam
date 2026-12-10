@@ -30,7 +30,7 @@ export function GamePlayer({ title, src, autoStart = false }: { title: string; s
         )}
       </div>
       <div className="player__bar">
-        <small className="muted">Oyun izole bir alanda çalışır; hesabına ve bu siteye erişemez.</small>
+        <small className="field__help">Oyun izole bir alanda çalışır; hesabına ve bu siteye erişemez.</small>
         {started && (
           <button type="button" className="pixel-btn pixel-btn--secondary" onClick={() => box.current?.requestFullscreen?.()}>
             Tam ekran

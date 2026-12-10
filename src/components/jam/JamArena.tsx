@@ -103,9 +103,9 @@ export function JamArena(p: Props) {
         <section className="arena__stage" aria-labelledby="arena-theme">
           <p className="eyebrow">{p.eventName} teması</p>
           <h2 id="arena-theme" className="arena__theme">{theme}</h2>
-          {ended ? <p className="arena__over">JAM BİTTİ · Teslimler bir sonraki bölümde açılacak.</p>
+          {ended ? <p className="arena__over">JAM BİTTİ · Teslim kilitlendi. <Link href="/takim/oyun">Oyun kaydını gör</Link></p>
             : start !== null && now < start ? <Countdown target={p.jamStartsAt!} serverNow={serverNow} label="JAM BAŞLANGICINA" />
-            : end !== null ? <Countdown target={endsAt!} serverNow={serverNow} label="JAM BİTİŞİNE" /> : null}
+            : end !== null ? <><Countdown target={endsAt!} serverNow={serverNow} label="JAM BİTİŞİNE" /><Link className="pixel-btn pixel-btn--primary" href="/takim/oyun">SAVE GAME</Link></> : null}
           {p.extensions.length > 0 && (
             <ul className="arena__ext" aria-label="Süre uzatmaları">
               {p.extensions.map((x, i) => <li key={i}><span className="badge badge--cyan">+{x.minutes} DK</span> {x.reason}</li>)}

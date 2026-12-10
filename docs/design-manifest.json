@@ -123,14 +123,14 @@
       "title": "Oyun teslimi ve sürüm geçmişi",
       "source": "code",
       "route": "/takim/oyun",
-      "status": "onaylı"
+      "status": "kodlandı"
     },
     {
       "id": "SCR-14",
       "title": "Oyun sayfası ve izole HTML5 oynatıcı",
       "source": "code",
       "route": "/oyunlar/[id]",
-      "status": "onaylı"
+      "status": "kodlandı"
     }
   ]
 }

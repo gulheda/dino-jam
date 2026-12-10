@@ -1,5 +1,31 @@
 # Test Raporu
 
+## 2026-12-10 · FEAT-10 kabul doğrulaması
+
+Komut: `npm run typecheck && npx vitest run`. Sonuç: 38 dosya, 177 test, tümü geçti. Production build geçti.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-13 | `AT-13-late-submission.test.ts` | Son tarihten 1 sn önce sürüm kaydedilir, kesinleşir, geri alınır. Son tarih anında ve 1 dk sonra hem dosyalı hem bağlantılı sürüm 409 alır. Veritabanına satır, depoya dosya yazılmaz, `game.late_rejected` denetim izi kalır. Son tarihten sonra bilgi değişikliği, kesinleştirme ve geri alma da 409. 30 dk uzatma teslimi yeniden açar, yeni bitişte yine kapanır. | geçti |
+| AT-23 | `AT-23-game-isolation.test.ts` | Oyun dosyası `Content-Security-Policy: sandbox allow-scripts allow-pointer-lock; frame-ancestors <ana site>` ile sunulur: `allow-same-origin` yok, `X-Frame-Options` yok, `nosniff`, `no-referrer`. Çerezli ve çerezsiz istek aynı yanıtı alır, `Set-Cookie` yazılmaz. Kaynakta oturum okuma yok. Ana alan adından istenince, yanlış anahtarda ve `..` yolunda 404. Oynatıcı iframe'inde `allow-same-origin`, `allow-top-navigation` ve `allow-popups-to-escape-sandbox` yok; `src` oyun origin'inde. Genel `X-Frame-Options: DENY` `/oyna` dışındaki her yola uygulanır. | geçti |
+| FR-12.1–12.2 | `games.test.ts`, `game-package.test.ts` | Üye olmayan takımın oyununu göremez ve değiştiremez (403). Sürümler 1, 2… diye numaralanır. `.exe`, boş dosya, düz `http` bağlantısı ve kökte `index.html` olmayan zip 422. `..` yolu ve bozuk zip reddedilir; 151 MB'a açılan zip bombası reddedilir. Tek üst klasör soyulur, `__MACOSX` atlanır, `.wasm.gz` `Content-Encoding: gzip` ile sunulur. Başka takımın sürümü kesinleştirilemez (404). Kesinleşmiş oyuna yeni sürüm eklenemez (409). Yayını yalnızca organizatör yapar ve yalnızca kesinleşmiş oyunu yayınlayabilir. Yayındaki oyunu takım geri alamaz. Taslak oyun sayfası yabancıya 404 döner; jüri kesin sürümü görür. Eski sürüm önizlemesi yalnızca takıma ve organizatöre açık. | geçti |
+
+Tarayıcıda uçtan uca (headless Chrome, production build, ayrı PGlite; ana site `localhost:3100`, oyun origin'i `127.0.0.1:3100`):
+- **SCR-13:** boş durumda Dino ve "Henüz slot yok" görünür, sayaç "TESLİME KALAN" sayar. Dosyasız gönderim, kökte `index.html` olmayan zip ve `http` bağlantısı alan hatası verir. Zip, HTML ve https bağlantısı SLOT 01–03 olarak kaydedilir.
+- **AT-23, kötü niyetli oyun:** oyun ana sitenin çerezini, `localStorage`'ı, IndexedDB'yi, üst sayfanın DOM'unu ve çerezini okumaya çalışır. Oturumla `/panel` çekmeye, açılır pencere açmaya ve üst pencereyi yönlendirmeye de çalışır. Oyunun origin'i `"null"` çıktı. Okumaların ve yönlendirmenin hepsi `SecurityError` aldı; oturumlu fetch `TypeError` aldı; `window.open` `null` döndü. Ana sayfa yerinde kaldı, oturum çerezi duruyor. Oyun kendi dosyalarını (`js/main.js`, `data.json`) yükleyebildi.
+- **Yayın akışı:** SLOT 02 kesinleşir ve slotu FINAL olarak parlar. SAVE GAME formu kapanır, panel "KESİNLEŞTİ · 3 slot" gösterir. Anonim kişi kesinleşmiş ama yayınlanmamış oyunda 404 alır. Jüri önizler; `?surum=1` ile eski sürümü göremez. Organizatör Oyunlar sekmesinden yayınlar; anonim kişi oyunu rozetsiz görür ve oynar.
+- **Son tarih:** bitiş geçmişe alınınca SCR-13 "teslim kilitlendi" uyarısını gösterir. Sayaç kalkar; tek kalan form (oyun bilgisi) devre dışıdır.
+- **Mobil:** 390 px'te SCR-13 ve SCR-14 taşmaz.
+
+Bulunan ve düzeltilen:
+- Paket hatası hem uyarıda hem alanda aynı cümleyle iki kez görünüyordu; uyarı genel cümleye çevrildi.
+- Jam arenası bittiğinde "Teslimler bir sonraki bölümde" yazıyordu; artık oyun kaydına bağlanıyor ve jam sürerken SAVE GAME düğmesi gösteriyor.
+
+Açık notlar:
+- Oyun dosyası doğrudan (iframe dışında) açılırsa korumayı CSP `sandbox` başlığı sağlar. Başlık curl ile doğrulandı. Tarayıcıda bu yol ayrıca yakalanamadı, çünkü test oyunu üst pencereyi yönlendirince sayfa değişiyor.
+- Oynatma anahtarı bir yetenek bağlantısıdır: yayından kalkan bir oyunun anahtarını önceden bilen kişi dosyalara erişebilir. Sitenin çerezine ve verisine erişemez.
+- Üretimde `PLAY_ORIGIN` ayrı alan adı (`play.`) olmalı; FEAT-22'de kurulacak.
+
 ## 2026-12-09 · FEAT-09 kabul doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 34 dosya, 158 test, tümü geçti. Production build geçti.

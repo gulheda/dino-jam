@@ -32,7 +32,7 @@ export default async function TeamBasePage({ searchParams }: { searchParams: Pro
           {space && board ? (
             <>
               <h1 className="auth__title">{space.name.toUpperCase()}</h1>
-              <p className="field__help">{space.eventName} · {space.members.length} kişi · <Link href="/jam">Jam arenası</Link></p>
+              <p className="field__help">{space.eventName} · {space.members.length} kişi · <Link href="/jam">Jam arenası</Link> · <Link href="/takim/oyun">Oyun kaydı</Link></p>
               <HudCard active title="Takım üyeleri">
                 <ul className="team-members">
                   {space.members.map((m) => <li key={m.userId}><span>{m.fullName}{m.userId === s.user.id && <span className="field__help"> (sen)</span>}</span><SkillBadge skill={m.skill} /></li>)}

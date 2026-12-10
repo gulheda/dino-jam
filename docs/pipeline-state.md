@@ -10,11 +10,11 @@ Son güncelleme: 2026-12-09
 | 4 | Çapa ekranlar | ui-design (anchor) | kısmen: SCR-01 kodlandı, SCR-02/07 tanımlı | docs/ui-anchor-screens.md, docs/design-manifest.json |
 | 5 | Planlama | implementation-planning | bitti (2026-12-08) | docs/implementation-plan.md |
 | 6 | İskelet | project-scaffolding | bitti (2026-12-08) | FEAT-00: Next.js + Drizzle/PGlite, tokenlar, SCR-01, CI |
-| 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–09 bitti (2026-12-09); sırada: FEAT-10 Oyun teslimi ve izole HTML5 oynatıcı | docs/features/ |
+| 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–10 bitti (2026-12-10); sırada: FEAT-11 Jüri, kriterler, sonuçlar, halkın favorisi | docs/features/ |
 | 12 | Tutarlılık | pipeline-verify | sırada | — |
 | 13 | Canlıya alma | initial-deployment | sırada | — |
 
 ## Durum panosu
 
-2026-12-09 (elle): AT 19/24 geçti (AT-02 Postgres'te tekrar edilecek) · SCR 14/30 kodlandı (01, 04, 05, 06, 09, 11, 12, 21, 22, 23, 24, 25, 29, 30) · FEAT 10/23 bitti (FEAT-00–09).
+2026-12-10 (elle): AT 21/24 geçti (AT-02 Postgres'te tekrar edilecek) · SCR 16/30 kodlandı (01, 04, 05, 06, 09, 11, 12, 13, 14, 21, 22, 23, 24, 25, 29, 30) · FEAT 11/23 bitti (FEAT-00–10).
 Eksikler: superdesign oturumu (çapa ekran varyantları), canlı ortam. Git deposu yerelde (uzak depo yok).

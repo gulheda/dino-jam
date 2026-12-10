@@ -118,3 +118,14 @@ export function SubmitButton({ children, pendingText = "Kontrol ediliyor…", va
     </button>
   );
 }
+
+export function FileField({ name, label, accept, help, required = true, disabled }: FieldBase & { accept: string }) {
+  const { a11y, foot } = useField(name, help);
+  return (
+    <div className="field">
+      <Label htmlFor={a11y.id} label={label} required={required} />
+      <input {...a11y} type="file" accept={accept} required={required} disabled={disabled} className="field__input field__input--file" />
+      {foot}
+    </div>
+  );
+}
