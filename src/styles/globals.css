@@ -163,7 +163,8 @@ a { color: var(--color-accent-cyan); }
 /* Piksel sanat 720×330 (+72 zemin) mantıksal piksel; --s tam kat ölçek. */
 .hero { --s: 2; --scene-h: calc(330px * var(--s)); --floor-h: calc(72px * var(--s));
   position: relative; height: max(min(100svh, 1000px), calc(var(--scene-h) + var(--floor-h) + 120px)); overflow: hidden; }
-@media (max-width: 1099px), (max-height: 879px) { .hero { --s: 1.5; } }
+/* Yazılar sahnenin üstünde: dizüstü yüksekliklerinde sahne bir kademe küçük, gökyüzüne yer kalır */
+@media (max-width: 1099px), (max-height: 1060px) { .hero { --s: 1.5; } }
 @media (max-width: 700px) {
   .hero { --s: 1; height: calc(var(--scene-h) + var(--floor-h) + 150px); }
 }
@@ -225,9 +226,6 @@ a { color: var(--color-accent-cyan); }
 .hero__dino .dino { width: 100% !important; height: 100% !important; }
 .hero__dino .dino svg { width: 100%; height: 100%; }
 [data-motion="on"] .hero__dino { translate: calc(var(--progress) * 30vw) 0; transform: translate3d(calc(var(--px) * -44px), calc(var(--py) * -22px), 40px); }
-.hero__dino .dino--run { display: none; }
-[data-motion="on"] .parallax[data-scrolling="true"] .hero__dino .dino--idle { display: none; }
-[data-motion="on"] .parallax[data-scrolling="true"] .hero__dino .dino--run { display: inline-block; }
 .hero__shadow { position: absolute; left: 18%; right: 22%; bottom: 3%; height: calc(4px * var(--s)); background: var(--color-mascot-ink); opacity: 0.7; z-index: -1; }
 
 /* ── Açılış (splash) ~4.7 sn ────────────────────────────
@@ -274,8 +272,8 @@ a { color: var(--color-accent-cyan); }
 @keyframes depth-back { from { opacity: 0; transform: translateZ(-900px) translateY(120px); } 30% { opacity: 1; } }
 @keyframes depth-front { from { opacity: 0; transform: translateZ(520px) translateY(90px); } 25% { opacity: 1; } }
 @keyframes floor-tilt { from { transform: rotateX(78deg); } }
-[data-intro="play"] .hero__dino > .dino--idle { animation: dino-drop 820ms both 3300ms; }
-[data-intro="play"] .hero__shadow { animation: shadow-grow 600ms ease-in both 3300ms; }
+[data-intro="play"]:not([data-invite="3d"]) .hero__dino .dino--idle { animation: dino-drop 820ms both 3300ms; }
+[data-intro="play"]:not([data-invite="3d"]) .hero__shadow { animation: shadow-grow 600ms ease-in both 3300ms; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes floor-on { 0% { opacity: 0; } 33% { opacity: 0.7; } 50% { opacity: 0.15; } 75% { opacity: 0.8; } 100% { opacity: 1; } }
 @keyframes floor-hit { 0% { filter: brightness(1.9); } 100% { filter: brightness(1); } }
@@ -915,14 +913,6 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .tpl-preview__body, .mail-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 14px; }
 @media (max-width: 900px) { .tpl-layout, .tpl-editor { grid-template-columns: 1fr; } }
 
-/* ── SCR-01 gerçek 3B dünya (Three.js) ─────────────────── */
-/* Tuval gökyüzü katmanının önünde; WebGL çalışınca .hero[data-world="3d"] olur ve CSS sahnesi gizlenir.
-   Dino visibility ile saklanır: açılıştaki dino-drop animasyonunun bitiş olayı yine gelsin. */
-.world3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-.hero[data-world="3d"] .layer--back, .hero[data-world="3d"] .layer--front, .hero[data-world="3d"] .layer--floor, .hero[data-world="3d"] .layer--rain { display: none; }
-.hero[data-world="3d"] .hero__dino { visibility: hidden; }
-.hero[data-world="3d"] .parallax { transform: none; }
-
 /* ── SCR-01 3B davetiye açılışı (InviteIntro) ───────────── */
 .invite3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .invite__hint { display: none; }
@@ -933,7 +923,7 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 
 /* ── SCR-01 hero HUD: yazılar üst ortada, geri sayım ve kısa bilgiler altta; Dino ve kampüs ortada ── */
 .hero__shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg-night) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg-night) 55%, transparent) 26%, transparent 46%),
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg-night) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg-night) 60%, transparent) 30%, transparent 50%),
               linear-gradient(0deg, color-mix(in srgb, var(--color-bg-night) 85%, transparent) 0%, transparent 24%); }
 .hero__hud { position: absolute; z-index: 3; left: 50%; top: calc(64px + var(--space-5)); translate: -50% 0;
   width: max-content; max-width: min(860px, calc(100% - 2 * var(--space-4))); display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
@@ -972,19 +962,36 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .hero__hud > :nth-child(5) { --i: 4; } .hero__hud > :nth-child(6) { --i: 5; }
 @keyframes hud-in { from { opacity: 0; transform: translateY(-16px); filter: blur(6px); } }
 @keyframes hud-up { from { opacity: 0; transform: translateY(16px); } }
-/* CSS (WebGL'siz) sahnede Dino daha küçük, yazıların altında kalır */
-.hero:not([data-world="3d"]) .hero__dino { --dino: calc(64px * var(--s)); }
+/* ── Yaşayan Dino (HeroDino): konumu, zıplaması ve yönü JS'ten; poz data-pose ile ── */
+.hero-dino { --dino: calc(64px * var(--s)); left: 0; z-index: 2; }
+[data-motion="on"] .hero-dino { translate: none; }
+.hero-dino[data-live] { transform: translate3d(calc(50vw - var(--dino) / 2), 0, 0); }
+.hero-dino__body { position: absolute; inset: 0; transform-origin: 50% 100%; cursor: pointer; will-change: transform; }
+.hero-dino .dino { display: none; }
+.hero-dino[data-pose="idle"] .dino--idle, .hero-dino[data-pose="run"] .dino--run, .hero-dino[data-pose="jump"] .dino--jump,
+.hero-dino[data-pose="look"] .dino--look, .hero-dino[data-pose="scratch"] .dino--scratch { display: inline-block; }
+.hero-dino .dino--jump { animation: none !important; }
+.hero-dino[data-gait="walk"] .dino--run .dino__frame { animation-duration: 420ms; animation-delay: calc(var(--i) * -210ms); }
+.hero-dino .hero__shadow { transform-origin: 50% 50%; transition: none; }
+/* İniş tozu: dört piksel iki yana savrulur */
+.hero-dino__dust { position: absolute; left: 50%; bottom: 3%; width: 0; height: 0; }
+.hero-dino__dust i { position: absolute; width: calc(4px * var(--s)); height: calc(4px * var(--s)); background: var(--color-mascot-white); opacity: 0; }
+.hero-dino.is-landing .hero-dino__dust i { animation: dust 520ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.hero-dino.is-landing .hero-dino__dust i:nth-child(1) { --dx: -1; --dy: 0.6; } .hero-dino.is-landing .hero-dino__dust i:nth-child(2) { --dx: -0.6; --dy: 1; }
+.hero-dino.is-landing .hero-dino__dust i:nth-child(3) { --dx: 0.6; --dy: 1; } .hero-dino.is-landing .hero-dino__dust i:nth-child(4) { --dx: 1; --dy: 0.6; }
+@keyframes dust { 0% { opacity: 0.9; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(calc(var(--dx) * var(--dino) * 0.7), calc(var(--dy) * var(--dino) * -0.25)); } }
 
-/* 3B işaret etiketleri */
-.beacon-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: none; }
-.hero[data-world="3d"] .beacon-labels { display: block; }
-.beacon-label { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity 400ms ease-out; white-space: nowrap; }
-.beacon-label__state { font-family: var(--font-hud); font-size: 10px; padding: 1px 6px; color: var(--color-bg-night); background: var(--color-accent-cyan); }
-.beacon-label__name { font-family: var(--font-hud); font-size: 12px; color: var(--color-text); padding: 2px 8px; background: color-mix(in srgb, var(--color-bg-night) 75%, transparent); box-shadow: inset 0 0 0 2px var(--color-accent-cyan); }
-.beacon-label--active .beacon-label__state { background: var(--color-accent-neon); }
-.beacon-label--active .beacon-label__name { box-shadow: inset 0 0 0 2px var(--color-accent-neon), 0 0 16px color-mix(in srgb, var(--color-accent-neon) 40%, transparent); }
-.beacon-label--done .beacon-label__state { background: var(--color-text-muted); }
-.beacon-label--done .beacon-label__name { box-shadow: inset 0 0 0 2px var(--color-line); color: var(--color-text-muted); }
+/* 3B davetiyeden sonra piksel sahnenin girişi (Splash data-reveal="on" koyar) */
+[data-intro="play"][data-invite="3d"] .hero .layer--back, [data-intro="play"][data-invite="3d"] .hero .layer--front,
+[data-intro="play"][data-invite="3d"] .hero .layer--floor, [data-intro="play"][data-invite="3d"] .hero .layer--rain,
+[data-intro="play"][data-invite="3d"] .hero .hero__dino { visibility: hidden; }
+[data-motion="on"][data-reveal="on"] .parallax { animation: cam-in 1900ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+[data-motion="on"][data-reveal="on"] .layer--sky .stars { animation: stars-in 1500ms cubic-bezier(0.22, 1, 0.36, 1) both 50ms; }
+[data-motion="on"][data-reveal="on"] .layer--rain { animation: fade-in 800ms ease-out both 450ms; }
+[data-motion="on"][data-reveal="on"] .layer--back img { animation: depth-back 1700ms cubic-bezier(0.22, 1, 0.36, 1) both 100ms; }
+[data-motion="on"][data-reveal="on"] .layer--front img { animation: depth-front 1500ms cubic-bezier(0.22, 1, 0.36, 1) both 250ms; }
+[data-motion="on"][data-reveal="on"] .layer--floor { animation: floor-on 520ms steps(6) both 400ms, floor-hit 320ms ease-out 1880ms; }
+[data-motion="on"][data-reveal="on"] .floor-img { transform-origin: 50% 100%; animation: floor-tilt 900ms cubic-bezier(0.16, 1, 0.3, 1) both 350ms; }
 
 /* Dar ekran: sahne üstte, yazılar altında akar */
 @media (max-width: 900px) {
@@ -999,5 +1006,4 @@ textarea.field__input { resize: vertical; min-height: 120px; }
   .hero__bottom .hero__countdown .countdown__cells { justify-content: center; }
   .hero__cta { width: 100%; } .hero__cta > span, .hero__cta .pixel-btn { width: 100%; }
   .hero__scroll { display: none; }
-  .beacon-label__name { font-size: 10px; }
 }

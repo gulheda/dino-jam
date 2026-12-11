@@ -2,7 +2,7 @@ import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { ParallaxScene } from "@/components/scene/ParallaxScene";
 import { SceneLayers } from "@/components/scene/SceneLayers";
-import { World3D } from "@/components/scene/World3D";
+import { HeroDino } from "@/components/scene/HeroDino";
 import { Splash } from "@/components/scene/Splash";
 import { Countdown } from "@/components/ui/Countdown";
 import { Dino } from "@/components/ui/Dino";
@@ -25,11 +25,8 @@ export default async function Home() {
   const applicationOpen = !!event?.applicationOpensAt && event.applicationOpensAt <= now
     && (!event.applicationClosesAt || now < event.applicationClosesAt);
 
-  // Hero: şu an oynanan (yoksa sıradaki) aşama; 3B dünyada üç simgeye (Saat Kulesi, Rektörlük, Teknokent) işaret.
-  const firstOpen = stages.findIndex((st) => stageState(st.startsAt, st.endsAt, now) !== "done");
-  const current = firstOpen >= 0 ? stages[firstOpen] : undefined;
-  const from = firstOpen < 0 ? Math.max(0, stages.length - 3) : Math.min(firstOpen, Math.max(0, stages.length - 3));
-  const beacons = stages.slice(from, from + 3).map((st) => ({ name: st.title, state: stageState(st.startsAt, st.endsAt, now) }));
+  // Hero: şu an oynanan (yoksa sıradaki) aşama
+  const current = stages.find((st) => stageState(st.startsAt, st.endsAt, now) !== "done");
 
   const tickerItems = [
     ...news.map((n) => ({ key: n.id, label: n.title, href: "/#etkinlik", meta: n.publishedAt ? shortDate(n.publishedAt) : "" })),
@@ -41,16 +38,11 @@ export default async function Home() {
       <Splash title={event?.name ?? "DINO JAM"} />
       <TopBar />
       <main id="icerik">
-        {/* SCR-01 · Hero: 3B kampüs dünyası (WebGL yoksa 5 katman parallax) + oyun HUD'u */}
+        {/* SCR-01 · Hero: 5 katman piksel parallax + yaşayan Dino + oyun HUD'u */}
         <section className="hero" aria-labelledby="hero-title">
-          <ParallaxScene label="Balıkesir kampüs sahnesi: Saat Kulesi, BAÜN binası ve Balıkesir Teknokent önünde devre çizgili zeminde duran Dino">
+          <ParallaxScene label="Balıkesir kampüs sahnesi: Saat Kulesi, BAÜN binası ve Balıkesir Teknokent önünde devre çizgili zeminde dolaşan Dino">
             <SceneLayers calm={themeLayout(theme?.tokens) === "sade"} />
-            <World3D beacons={beacons} />
-            <div className="hero__dino">
-              <Dino pose="idle" size={168} label="Dino" />
-              <Dino pose="run" size={168} label="" />
-              <span className="hero__shadow" aria-hidden="true" />
-            </div>
+            <HeroDino />
           </ParallaxScene>
           <div className="hero__shade" aria-hidden="true" />
 

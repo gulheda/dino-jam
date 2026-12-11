@@ -33,7 +33,15 @@ export function Splash({ title }: { title: string }) {
       document.removeEventListener("animationend", onEnd);
     };
     // Bitiş: Dino'nun iniş animasyonu gerçekten bitince (CSS zaman çizelgesi esas alınır).
-    function finish() { detach(); root.dataset.intro = "done"; }
+    function finish() {
+      detach();
+      // 3B davetiyeden sonra piksel sahne yeniden kurulur (katmanlar + Dino'nun düşüşü)
+      if (invite()) {
+        root.dataset.reveal = "on";
+        setTimeout(() => { delete root.dataset.reveal; }, 3200);
+      }
+      root.dataset.intro = "done";
+    }
     // 3B davetiye oynuyorsa bitişi o belirler (kendi yedek zamanlayıcısı var).
     const invite = () => document.querySelector<HTMLElement>(".splash")?.dataset.invite === "3d";
     function onEnd(e: AnimationEvent) { if (e.animationName === "dino-drop" && !invite()) finish(); }

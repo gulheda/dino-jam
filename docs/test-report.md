@@ -1,5 +1,19 @@
 # Test Raporu
 
+## 2026-12-11 · SCR-01 yaşayan Dino (piksel sahneye dönüş)
+
+Kullanıcı geri bildirimi: 3B arka plan yerine eski piksel sahne ve renkleri istendi. Asıl sorun sahnenin sıkıcı olmasıydı. 3B kampüs dünyası kaldırıldı (`World3D`, `lib/world3d`, `world3d.test.ts`); 3B davetiye açılışı kaldı. Davetiyeden sonra piksel katmanlar kamera girişiyle gelir (`data-reveal`), Dino gökten düşer ve zemine toz kaldırarak konar.
+
+`HeroDino` davranışları zamana bağlı, kare hızından bağımsız:
+- rastgele noktaya yürür, dönerken yumuşak yön değiştirir
+- durur, etrafına bakar, başını kaşır
+- yerinde ya da yürürken zıplar
+- kaydırınca koşar
+- PRESS START üstüne gelince oraya koşup art arda zıplar
+- tıklanınca zıplar
+
+Hareket kapalıysa ortada sabit durur. Komut: `npm run typecheck && npx vitest run --hookTimeout=40000 --testTimeout=40000`, sonuç 44 dosya, 215 test, tümü geçti. Makine yüklüyken (açık tarayıcıda WebGL sahnesi) varsayılan 10 sn ile her turda farklı dosyalarda PGlite `beforeAll` zaman aşımı görüldü; hata değil, kurulum süresi. Headless Chrome ile düşüş, bekleme, kaşınma, yürüme ve sevinç durumları poz ve konum kaydıyla doğrulandı. Konsol hatası yok, mobilde taşma yok.
+
 ## 2026-12-10 · SCR-01 gerçek 3B kampüs dünyası
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 45 dosya, 218 test, tümü geçti. `world3d.test.ts` voxel dünyanın deterministik olduğunu, kutuların sonlu ve sınır içinde kaldığını, Dino sprite piksel sayısının korunduğunu ve renklerin token adı olduğunu denetler. Görsel doğrulama headless Chrome (SwiftShader WebGL) ile yapıldı: masaüstü, fare, kaydırma ve mobil ekran görüntüleri alındı, konsol hatası yok, mobilde yatay taşma yok. WebGL yoksa CSS parallax sahnesi kalır.

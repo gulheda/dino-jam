@@ -507,6 +507,7 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       };
 
       splash?.setAttribute("data-invite", "3d");
+      root.dataset.invite = "3d";
       // İlk kare: shader'lar ve dokular burada derlenip yüklenir; saat sonra başlar.
       cardPivot.position.copy(cardHome);
       camera.position.set(6, -26, 46);
