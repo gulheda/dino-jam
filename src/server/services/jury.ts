@@ -168,7 +168,7 @@ export async function deleteAward(db: Db, actor: Actor, awardId: string, now = n
 // ── Sonuçlar ───────────────────────────────────────────────
 
 /** İç hesap: yalnızca gönderilmiş puanlar sayılır. Çağıran yetkiyi ve açıklama zamanını denetler. */
-async function computeResults(db: Db, eventId: string) {
+export async function computeResults(db: Db, eventId: string) {
   const [list, settings, sheets, votes, defs] = await Promise.all([
     judgedGames(db, eventId),
     getEventSettings(db, eventId),

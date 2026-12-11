@@ -27,6 +27,7 @@ export const awardKindEnum = pgEnum("award_kind", ["rank", "criterion", "special
 export const materialKindEnum = pgEnum("material_kind", ["file", "link"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const creativeKindEnum = pgEnum("creative_kind", ["concept", "color", "sentence"]);
+export const certificateKindEnum = pgEnum("certificate_kind", ["participation", "award", "instructor", "jury"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
   "submitted", "under_review", "accepted", "waitlisted", "rejected", "confirmed", "declined",
@@ -128,6 +129,8 @@ export const events = pgTable("events", {
   /** Yaratıcı girdi son tarihi (FR-09.1); boşsa tema açıklama zamanı. */
   inputsCloseAt: timestamp("inputs_close_at", { withTimezone: true }),
   inputsDrawnAt: timestamp("inputs_drawn_at", { withTimezone: true }),
+  /** Otomatik sertifika tanımlamasının çalıştığı an (FR-16.1); zamanlayıcı etkinlik başına bir kez çalışır. */
+  certificatesIssuedAt: timestamp("certificates_issued_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -620,6 +623,38 @@ export const creativeDraws = pgTable("creative_draws", {
   eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
   position: integer("position").notNull(),
 }, (t) => [primaryKey({ columns: [t.teamId, t.inputId] }), uniqueIndex("creative_draws_position").on(t.teamId, t.position)]);
+
+// ── Sertifika (FR-16) ─────────────────────────────────────
+/**
+ * Belge metni tanımlandığı anda dondurulur. Aynı belgenin (etkinlik, kişi, tür, kapsam) yalnızca bir geçerli kopyası olur;
+ * iptal edilen satır silinmez, doğrulamada "geçersiz" görünür (FR-16.2, AT-22).
+ */
+export const certificates = pgTable("certificates", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "restrict" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "restrict" }),
+  kind: certificateKindEnum("kind").notNull(),
+  awardId: uuid("award_id").references(() => awards.id, { onDelete: "set null" }),
+  /** Ödül belgesinde ödül kimliği, diğerlerinde boş. */
+  scope: text("scope").notNull().default(""),
+  code: text("code").notNull().unique(),
+  holderName: text("holder_name").notNull(),
+  eventName: text("event_name").notNull(),
+  title: text("title").notNull(),
+  detail: text("detail").notNull().default(""),
+  signerName: text("signer_name").notNull(),
+  signerTitle: text("signer_title").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+  issuedBy: uuid("issued_by").references(() => users.id, { onDelete: "set null" }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  revokedBy: uuid("revoked_by").references(() => users.id, { onDelete: "set null" }),
+  revokeReason: text("revoke_reason"),
+  createdAt: createdAt(),
+}, (t) => [
+  uniqueIndex("certificates_active").on(t.eventId, t.userId, t.kind, t.scope).where(sql`${t.revokedAt} IS NULL`),
+  index("certificates_user").on(t.userId),
+  check("certificates_revoke", sql`(${t.revokedAt} IS NULL) = (${t.revokeReason} IS NULL)`),
+]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {
