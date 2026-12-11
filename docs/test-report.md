@@ -4,6 +4,8 @@
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 45 dosya, 218 test, tümü geçti. `world3d.test.ts` voxel dünyanın deterministik olduğunu, kutuların sonlu ve sınır içinde kaldığını, Dino sprite piksel sayısının korunduğunu ve renklerin token adı olduğunu denetler. Görsel doğrulama headless Chrome (SwiftShader WebGL) ile yapıldı: masaüstü, fare, kaydırma ve mobil ekran görüntüleri alındı, konsol hatası yok, mobilde yatay taşma yok. WebGL yoksa CSS parallax sahnesi kalır.
 
+Ek: 3B davetiye açılışı (`InviteIntro`). Masadaki zarfın mum mührü çatlar, kapak açılır, kart yükselip kameraya döner, kamera kartın içine dalar ve kampüs dünyasına geçilir. Saat ilk çizilen kareden başlar ve kare başına sınırlıdır, bu yüzden shader derlemesi animasyonu atlatmaz. Headless Chrome ile masaüstünde 5, mobilde 4 kare alındı. Kart mühür ve kapakla çakışmıyor, açılış `data-intro=done` ile bitiyor, konsol hatası yok, mobilde taşma yok. Tuş ya da tıklama ile atlanır. WebGL yoksa piksel açılış oynar.
+
 ## 2026-12-10 · FEAT-14 duyuru ve bildirim doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 44 dosya, 215 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-14.1–14.2.

@@ -922,3 +922,11 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .hero[data-world="3d"] .layer--back, .hero[data-world="3d"] .layer--front, .hero[data-world="3d"] .layer--floor, .hero[data-world="3d"] .layer--rain { display: none; }
 .hero[data-world="3d"] .hero__dino { visibility: hidden; }
 .hero[data-world="3d"] .parallax { transform: none; }
+
+/* ── SCR-01 3B davetiye açılışı (InviteIntro) ───────────── */
+.invite3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.invite__hint { display: none; }
+.splash[data-invite="3d"] .invite3d { display: block; }
+.splash[data-invite="3d"] .splash__tiles, .splash[data-invite="3d"] .splash__boot { display: none; }
+.splash[data-invite="3d"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, color-mix(in srgb, var(--color-bg-night) 70%, transparent) 100%); }
+.splash[data-invite="3d"] .invite__hint { display: block; position: absolute; left: 0; right: 0; bottom: var(--space-6); z-index: 1; margin: 0; text-align: center; font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); animation: fade-in 600ms ease-out both 1200ms; }

@@ -214,9 +214,11 @@ export function World3D() {
         let r = radius * (1 - progress * 0.28);
         let y0 = 0;
         // Açılış uçuşu: uzaktan ve yüksekten döner gelir
-        const fly = flyStart < 0 ? 0 : ease((now - flyStart) / 2600);
-        if (motion() && flyStart >= 0 && fly < 1) { r *= 1 + (1 - fly) * 1.4; y0 = (1 - fly) * 90; }
-        const extraYaw = motion() && flyStart >= 0 ? (1 - fly) * -0.9 : 0;
+        // Açılış oynarken (davetiye solarken) uçuşun başlangıç pozunda bekler.
+        const waiting = flyStart < 0 && root.dataset.intro === "play";
+        const fly = flyStart < 0 ? (waiting ? 0 : 1) : ease((now - flyStart) / 2600);
+        if (motion() && fly < 1) { r *= 1 + (1 - fly) * 1.4; y0 = (1 - fly) * 90; }
+        const extraYaw = motion() ? (1 - fly) * -0.9 : 0;
         camera.position.set(
           target.x + Math.sin(yaw + extraYaw) * Math.cos(pitch) * r,
           target.y + Math.sin(pitch) * r + y0,
@@ -233,12 +235,12 @@ export function World3D() {
         const { fly } = placeCamera(t, now);
         if (motion()) {
           // Dino: düşüş, nefes, göz kırpma, kaydırınca koşu
-          const drop = flyStart < 0 ? 1 : ease((now - flyStart - 900) / 900);
+          const drop = flyStart < 0 ? (root.dataset.intro === "play" ? 0 : 1) : ease((now - flyStart - 900) / 900);
           const bounce = drop < 1 ? 0 : Math.max(0, Math.sin(Math.min(1, (now - flyStart - 1800) / 380) * Math.PI)) * 1.6;
           const scrolling = now - lastScroll < 180;
           const hop = scrolling ? Math.abs(Math.sin(t * 13)) * 0.8 : 0;
           dino.position.y = (1 - drop) * 60 + bounce + hop + Math.sin(t * 2.2) * 0.12;
-          dino.rotation.y = cmx * 0.35 + (flyStart >= 0 && fly < 1 ? (1 - fly) * 0.6 : 0);
+          dino.rotation.y = cmx * 0.35 + (fly < 1 ? (1 - fly) * 0.6 : 0);
           showLegs(drop < 1 ? "jump" : scrolling ? (Math.floor(t * 8) % 2 ? "runA" : "runB") : "stand");
           if (t > nextBlink) { eye.visible = false; if (t > nextBlink + 0.14) { eye.visible = true; nextBlink = t + 2.5 + ((t * 7) % 3); } }
           // Bayrak

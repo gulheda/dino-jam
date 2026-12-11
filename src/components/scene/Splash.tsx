@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Dino } from "../ui/Dino";
+import { InviteIntro } from "./InviteIntro";
 
 const COLS = 12;
 const ROWS = 8;
@@ -33,11 +34,13 @@ export function Splash({ title }: { title: string }) {
     };
     // Bitiş: Dino'nun iniş animasyonu gerçekten bitince (CSS zaman çizelgesi esas alınır).
     function finish() { detach(); root.dataset.intro = "done"; }
-    function onEnd(e: AnimationEvent) { if (e.animationName === "dino-drop") finish(); }
+    // 3B davetiye oynuyorsa bitişi o belirler (kendi yedek zamanlayıcısı var).
+    const invite = () => document.querySelector<HTMLElement>(".splash")?.dataset.invite === "3d";
+    function onEnd(e: AnimationEvent) { if (e.animationName === "dino-drop" && !invite()) finish(); }
     document.addEventListener("animationend", onEnd);
     window.addEventListener("keydown", finish);
     // Yedek: animasyon olayı gelmezse (sekme arka plandaysa vb.)
-    timer.current = setTimeout(finish, TOTAL_MS + 2000);
+    timer.current = setTimeout(() => { if (!invite()) finish(); }, TOTAL_MS + 2000);
     (window as unknown as { __dinoSkip?: () => void }).__dinoSkip = finish;
     // Söküm yalnızca dinleyicileri temizler; animasyonu bitirmez (React Strict Mode çift kurulum yapar).
     return detach;
@@ -45,6 +48,8 @@ export function Splash({ title }: { title: string }) {
 
   return (
     <div className="splash" aria-hidden="true" onClick={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()}>
+      <InviteIntro title={title} onDone={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()} />
+      <p className="invite__hint">Atlamak için bir tuşa bas ya da tıkla</p>
       <div className="splash__tiles">
         {TILES.map((d, i) => <span key={i} style={{ ["--d" as string]: `${d}ms` }} />)}
       </div>
