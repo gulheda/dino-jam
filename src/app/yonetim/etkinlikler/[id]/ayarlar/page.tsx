@@ -23,7 +23,7 @@ const TABS = [
   ["ucret", "Ücret", "FEAT-07 hakediş hesabında kullanır."],
   ["juri", "Jüri", "FEAT-11 puanlamada kullanır; ağırlıklar toplamı 100 olmalı (AT-15)."],
   ["hatirlatma", "Hatırlatmalar", "Son tarihten kaç saat önce hatırlatma e-postası gideceği; 0 kapalı. Metinler Duyurular → E-posta şablonlarında."],
-  ["sertifika", "Sertifika", "FEAT-15 sertifika üretiminde kullanır."],
+  ["sertifika", "Sertifika", "FEAT-15 belge koşulu ve imza bloğu. Değişiklik yalnızca bundan sonra tanımlanan belgelere yansır; düzenlenmiş belgenin metni dondurulur."],
   ["form", "Başvuru formu", "SCR-05 başvuru formunun etkinliğe özel alanları."],
 ] as const;
 
@@ -120,6 +120,10 @@ export default async function SettingsPage({ params, searchParams }: { params: P
           <ActionForm action={updateSettingsAction} hidden={hid("certificates")} disabled={readOnly}>
             {num("minAttendancePercent", "Asgari devam", st.certificates.minAttendancePercent, 0, 100, "%")}
             <CheckField name="requireSubmission" label="Oyun teslimi şart" required={false} defaultValue={st.certificates.requireSubmission ? "on" : ""} />
+            <div className="form--row form">
+              <Field name="signerName" label="İmzacı" maxLength={80} defaultValue={st.certificates.signerName} help="Belgede imza çizgisinin altında." />
+              <Field name="signerTitle" label="Unvan / kurum" maxLength={80} defaultValue={st.certificates.signerTitle} />
+            </div>
             {save}
           </ActionForm>
         )}

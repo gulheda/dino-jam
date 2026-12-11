@@ -40,3 +40,12 @@ export function normalizeCode(raw: string): string | null {
 }
 
 export const verifyPath = (code: string) => `/sertifika/${encodeURIComponent(code)}`;
+
+/** Adres parçasını güvenle çözer; bozuk yüzde kodlamasında ham metni döner. */
+export function safeDecode(s: string) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
