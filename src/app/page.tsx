@@ -75,6 +75,9 @@ export default async function Home() {
             )}
             {event && <p className="hero__note">{applicationOpen ? `Kontenjan ${event.quota} kişi · başvuru 4 adım, yaklaşık 5 dakika.` : "Başvuru dönemi açıldığında Press Start aktif olur."}</p>}
 
+          </div>
+
+          <div className="hero__bottom">
             {event && nextMilestone && (
               <div className="hero__countdown">
                 <Countdown target={nextMilestone.at.toISOString()} serverNow={now.toISOString()} label={nextMilestone.label} />

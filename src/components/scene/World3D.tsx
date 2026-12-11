@@ -171,7 +171,7 @@ export function World3D({ beacons = [] }: { beacons?: Beacon[] }) {
       const eye = toMeshes(world.dino.eye, false);
       const legs = Object.fromEntries((Object.keys(world.dino.legs) as LegFrame[]).map((k) => [k, toMeshes(world.dino.legs[k])])) as Record<LegFrame, InstanceType<typeof THREE.Group>>;
       dino.add(body, eye, ...Object.values(legs));
-      const DINO_SCALE = 0.55;
+      const DINO_SCALE = 0.72;
       dino.scale.setScalar(DINO_SCALE);
       dino.position.set(22, 0, 22);
       scene.add(dino);
@@ -262,13 +262,13 @@ export function World3D({ beacons = [] }: { beacons?: Beacon[] }) {
         camera.aspect = w / h;
         // Sahnenin genişliğini kadraja sığdıracak uzaklık
         // Dikey ekranda kampüsün ortası (Dino + rektörlük) kadraja alınır
-        // Geniş ekranda kampüs sağdaki ~%60'a yerleşir; solda HUD'a yer kalır.
-        const wide = camera.aspect > 1.15;
-        const half = camera.aspect < 1 ? 40 : wide ? 100 : world.halfWidth;
-        target.x = wide ? -30 : camera.aspect < 1 ? 6 : 0;
-        target.y = camera.aspect < 1 ? 22 : wide ? 21 : 15;
-        dino.position.set(wide ? 17 : camera.aspect < 1 ? 10 : 18, 0, wide ? 24 : 20);
-        dinoYaw = Math.PI + (camera.aspect < 1 ? 0.75 : 0.5);
+        // Kampüs ortada; yazılar üstte olduğu için sahne kadrajın alt kısmına iner (hedef yukarıda).
+        const portrait = camera.aspect < 1;
+        const half = portrait ? 40 : 90;
+        target.x = 0;
+        target.y = portrait ? 22 : 33;
+        dino.position.set(0, 0, 22);
+        dinoYaw = -0.35; // sağa ve hafifçe kameraya dönük
         const fit = half / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
         radius = THREE.MathUtils.clamp(fit, 95, 230);
         const fog = scene.fog as InstanceType<typeof THREE.Fog>;
@@ -318,6 +318,7 @@ export function World3D({ beacons = [] }: { beacons?: Beacon[] }) {
         const { fly } = placeCamera(t, now);
         // İşaret etiketleri: 3B konumu ekrana izdüşür
         const cw = canvas.clientWidth, ch = canvas.clientHeight;
+        const hud = hero?.querySelector<HTMLElement>(".hero__hud");
         beaconParts.forEach((b, i) => {
           const el = labels.current[i];
           if (!el) return;
@@ -329,6 +330,13 @@ export function World3D({ beacons = [] }: { beacons?: Beacon[] }) {
           const lx = Math.min(cw - lw, Math.max(lw, ((v3.x + 1) / 2) * cw));
           const ly = Math.max(el.offsetHeight + 84, ((1 - v3.y) / 2) * ch);
           el.style.transform = `translate(${lx}px, ${ly}px) translate(-50%, -100%)`;
+          // Üstteki yazılarla çakışan etiket gizlenir (elmas görünür kalır)
+          if (on && hud) {
+            const c = canvas.getBoundingClientRect(), h = hud.getBoundingClientRect();
+            const x = c.left + lx, y = c.top + ly;
+            const hit = x + lw > h.left && x - lw < h.right && y > h.top && y - el.offsetHeight < h.bottom;
+            if (hit) el.style.opacity = "0";
+          }
         });
         if (motion()) {
           // Dino: düşüş, nefes, göz kırpma, kaydırınca koşu
@@ -341,7 +349,7 @@ export function World3D({ beacons = [] }: { beacons?: Beacon[] }) {
           const cheerHop = cheer ? Math.abs(Math.sin(t * 9)) * 3 : 0;
           const air = drop >= 1 && (idleHop > 0.2 || cheerHop > 0.2);
           dino.position.y = (1 - drop) * 60 + bounce + hop + idleHop + cheerHop + Math.sin(t * 2.2) * 0.12;
-          const look = cheer ? -0.45 : Math.sin(t * 0.45) * 0.28;
+          const look = cheer ? -0.5 : Math.sin(t * 0.45) * 0.28;
           dino.rotation.y += (dinoYaw + look + cmx * 0.25 + (fly < 1 ? (1 - fly) * 0.6 : 0) - dino.rotation.y) * 0.08;
           showLegs(drop < 1 || air ? "jump" : scrolling ? (Math.floor(t * 8) % 2 ? "runA" : "runB") : "stand");
           // Öğrenciler yürür (şerit sonunda öbür uçtan girer)

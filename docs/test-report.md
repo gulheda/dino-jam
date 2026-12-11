@@ -8,6 +8,8 @@ Ek: 3B davetiye açılışı (`InviteIntro`). Masadaki zarfın mum mührü çatl
 
 Ek: hero HUD ve canlı sahne. Başlık, slogan, Press Start, geri sayım ve kısa bilgiler sahnenin soluna taşındı. Tekrar eden logo bandı ve başlat bölümü kaldırıldı. 3B kampüs sağdaki alana yerleşti. Dino küçüldü ve yazıya dönük duruyor; etrafına bakıyor, ara sıra zıplıyor, Press Start üstündeyken seviniyor. Sahneye şunlar eklendi: şu anki ve sıradaki iki aşamanın işaretleri (ışık sütunu ve dönen elmas, ekran içine sınırlı etiket), yürüyen öğrenciler, bulutlar, kayan yıldız. Headless Chrome ile 1440×900, 1280×720 ve 390×844 görüntüleri alındı. Etiketler görünür, konsol hatası yok, mobilde taşma yok.
 
+Düzeltme (kullanıcı geri bildirimi): Dino'nun ortada, yazıların üst ortada olduğu düzene dönüldü. Dino eskisinden küçük, geri sayım ve kısa bilgiler sol altta. Üstteki yazılarla çakışan işaret etiketi gizlenir, elmas görünür kalır. 1440×900, 1280×720 ve 390×844 görüntüleri yeniden alındı; konsol hatası yok, mobilde taşma yok.
+
 ## 2026-12-10 · FEAT-14 duyuru ve bildirim doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 44 dosya, 215 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-14.1–14.2.
