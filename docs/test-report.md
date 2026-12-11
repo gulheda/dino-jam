@@ -8,6 +8,37 @@
 - **E2E (headless Chrome, üretim derlemesi, :3100):** Kart 6,2 sn'de bitti, `intro=done`, hata yok. Masaüstü 1440×900 ve mobil 390×844'te kaydırma adımlarında Dino görünür ve doğru durakta, yatay taşma yok, konsol hatası yok.
 - **Kontrol:** `npm run typecheck` temiz. `npx vitest run --hookTimeout=40000 --testTimeout=40000`: 44 dosya, 215 test geçti.
 
+## 2026-12-11 · FEAT-15 sertifika ve doğrulama (AT-22)
+
+Komut: `npm run typecheck && npx vitest run --hookTimeout=40000 --testTimeout=40000`. Sonuç: 46 dosya, 231 test, tümü geçti. Bu FEAT'e ait yeni testler: AT-22 (2 test) ve `certificates.test.ts` (14 test). Production build `next build --webpack` ile geçti. Worktree'de `node_modules` sembolik bağlantı olduğu için Turbopack paketi bulamadı; bu ortamdan kaynaklanıyor, kodla ilgili değil.
+
+| Kapsam | Test | Denetim notu | Sonuç |
+| --- | --- | --- | --- |
+| AT-22 / FR-16.2 | `AT-22-revoked-certificate.test.ts` | Gerçek PGlite kullanıldı. Belge tanımlandı; doğrulama "valid" döndü, kart GEÇERLİ yazdı ve PDF bağlantısı vardı. Organizatör iptal edince aynı numara "revoked" döndü. Numara küçük harfle ve tiresiz yazıldığında da sonuç aynı. Kart "GEÇERSİZ · İPTAL EDİLDİ" yazıyor. PDF bağlantısı yok, iptal gerekçesi görünmüyor. PDF isteği 409 alıyor (route bunu 410'a çevirir). Oyuncu listesinde iptal tarihi var. | geçti |
+| FR-16.1 koşul | `certificates.test.ts` | Devam eşiğinin altındaki üye ve oyunu kesinleşmemiş takım katılım belgesi almadı. Eğitmen yalnızca bitmiş oturumu varsa, jüri yalnızca puan gönderdiyse belge aldı. Ödül belgesi sonuçlar açıklanınca kazanan takımın her üyesine gitti. İkinci toplu tanımlama 0 belge yazdı. Eş zamanlı iki toplu tanımlama aynı belgeyi iki kez yazmadı (kısmi benzersiz indeks). | geçti |
+| FR-16.1 şablon | `certificates.test.ts` | İmzacı değişse de eski belgenin metni değişmedi (dondurulmuş metin). PDF `validatePdf` denetiminden geçti, etkin içerik yok. Türkçe harfler /Differences ile kodlandı. QR ve Dino çizildi. | geçti |
+| İptal | `certificates.test.ts` | Kısa gerekçe 422 döndü, başka etkinliğin organizatörü 403, olmayan belge 404 aldı. Eş zamanlı iki iptalden biri geçti, diğeri 409 aldı. Denetim kaydına gerekçe değil yalnızca numara yazıldı. İptal edilen belge toplu tanımlamada geri gelmedi. Elle yeniden düzenleme yeni numara verdi; geçerli kopya varken 409, rol uymazsa 422 döndü. | geçti |
+| Doğrulama | `certificates.test.ts` | Yalnızca belgede yazan alanlar döndü (kimlik, e-posta ve gerekçe yok). Bozuk ya da olmayan numara "not_found" döndü. Numara normalize edildi (O→0, I/L→1). | geçti |
+| Zamanlayıcı | `certificates.test.ts` | Sonuçları açıklanan etkinlikte bir kez çalıştı; ikinci çalıştırma 0 döndü. `certificates_issued_at` işaretlendi. | geçti |
+
+Tarayıcıda uçtan uca denendi: headless Chrome, production build, port 3200, ayrı PGlite, sentetik veri. 26 kontrolün tümü geçti.
+- **Vitrin:** `/sertifika` boş durumu diploma tutan Dino ile gösteriliyor. Olmayan numarada Dino başını kaşıyor ve "Belge bulunamadı" yazıyor. Formdaki küçük harfli numara kanonik adrese yönleniyor. Geçerli belgede GEÇERLİ rozeti, QR ve PDF düğmesi var; sayfa `noindex`.
+- **Kontrol odası:** "Sertifikalar" sekmesi 8 bekleyen gösterdi (3 katılım, 3 ödül, 1 eğitmen, 1 jüri); toplu tanımlama 8 belge yazdı. Elle tanımlamada yanlış tür alan hatası verdi, doğru türle belge tanımlandı. İptal formu kısa gerekçeyi reddetti; geçerli gerekçeyle iptal edildi, satırda İPTAL rozeti ve gerekçe görünüyor. Yapılandırma merkezinde imzacı alanları var.
+- **AT-22 tarayıcıda:** iptal edilen numara "BELGE GEÇERSİZ" yazıyor. PDF düğmesi ve gerekçe görünmüyor, PDF isteği 410 dönüyor.
+- **Oyuncu:** panelde "Sertifikalarım" kartı var. `/sertifikalarim` iki belgeyi (katılım ve ödül) gösteriyor. PDF 200, `application/pdf`.
+- **Mobil (390 px):** doğrulama, Sertifikalarım ve yönetim sekmesinde yatay taşma yok.
+- **Konsol:** FEAT-15'e ait hata yok. Görülen 404'ler (`favicon.ico`, `/harita` ve `/arsiv` ön yüklemesi) bu FEAT'in dışında. 410 kaydı testin bilerek yaptığı istekten geliyor.
+
+Bulunan ve düzeltilenler:
+- İptal formu satırla birlikte kaybolduğu için başarı mesajı görünmüyordu. Artık eylem `?kayit=` ile yönlendiriyor ve mesaj sayfanın üstünde çıkıyor.
+- İşlem hücresindeki `row-actions` sınıfı iptal edilen satırda boş hücreyi bozuyordu; sınıf kaldırıldı.
+
+Açık notlar:
+- Bozuk yüzde kodlamalı bir adres (ör. `/sertifika/%E0%A4%A`) 500 dönüyor. Bu Next.js'in çerçeve düzeyindeki davranışı; `/oyunlar/%E0%A4%A` de aynı.
+- Belge tanımlanınca e-posta gitmiyor; belge oyuncu panelinde görünüyor.
+- PDF standart Helvetica kullanıyor; bağımlılık eklememek için piksel yazı tipi gömülmedi.
+- QR ve PDF'teki doğrulama adresi canlıda `APP_ORIGIN` ile sabitlenmeli. Ayarlanmazsa istek başlığından türetiliyor.
+
 ## 2026-12-11 · SCR-01 yaşayan Dino (piksel sahneye dönüş)
 
 Kullanıcı geri bildirimi: 3B arka plan yerine eski piksel sahne ve renkleri istendi. Asıl sorun sahnenin sıkıcı olmasıydı. 3B kampüs dünyası kaldırıldı (`World3D`, `lib/world3d`, `world3d.test.ts`); 3B davetiye açılışı kaldı. Davetiyeden sonra piksel katmanlar kamera girişiyle gelir (`data-reveal`), Dino gökten düşer ve zemine toz kaldırarak konar.

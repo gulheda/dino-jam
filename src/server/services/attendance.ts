@@ -170,6 +170,12 @@ async function eventMarks(db: Db, eventId: string, now: Date) {
   return { sessions, marks, ended, threshold: thresholdPercent };
 }
 
+/** İç hesap (yetkiyi çağıran denetler): katılımcı başına devam oranı. Sertifika koşulu (FR-16.1) bunu kullanır. */
+export async function participantRates(db: Db, eventId: string, now = new Date()) {
+  const { marks, ended } = await eventMarks(db, eventId, now);
+  return new Map((await participantIds(db, eventId)).map((p) => [p.userId, { fullName: p.fullName, ...rateOf(ended, marks.filter((m) => m.userId === p.userId)), ended: ended.length }]));
+}
+
 /** Organizatör raporu: eşik altındakiler üstte. */
 export async function attendanceReport(db: Db, actor: Actor, eventId: string, now = new Date()) {
   if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();

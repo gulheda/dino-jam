@@ -24,7 +24,12 @@ export const SETTINGS_SCHEMA = {
     criteria: z.array(z.object({ name: z.string().trim().min(1).max(60), weight: z.coerce.number() })).min(1).max(12),
     tieBreak: z.enum(["criteria", "shared"], { message: "Eşitlik kuralı seç." }).default("criteria"),
   }),
-  certificates: z.object({ minAttendancePercent: int(0, 100), requireSubmission: z.boolean() }),
+  certificates: z.object({
+    minAttendancePercent: int(0, 100), requireSubmission: z.boolean(),
+    /** Belgede imza bloğu (FR-16.1); eski kayıtlarda yoksa varsayılan. */
+    signerName: z.string().trim().min(3, "En az 3 karakter.").max(80, "En çok 80 karakter.").default("DINO JAM Organizasyon Kurulu"),
+    signerTitle: z.string().trim().min(3, "En az 3 karakter.").max(80, "En çok 80 karakter.").default("Balıkesir Üniversitesi"),
+  }),
   /** Son tarihten kaç saat önce hatırlatma e-postası gider; 0 kapalı (FR-14.2). */
   reminders: z.object({ confirmHours: int(0, 168), inputsHours: int(0, 168), submissionHours: int(0, 168) }),
 } as const;
@@ -40,7 +45,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   payouts: { instructorHourly: 750, assistantHourly: 400 },
   review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },
   jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }], tieBreak: "criteria" },
-  certificates: { minAttendancePercent: 70, requireSubmission: true },
+  certificates: { minAttendancePercent: 70, requireSubmission: true, signerName: "DINO JAM Organizasyon Kurulu", signerTitle: "Balıkesir Üniversitesi" },
   reminders: { confirmHours: 24, inputsHours: 24, submissionHours: 3 },
 };
 

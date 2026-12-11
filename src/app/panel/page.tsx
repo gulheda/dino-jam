@@ -20,6 +20,7 @@ import { myGameSummary } from "@/server/services/games";
 import { listJuryGames } from "@/server/services/jury";
 import { nextSession } from "@/server/services/training";
 import { inputsProgress } from "@/server/services/creative";
+import { myCertificates } from "@/server/services/certificates";
 import { hhmm, dayKey } from "@/lib/training";
 import { GAME_STATUS_LABEL } from "@/lib/games";
 import { Countdown } from "@/components/ui/Countdown";
@@ -57,6 +58,8 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const juryDesk = active?.role === "jury" && active.eventId ? await listJuryGames(db, s.actor, active.eventId).catch(() => null) : null;
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
+  const certs = await myCertificates(db, s.actor);
+  const validCerts = certs.filter((c) => !c.revokedAt).length;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
   return (
     <>
@@ -127,6 +130,12 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               <ProgressBar value={inputs.filled} max={inputs.required} label={`${inputs.filled}/${inputs.required} girdi`} />
               <p>{inputs.open ? (inputs.deadline ? `Sandık ${shortDate(inputs.deadline)} tarihinde kilitlenir.` : "Kavram, renk ve cümleni sandığa koy.") : "Sandık kilitlendi."}</p>
               <Link className={`pixel-btn ${inputs.open && inputs.filled < inputs.required ? "pixel-btn--primary" : "pixel-btn--secondary"}`} href="/girdiler">{inputs.open ? "Girdileri yaz" : "Girdilerim"}</Link>
+            </HudCard>
+          )}
+          {certs.length > 0 && (
+            <HudCard title="Sertifikalarım" badge={<span className={`badge ${validCerts ? "badge--neon" : "badge--muted"}`}>{validCerts} GEÇERLİ</span>}>
+              <p>{certs[0]!.title}{certs.length > 1 ? ` ve ${certs.length - 1} belge daha` : ""}. PDF olarak indir ya da doğrulama bağlantısını paylaş.</p>
+              <Link className="pixel-btn pixel-btn--primary" href="/sertifikalarim">Sertifikalarıma git</Link>
             </HudCard>
           )}
           {training && training.total > 0 && (
