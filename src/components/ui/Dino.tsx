@@ -6,7 +6,7 @@
 type Pose = "idle" | "run" | "jump" | "look" | "scratch";
 
 // w = gövde, s = gölge tonu, h = parlak kenar, k = göz. Her satır 24 karakter, sağa bakar.
-const BODY = [
+export const DINO_BODY = [
   "............hhhhhhhhh...",
   "...........hwwwwwwwwwww.",
   "...........hwwwwwwwwwwww",
@@ -28,7 +28,7 @@ const BODY = [
   "....sssswwwwwsss........",
   "......sswwwwss..........",
 ];
-const LEGS: Record<string, string[]> = {
+export const DINO_LEGS: Record<"stand" | "runA" | "runB" | "jump", string[]> = {
   stand: ["......sss...ww..........", "......ss....ww..........", "......ss....ww..........", "......ssss..wwww........"],
   runA: ["......sss...ww..........", ".....ss......ww.........", "....ss........ww........", "....sss.......www......."],
   runB: ["......sss...ww..........", ".......ss..ww...........", "........s.ww............", "........sswww..........."],
@@ -36,18 +36,18 @@ const LEGS: Record<string, string[]> = {
 };
 
 function frame(legs: string[], opts: { blink?: boolean; flip?: boolean } = {}) {
-  let rows = [...BODY, ...legs];
+  let rows = [...DINO_BODY, ...legs];
   if (opts.blink) rows = rows.map((r, i) => (i === 3 ? r.replace("kk", "ww") : r));
   if (opts.flip) rows = rows.map((r) => [...r].reverse().join(""));
   return rows;
 }
 
 const FRAMES: Record<Pose, string[][]> = {
-  idle: [frame(LEGS.stand!), frame(LEGS.stand!, { blink: true })],
-  run: [frame(LEGS.runA!), frame(LEGS.runB!)],
-  jump: [frame(LEGS.jump!)],
-  look: [frame(LEGS.stand!), frame(LEGS.stand!, { flip: true })],
-  scratch: [frame(LEGS.stand!, { blink: true }), frame(LEGS.stand!)],
+  idle: [frame(DINO_LEGS.stand!), frame(DINO_LEGS.stand!, { blink: true })],
+  run: [frame(DINO_LEGS.runA!), frame(DINO_LEGS.runB!)],
+  jump: [frame(DINO_LEGS.jump!)],
+  look: [frame(DINO_LEGS.stand!), frame(DINO_LEGS.stand!, { flip: true })],
+  scratch: [frame(DINO_LEGS.stand!, { blink: true }), frame(DINO_LEGS.stand!)],
 };
 
 const PAD = 2; // kontür + dış halka

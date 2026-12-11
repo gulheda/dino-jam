@@ -7,7 +7,7 @@
   "screens": [
     {
       "id": "SCR-01",
-      "title": "Açılış (splash, HD piksel sahne, bölüm haritası, geri sayım)",
+      "title": "Açılış (splash, Three.js voxel 3B kampüs dünyası, CSS parallax yedeği, bölüm haritası, geri sayım)",
       "source": "code",
       "route": "/",
       "status": "kodlandı",

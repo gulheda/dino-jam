@@ -914,3 +914,11 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .tpl-preview__subject { font-weight: 700; margin: var(--space-1) 0 var(--space-2); overflow-wrap: anywhere; }
 .tpl-preview__body, .mail-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 14px; }
 @media (max-width: 900px) { .tpl-layout, .tpl-editor { grid-template-columns: 1fr; } }
+
+/* ── SCR-01 gerçek 3B dünya (Three.js) ─────────────────── */
+/* Tuval gökyüzü katmanının önünde; WebGL çalışınca .hero[data-world="3d"] olur ve CSS sahnesi gizlenir.
+   Dino visibility ile saklanır: açılıştaki dino-drop animasyonunun bitiş olayı yine gelsin. */
+.world3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.hero[data-world="3d"] .layer--back, .hero[data-world="3d"] .layer--front, .hero[data-world="3d"] .layer--floor, .hero[data-world="3d"] .layer--rain { display: none; }
+.hero[data-world="3d"] .hero__dino { visibility: hidden; }
+.hero[data-world="3d"] .parallax { transform: none; }

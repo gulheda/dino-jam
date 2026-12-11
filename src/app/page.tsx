@@ -3,6 +3,7 @@ import { TopBar } from "@/components/TopBar";
 import { ParallaxScene } from "@/components/scene/ParallaxScene";
 import { SceneLayers } from "@/components/scene/SceneLayers";
 import { Reveal3D } from "@/components/scene/Reveal3D";
+import { World3D } from "@/components/scene/World3D";
 import { Splash } from "@/components/scene/Splash";
 import { Countdown } from "@/components/ui/Countdown";
 import { Dino } from "@/components/ui/Dino";
@@ -40,6 +41,7 @@ export default async function Home() {
           <h1 id="hero-title" className="sr-only">{event?.name ?? "DINO JAM"}</h1>
           <ParallaxScene label="Balıkesir kampüs sahnesi: Saat Kulesi, BAÜN binası ve Balıkesir Teknokent önünde devre çizgili zeminde duran Dino">
             <SceneLayers calm={themeLayout(theme?.tokens) === "sade"} />
+            <World3D />
             <div className="hero__dino">
               <Dino pose="idle" size={168} label="Dino" />
               <Dino pose="run" size={168} label="" />
