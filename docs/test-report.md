@@ -6,6 +6,8 @@ Komut: `npm run typecheck && npx vitest run`. Sonuç: 45 dosya, 218 test, tümü
 
 Ek: 3B davetiye açılışı (`InviteIntro`). Masadaki zarfın mum mührü çatlar, kapak açılır, kart yükselip kameraya döner, kamera kartın içine dalar ve kampüs dünyasına geçilir. Saat ilk çizilen kareden başlar ve kare başına sınırlıdır, bu yüzden shader derlemesi animasyonu atlatmaz. Headless Chrome ile masaüstünde 5, mobilde 4 kare alındı. Kart mühür ve kapakla çakışmıyor, açılış `data-intro=done` ile bitiyor, konsol hatası yok, mobilde taşma yok. Tuş ya da tıklama ile atlanır. WebGL yoksa piksel açılış oynar.
 
+Ek: hero HUD ve canlı sahne. Başlık, slogan, Press Start, geri sayım ve kısa bilgiler sahnenin soluna taşındı. Tekrar eden logo bandı ve başlat bölümü kaldırıldı. 3B kampüs sağdaki alana yerleşti. Dino küçüldü ve yazıya dönük duruyor; etrafına bakıyor, ara sıra zıplıyor, Press Start üstündeyken seviniyor. Sahneye şunlar eklendi: şu anki ve sıradaki iki aşamanın işaretleri (ışık sütunu ve dönen elmas, ekran içine sınırlı etiket), yürüyen öğrenciler, bulutlar, kayan yıldız. Headless Chrome ile 1440×900, 1280×720 ve 390×844 görüntüleri alındı. Etiketler görünür, konsol hatası yok, mobilde taşma yok.
+
 ## 2026-12-10 · FEAT-14 duyuru ve bildirim doğrulaması
 
 Komut: `npm run typecheck && npx vitest run`. Sonuç: 44 dosya, 215 test, tümü geçti. Production build geçti. Bu FEAT'e bağlı AT yok (P2); kapsam FR-14.1–14.2.

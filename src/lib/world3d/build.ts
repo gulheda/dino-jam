@@ -8,7 +8,8 @@ import { DINO_BODY, DINO_LEGS } from "@/components/ui/Dino";
 export type ColorKey =
   | "brick" | "brick-dark" | "brick-light" | "dome" | "concrete" | "concrete-dark" | "tower-dark" | "beige"
   | "grass" | "grass-light" | "leaf-dark" | "pine" | "window" | "window-lit" | "flag" | "paper"
-  | "mascot-white" | "mascot-shade" | "mascot-ink" | "accent-neon" | "accent-cyan" | "bg-night" | "bg-sky" | "line";
+  | "mascot-white" | "mascot-shade" | "mascot-ink" | "accent-neon" | "accent-cyan" | "bg-night" | "bg-sky" | "line"
+  | "maroon" | "trophy" | "bg-sky-light" | "text-muted";
 
 export interface Box { x: number; y: number; z: number; w: number; h: number; d: number; c: ColorKey }
 
@@ -28,6 +29,28 @@ export interface World {
   halfWidth: number;
   /** Gökyüzündeki ay (yerel koordinat; çizici konumlar ve ölçekler). */
   moon: Box[];
+}
+
+/** Aşama işaretlerinin (ışık sütunu + dönen elmas) yeri: Saat Kulesi, Rektörlük, Teknokent tepesi. */
+export const BEACON_SPOTS: readonly [number, number, number][] = [[-48, 62, -12], [0, 53, -27], [46, 30, -8]];
+
+/** Yürüyen öğrenci figürü: bacaklar (iki), gövde, kafa. Yerel koordinat, ayaklar y=0. */
+export function person(shirt: ColorKey): { legs: Box[]; body: Box[] } {
+  return {
+    legs: [box(-0.65, 0, -0.3, 0.55, 1.5, 0.6, "tower-dark"), box(0.1, 0, -0.3, 0.55, 1.5, 0.6, "tower-dark")],
+    body: [box(-0.7, 1.5, -0.4, 1.4, 1.8, 0.8, shirt), box(-0.5, 3.3, -0.5, 1, 1, 1, "beige"), box(-0.5, 4.05, -0.5, 1, 0.3, 1, "mascot-ink")],
+  };
+}
+
+/** Voxel bulut: üst üste binen basık kutular. */
+export function cloud(r: () => number): Box[] {
+  const out: Box[] = [];
+  const n = 3 + Math.floor(r() * 3);
+  for (let i = 0; i < n; i++) {
+    const w = 8 + r() * 10, h = 2 + r() * 2.5, d = 5 + r() * 4;
+    out.push(box(i * 5 - n * 2.5 + r() * 2, r() * 2.5, -d / 2, w, h, d, "bg-sky-light"));
+  }
+  return out;
 }
 
 /** Tekrarlanabilir rastgele (mulberry32): aynı tohumla her çizimde aynı dünya. */

@@ -930,3 +930,63 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .splash[data-invite="3d"] .splash__tiles, .splash[data-invite="3d"] .splash__boot { display: none; }
 .splash[data-invite="3d"]::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, color-mix(in srgb, var(--color-bg-night) 70%, transparent) 100%); }
 .splash[data-invite="3d"] .invite__hint { display: block; position: absolute; left: 0; right: 0; bottom: var(--space-6); z-index: 1; margin: 0; text-align: center; font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); animation: fade-in 600ms ease-out both 1200ms; }
+
+/* ── SCR-01 hero HUD: başlık, çağrı, geri sayım, kısa bilgiler (3B sahnenin solunda) ── */
+.hero__shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-bg-night) 92%, transparent) 0%, color-mix(in srgb, var(--color-bg-night) 70%, transparent) 30%, transparent 56%),
+              linear-gradient(0deg, color-mix(in srgb, var(--color-bg-night) 80%, transparent) 0%, transparent 22%); }
+.hero__hud { position: absolute; z-index: 3; left: max(var(--space-5), calc((100vw - 1240px) / 2)); top: 50%; translate: 0 -46%;
+  width: min(540px, 44vw); display: grid; gap: var(--space-3); justify-items: start; }
+.hero__eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-2);
+  font-family: var(--font-hud); font-size: 12px; text-transform: uppercase; color: var(--color-accent-neon);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-accent-neon) 55%, transparent); background: color-mix(in srgb, var(--color-bg-night) 70%, transparent); }
+.hero__live { width: 8px; height: 8px; background: var(--color-accent-neon); box-shadow: 0 0 10px var(--color-accent-neon); }
+[data-motion="on"] .hero__live { animation: live 1.2s steps(2) infinite; }
+@keyframes live { 50% { opacity: 0.2; } }
+.hero__title { margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 6.2vw, 6.25rem); line-height: 0.88; color: var(--color-mascot-white); letter-spacing: 0.01em;
+  text-shadow: 5px 5px 0 var(--color-mascot-ink), 0 0 36px color-mix(in srgb, var(--color-accent-cyan) 45%, transparent); }
+.hero__sub { margin: 0; font-family: var(--font-hud); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-accent-cyan); }
+.hero__tagline { margin: 0; max-width: 46ch; color: var(--color-text); font-size: 17px; line-height: 1.5; }
+.hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.hero__cta .pixel-btn { font-size: 20px; min-height: 60px; padding-inline: var(--space-6); }
+.hero__link { font-family: var(--font-hud); font-size: 13px; color: var(--color-text); text-decoration: none; padding: var(--space-2) var(--space-1); border-bottom: 2px solid var(--color-accent-cyan); }
+.hero__link:hover, .hero__link:focus-visible { color: var(--color-accent-cyan); }
+.hero__note { margin: 0; color: var(--color-text-muted); font-size: 14px; }
+.hero__countdown .countdown__cell { min-width: 62px; padding: var(--space-1) var(--space-2); background: color-mix(in srgb, var(--color-bg-surface) 80%, transparent); }
+.hero__countdown .countdown__num { font-size: clamp(1.4rem, 2.6vw, 2rem); }
+.hero__stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hero__stats li { font-family: var(--font-hud); font-size: 11px; text-transform: uppercase; color: var(--color-text-muted); padding: var(--space-1) var(--space-2); box-shadow: inset 0 0 0 2px var(--color-line); background: color-mix(in srgb, var(--color-bg-night) 60%, transparent); }
+.hero__stats b { color: var(--color-trophy); font-family: var(--font-mono); font-size: 14px; margin-right: 4px; }
+.hero__scroll { position: absolute; z-index: 3; left: 50%; bottom: var(--space-3); translate: -50% 0; font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); text-decoration: none; }
+[data-motion="on"] .hero__scroll { animation: scroll-hint 1.6s ease-in-out infinite; }
+@keyframes scroll-hint { 50% { translate: -50% 6px; } }
+/* HUD girişi: açılış bitince sırayla gelir */
+[data-intro="play"] .hero__hud > * { opacity: 0; }
+:root:not([data-intro="play"])[data-motion="on"] .hero__hud > * { animation: hud-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 90ms + 500ms); }
+.hero__hud > :nth-child(2) { --i: 1; } .hero__hud > :nth-child(3) { --i: 2; } .hero__hud > :nth-child(4) { --i: 3; }
+.hero__hud > :nth-child(5) { --i: 4; } .hero__hud > :nth-child(6) { --i: 5; } .hero__hud > :nth-child(7) { --i: 6; } .hero__hud > :nth-child(8) { --i: 7; }
+@keyframes hud-in { from { opacity: 0; transform: translateX(-24px); filter: blur(6px); } }
+/* CSS (WebGL'siz) sahnede Dino ortada kalır; HUD ile çakışmasın diye sağa alınır */
+@media (min-width: 901px) { .hero:not([data-world="3d"]) .hero__dino { left: calc(68% - var(--dino) / 2); } }
+
+/* 3B işaret etiketleri */
+.beacon-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: none; }
+.hero[data-world="3d"] .beacon-labels { display: block; }
+.beacon-label { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; opacity: 0; transition: opacity 400ms ease-out; white-space: nowrap; }
+.beacon-label__state { font-family: var(--font-hud); font-size: 10px; padding: 1px 6px; color: var(--color-bg-night); background: var(--color-accent-cyan); }
+.beacon-label__name { font-family: var(--font-hud); font-size: 12px; color: var(--color-text); padding: 2px 8px; background: color-mix(in srgb, var(--color-bg-night) 75%, transparent); box-shadow: inset 0 0 0 2px var(--color-accent-cyan); }
+.beacon-label--active .beacon-label__state { background: var(--color-accent-neon); }
+.beacon-label--active .beacon-label__name { box-shadow: inset 0 0 0 2px var(--color-accent-neon), 0 0 16px color-mix(in srgb, var(--color-accent-neon) 40%, transparent); }
+.beacon-label--done .beacon-label__state { background: var(--color-text-muted); }
+.beacon-label--done .beacon-label__name { box-shadow: inset 0 0 0 2px var(--color-line); color: var(--color-text-muted); }
+
+/* Dar ekran: sahne üstte, HUD altında akar */
+@media (max-width: 900px) {
+  .hero { height: auto; padding-top: min(62svh, 520px); }
+  .hero .parallax { bottom: auto; height: min(62svh, 520px); }
+  .hero__shade { background: linear-gradient(0deg, var(--color-bg-night) 0%, transparent 30%); height: min(62svh, 520px); bottom: auto; }
+  .hero__hud { position: relative; left: auto; top: auto; translate: none; width: auto; padding: 0 var(--space-3) var(--space-6); margin-top: calc(var(--space-6) * -1); }
+  .hero__cta { width: 100%; } .hero__cta > span, .hero__cta .pixel-btn { width: 100%; }
+  .hero__scroll { display: none; }
+  .beacon-label__name { font-size: 10px; }
+}

@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { EMISSIVE, buildWorld, type Box, type ColorKey, type LegFrame } from "@/lib/world3d/build";
+import { BEACON_SPOTS, EMISSIVE, buildWorld, cloud, person, rng, type Box, type ColorKey, type LegFrame } from "@/lib/world3d/build";
+
+export type Beacon = { name: string; state: "done" | "active" | "upcoming" };
+const BEACON_STATE: Record<Beacon["state"], string> = { active: "ŞU AN", upcoming: "SIRADA", done: "BİTTİ" };
 
 /**
  * SCR-01 gerçek 3B kampüs dünyası (Three.js). Voxel modeller `lib/world3d/build.ts`'ten gelir;
@@ -12,8 +15,10 @@ import { EMISSIVE, buildWorld, type Box, type ColorKey, type LegFrame } from "@/
  * - Hareket kapalıysa tek kare çizilir. WebGL yoksa hiçbir şey yapmaz: CSS sahnesi yerinde kalır.
  * - Ekran dışındayken ve sekme gizliyken çizim durur.
  */
-export function World3D() {
+export function World3D({ beacons = [] }: { beacons?: Beacon[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const labels = useRef<(HTMLDivElement | null)[]>([]);
+  const beaconKey = beacons.map((b) => `${b.name}:${b.state}`).join("|");
 
   useEffect(() => {
     const canvas = ref.current;
@@ -51,6 +56,17 @@ export function World3D() {
       };
       const handMat = new THREE.MeshLambertMaterial();
       const particleMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9 });
+      const cloudMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.5, flatShading: true });
+      const starMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, fog: false });
+      // Aşama işaretleri (renkleri paint() verir)
+      const beaconParts = beacons.slice(0, BEACON_SPOTS.length).map((b, i) => {
+        const [x, y, z] = BEACON_SPOTS[i]!;
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(b.state === "active" ? 2.6 : 2, 0), new THREE.MeshLambertMaterial({ flatShading: true, emissiveIntensity: b.state === "active" ? 0.9 : 0.5 }));
+        gem.position.set(x, y, z);
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.4, 60, 8, 1, true), new THREE.MeshBasicMaterial({ transparent: true, opacity: b.state === "active" ? 0.16 : 0.07, depthWrite: false, blending: THREE.AdditiveBlending }));
+        pillar.position.set(x, y + 28, z);
+        return { gem, pillar, state: b.state, y };
+      });
       const hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1.1);
       const moon = new THREE.DirectionalLight(0xffffff, 1.7);
       const glow = new THREE.PointLight(0xffffff, 22, 34, 1.6);
@@ -71,6 +87,14 @@ export function World3D() {
         moonDark.color = col("beige");
         front.color = col("bg-sky-light");
         particleMat.color = col("accent-neon");
+        cloudMat.color = col("bg-sky-light");
+        starMat.color = col("paper");
+        beaconParts.forEach(({ gem, pillar, state }) => {
+          const c = col(state === "active" ? "accent-neon" : state === "upcoming" ? "accent-cyan" : "text-muted");
+          (gem.material as InstanceType<typeof THREE.MeshLambertMaterial>).color = c;
+          (gem.material as InstanceType<typeof THREE.MeshLambertMaterial>).emissive = c;
+          (pillar.material as InstanceType<typeof THREE.MeshBasicMaterial>).color = c;
+        });
         hemi.color = col("bg-sky-light");
         hemi.groundColor = col("bg-night");
         moon.color = col("paper");
@@ -147,10 +171,63 @@ export function World3D() {
       const eye = toMeshes(world.dino.eye, false);
       const legs = Object.fromEntries((Object.keys(world.dino.legs) as LegFrame[]).map((k) => [k, toMeshes(world.dino.legs[k])])) as Record<LegFrame, InstanceType<typeof THREE.Group>>;
       dino.add(body, eye, ...Object.values(legs));
-      const DINO_SCALE = 0.95;
+      const DINO_SCALE = 0.55;
       dino.scale.setScalar(DINO_SCALE);
-      dino.position.set(0, 0, 16);
+      dino.position.set(22, 0, 22);
       scene.add(dino);
+      // Dino'nun yönü: sola, yazıya ve kameraya dönük (sprite +x'e bakar)
+      let dinoYaw = Math.PI + 0.5;
+
+      // Aşama işaretleri
+      for (const b of beaconParts) scene.add(b.gem, b.pillar);
+
+      // Yürüyen öğrenciler: üç şerit, iki yön
+      const wr = rng(77);
+      const shirts: ColorKey[] = ["accent-cyan", "maroon", "trophy", "flag", "grass-light", "mascot-white", "accent-neon", "brick-light"];
+      const walkers = Array.from({ length: lowPower ? 6 : 10 }, (_, i) => {
+        const p = person(shirts[i % shirts.length]!);
+        const g = new THREE.Group();
+        const legsG = new THREE.Group();
+        for (const leg of p.legs) legsG.add(toMeshes([leg])); // bacak başına ayrı grup: sırayla kalkar
+        const bodyG = toMeshes(p.body);
+        g.add(legsG, bodyG);
+        const lane = [-9, 3, 12][i % 3]!;
+        const dir = i % 2 ? 1 : -1;
+        g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+        g.position.set(-62 + wr() * 128, 0, lane + (wr() - 0.5) * 2);
+        scene.add(g);
+        return { g, legsG, bodyG, dir, speed: 3 + wr() * 2.5, phase: wr() * 6 };
+      });
+
+      // Bulutlar: gökyüzünde yavaşça süzülür
+      const clouds = Array.from({ length: 5 }, (_, i) => {
+        const g = new THREE.Group();
+        for (const b of cloud(wr)) {
+          const m = new THREE.Mesh(unit, cloudMat);
+          m.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z + b.d / 2);
+          m.scale.set(b.w, b.h, b.d);
+          g.add(m);
+        }
+        g.position.set(-150 + i * 62 + wr() * 20, 62 + wr() * 22, -70 - wr() * 50);
+        scene.add(g);
+        return { g, speed: 1 + wr() * 1.5 };
+      });
+
+      // Kayan yıldız
+      const star = new THREE.Mesh(unit, starMat);
+      star.scale.set(16, 0.35, 0.35);
+      star.rotation.z = -0.33;
+      scene.add(star);
+      let nextStar = 4;
+
+      // İmleç PRESS START üstündeyken Dino sevinir
+      let cheer = false;
+      const cheerOn = (e: Event) => { if ((e.target as Element | null)?.closest?.("[data-dino-cheer]")) cheer = true; };
+      const cheerOff = (e: Event) => { if ((e.target as Element | null)?.closest?.("[data-dino-cheer]")) cheer = false; };
+      document.addEventListener("pointerover", cheerOn);
+      document.addEventListener("pointerout", cheerOff);
+      document.addEventListener("focusin", cheerOn);
+      document.addEventListener("focusout", cheerOff);
       glow.position.set(-14, 10, 8);
       scene.add(glow);
       const showLegs = (f: LegFrame) => { for (const k of Object.keys(legs) as LegFrame[]) legs[k].visible = k === f; };
@@ -185,8 +262,13 @@ export function World3D() {
         camera.aspect = w / h;
         // Sahnenin genişliğini kadraja sığdıracak uzaklık
         // Dikey ekranda kampüsün ortası (Dino + rektörlük) kadraja alınır
-        const half = camera.aspect < 1 ? 38 : world.halfWidth;
-        target.y = camera.aspect < 1 ? 21 : 15;
+        // Geniş ekranda kampüs sağdaki ~%60'a yerleşir; solda HUD'a yer kalır.
+        const wide = camera.aspect > 1.15;
+        const half = camera.aspect < 1 ? 40 : wide ? 100 : world.halfWidth;
+        target.x = wide ? -30 : camera.aspect < 1 ? 6 : 0;
+        target.y = camera.aspect < 1 ? 22 : wide ? 21 : 15;
+        dino.position.set(wide ? 17 : camera.aspect < 1 ? 10 : 18, 0, wide ? 24 : 20);
+        dinoYaw = Math.PI + (camera.aspect < 1 ? 0.75 : 0.5);
         const fit = half / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
         radius = THREE.MathUtils.clamp(fit, 95, 230);
         const fog = scene.fog as InstanceType<typeof THREE.Fog>;
@@ -202,6 +284,7 @@ export function World3D() {
       addEventListener("scroll", onScroll, { passive: true });
 
       const motion = () => root.dataset.motion === "on";
+      const v3 = new THREE.Vector3();
       let flyStart = -1;
       const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
@@ -228,20 +311,63 @@ export function World3D() {
         return { progress, fly };
       };
 
-      let running = false, raf = 0, visible = true, t0 = performance.now(), nextBlink = 3;
+      let running = false, raf = 0, visible = true, t0 = performance.now(), nextBlink = 3, lastT = 0, starSeed = 1234;
       const frame = () => {
         const now = performance.now();
         const t = (now - t0) / 1000;
         const { fly } = placeCamera(t, now);
+        // İşaret etiketleri: 3B konumu ekrana izdüşür
+        const cw = canvas.clientWidth, ch = canvas.clientHeight;
+        beaconParts.forEach((b, i) => {
+          const el = labels.current[i];
+          if (!el) return;
+          v3.copy(b.gem.position).setY(b.gem.position.y + 4.5).project(camera);
+          const on = v3.z < 1 && fly > 0.85;
+          el.style.opacity = on ? "1" : "0";
+          // Etiket kenarlardan ve üst menüden taşmasın
+          const lw = el.offsetWidth / 2 + 8;
+          const lx = Math.min(cw - lw, Math.max(lw, ((v3.x + 1) / 2) * cw));
+          const ly = Math.max(el.offsetHeight + 84, ((1 - v3.y) / 2) * ch);
+          el.style.transform = `translate(${lx}px, ${ly}px) translate(-50%, -100%)`;
+        });
         if (motion()) {
           // Dino: düşüş, nefes, göz kırpma, kaydırınca koşu
           const drop = flyStart < 0 ? (root.dataset.intro === "play" ? 0 : 1) : ease((now - flyStart - 900) / 900);
           const bounce = drop < 1 ? 0 : Math.max(0, Math.sin(Math.min(1, (now - flyStart - 1800) / 380) * Math.PI)) * 1.6;
           const scrolling = now - lastScroll < 180;
           const hop = scrolling ? Math.abs(Math.sin(t * 13)) * 0.8 : 0;
-          dino.position.y = (1 - drop) * 60 + bounce + hop + Math.sin(t * 2.2) * 0.12;
-          dino.rotation.y = cmx * 0.35 + (fly < 1 ? (1 - fly) * 0.6 : 0);
-          showLegs(drop < 1 ? "jump" : scrolling ? (Math.floor(t * 8) % 2 ? "runA" : "runB") : "stand");
+          // Ara sıra küçük zıplama; PRESS START üstündeyken art arda sevinç zıplaması
+          const idleHop = (t % 7) < 0.45 ? Math.sin(((t % 7) / 0.45) * Math.PI) * 2.2 : 0;
+          const cheerHop = cheer ? Math.abs(Math.sin(t * 9)) * 3 : 0;
+          const air = drop >= 1 && (idleHop > 0.2 || cheerHop > 0.2);
+          dino.position.y = (1 - drop) * 60 + bounce + hop + idleHop + cheerHop + Math.sin(t * 2.2) * 0.12;
+          const look = cheer ? -0.45 : Math.sin(t * 0.45) * 0.28;
+          dino.rotation.y += (dinoYaw + look + cmx * 0.25 + (fly < 1 ? (1 - fly) * 0.6 : 0) - dino.rotation.y) * 0.08;
+          showLegs(drop < 1 || air ? "jump" : scrolling ? (Math.floor(t * 8) % 2 ? "runA" : "runB") : "stand");
+          // Öğrenciler yürür (şerit sonunda öbür uçtan girer)
+          const dt = Math.min(0.05, t - lastT);
+          for (const w of walkers) {
+            w.g.position.x += w.dir * w.speed * dt;
+            if (w.g.position.x > 68) w.g.position.x = -64;
+            if (w.g.position.x < -64) w.g.position.x = 68;
+            const sw = Math.sin(t * w.speed * 2.4 + w.phase);
+            w.legsG.children.forEach((c, k) => { c.position.y = Math.max(0, (k % 2 ? sw : -sw)) * 0.25; });
+            w.bodyG.position.y = Math.abs(sw) * 0.12;
+          }
+          for (const c of clouds) { c.g.position.x += c.speed * dt; if (c.g.position.x > 170) c.g.position.x = -170; }
+          // İşaretler döner ve süzülür
+          beaconParts.forEach((b, i) => { b.gem.rotation.y = t * 1.2 + i; b.gem.position.y = b.y + Math.sin(t * 1.6 + i) * 0.8; });
+          // Kayan yıldız: ~8 sn'de bir
+          if (t > nextStar) {
+            const k = (t - nextStar) / 0.9;
+            if (k > 1) { starMat.opacity = 0; nextStar = t + 6 + ((t * 13) % 6); starSeed = (starSeed * 9301 + 49297) % 233280; }
+            else {
+              const sx = -120 + (starSeed / 233280) * 140;
+              star.position.set(sx + k * 110, 105 - k * 38, -140);
+              starMat.opacity = Math.sin(k * Math.PI) * 0.9;
+            }
+          }
+          lastT = t;
           if (t > nextBlink) { eye.visible = false; if (t > nextBlink + 0.14) { eye.visible = true; nextBlink = t + 2.5 + ((t * 7) % 3); } }
           // Bayrak
           for (const { g, i } of flagCols) g.position.z = Math.sin(t * 3.2 - i * 0.7) * 0.18 * (i + 1);
@@ -255,7 +381,7 @@ export function World3D() {
           particles.instanceMatrix.needsUpdate = true;
           if (Math.floor(t) % 20 === 0) setClock();
         } else {
-          dino.position.y = 0; showLegs("stand"); eye.visible = true;
+          dino.position.y = 0; dino.rotation.y = dinoYaw; showLegs("stand"); eye.visible = true;
           particles.count = 0;
         }
         renderer.render(scene, camera);
@@ -290,15 +416,33 @@ export function World3D() {
         obs.disconnect(); io.disconnect(); ro.disconnect();
         document.removeEventListener("visibilitychange", onVis);
         removeEventListener("pointermove", onMove); removeEventListener("scroll", onScroll);
+        document.removeEventListener("pointerover", cheerOn); document.removeEventListener("pointerout", cheerOff);
+        document.removeEventListener("focusin", cheerOn); document.removeEventListener("focusout", cheerOff);
         hero?.removeAttribute("data-world");
         scene.traverse((o) => { const g = (o as { geometry?: { dispose(): void } }).geometry; if (g && g !== unit) g.dispose(); });
-        unit.dispose(); materials.forEach((m) => m.dispose()); handMat.dispose(); particleMat.dispose(); moonMat.dispose(); moonDark.dispose();
+        unit.dispose(); materials.forEach((m) => m.dispose()); handMat.dispose(); particleMat.dispose(); moonMat.dispose(); moonDark.dispose(); cloudMat.dispose(); starMat.dispose();
+        beaconParts.forEach(({ gem, pillar }) => { (gem.material as { dispose(): void }).dispose(); (pillar.material as { dispose(): void }).dispose(); });
         renderer.dispose();
       };
     }).catch(() => { /* three yüklenemezse CSS sahnesi kalır */ });
 
     return () => { disposed = true; cleanup(); };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- işaretler yalnızca içerik değişince yeniden kurulur
+  }, [beaconKey]);
 
-  return <canvas ref={ref} className="world3d" aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={ref} className="world3d" aria-hidden="true" />
+      {beacons.length > 0 && (
+        <div className="beacon-labels" aria-hidden="true">
+          {beacons.slice(0, BEACON_SPOTS.length).map((b, i) => (
+            <div key={b.name} ref={(el) => { labels.current[i] = el; }} className={`beacon-label beacon-label--${b.state}`}>
+              <span className="beacon-label__state">{BEACON_STATE[b.state]}</span>
+              <span className="beacon-label__name">{b.name}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </>
+  );
 }

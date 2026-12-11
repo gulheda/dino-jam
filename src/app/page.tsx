@@ -2,7 +2,6 @@ import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { ParallaxScene } from "@/components/scene/ParallaxScene";
 import { SceneLayers } from "@/components/scene/SceneLayers";
-import { Reveal3D } from "@/components/scene/Reveal3D";
 import { World3D } from "@/components/scene/World3D";
 import { Splash } from "@/components/scene/Splash";
 import { Countdown } from "@/components/ui/Countdown";
@@ -26,6 +25,12 @@ export default async function Home() {
   const applicationOpen = !!event?.applicationOpensAt && event.applicationOpensAt <= now
     && (!event.applicationClosesAt || now < event.applicationClosesAt);
 
+  // Hero: şu an oynanan (yoksa sıradaki) aşama; 3B dünyada üç simgeye (Saat Kulesi, Rektörlük, Teknokent) işaret.
+  const firstOpen = stages.findIndex((st) => stageState(st.startsAt, st.endsAt, now) !== "done");
+  const current = firstOpen >= 0 ? stages[firstOpen] : undefined;
+  const from = firstOpen < 0 ? Math.max(0, stages.length - 3) : Math.min(firstOpen, Math.max(0, stages.length - 3));
+  const beacons = stages.slice(from, from + 3).map((st) => ({ name: st.title, state: stageState(st.startsAt, st.endsAt, now) }));
+
   const tickerItems = [
     ...news.map((n) => ({ key: n.id, label: n.title, href: "/#etkinlik", meta: n.publishedAt ? shortDate(n.publishedAt) : "" })),
     ...archived.map((a) => ({ key: a.slug, label: `${a.name} — Hall of Fame`, href: `/arsiv/${a.slug}`, meta: String(a.year) })),
@@ -36,55 +41,56 @@ export default async function Home() {
       <Splash title={event?.name ?? "DINO JAM"} />
       <TopBar />
       <main id="icerik">
-        {/* SCR-01 · Hero: afiş sahnesi, 5 parallax katman */}
+        {/* SCR-01 · Hero: 3B kampüs dünyası (WebGL yoksa 5 katman parallax) + oyun HUD'u */}
         <section className="hero" aria-labelledby="hero-title">
-          <h1 id="hero-title" className="sr-only">{event?.name ?? "DINO JAM"}</h1>
           <ParallaxScene label="Balıkesir kampüs sahnesi: Saat Kulesi, BAÜN binası ve Balıkesir Teknokent önünde devre çizgili zeminde duran Dino">
             <SceneLayers calm={themeLayout(theme?.tokens) === "sade"} />
-            <World3D />
+            <World3D beacons={beacons} />
             <div className="hero__dino">
               <Dino pose="idle" size={168} label="Dino" />
               <Dino pose="run" size={168} label="" />
               <span className="hero__shadow" aria-hidden="true" />
             </div>
           </ParallaxScene>
-          <a href="#baslat" className="hero__scroll">▼ KAYDIR</a>
-        </section>
+          <div className="hero__shade" aria-hidden="true" />
 
-        <Reveal3D className="logo-band" label="Etkinlik">
-          <p className="logo-band__title" aria-hidden="true">DINO JAM</p>
-          {event ? (
-            <>
-              <p className="logo-band__sub">BAÜN Oyun Geliştirme Kampı · {event.year}</p>
-              <p className="logo-band__tagline">{event.tagline}</p>
-            </>
-          ) : (
-            <p className="logo-band__tagline">Şu an açık bir etkinlik yok. Geçmiş yıllara arşivden göz atabilirsin.</p>
-          )}
-        </Reveal3D>
+          <div id="baslat" className="hero__hud">
+            <p className="hero__eyebrow">
+              <span className="hero__live" aria-hidden="true" />
+              {current ? <>{stageState(current.startsAt, current.endsAt, now) === "active" ? "ŞU AN" : "SIRADAKİ"}: {current.title}</> : "BAÜN · OYUN GELİŞTİRME KAMPI"}
+            </p>
+            <h1 id="hero-title" className="hero__title">{event?.name ?? "DINO JAM"}</h1>
+            <p className="hero__sub">BAÜN Oyun Geliştirme Kampı + Game Jam{event ? ` · ${event.year}` : ""}</p>
+            <p className="hero__tagline">{event ? event.tagline : "Şu an açık bir etkinlik yok. Geçmiş yıllara arşivden göz atabilirsin."}</p>
 
-        {event && (
-          <section id="baslat" className="start">
-            <div className="container start__grid">
-              {nextMilestone ? (
-                <Countdown target={nextMilestone.at.toISOString()} serverNow={now.toISOString()} label={nextMilestone.label} />
-              ) : <p className="eyebrow">Takvim yakında açıklanacak</p>}
-              <div className="start__cta">
+            {event && (
+              <div className="hero__cta">
                 {applicationOpen ? (
-                  <>
-                    <PixelButton href="/basvuru">▶ Press Start</PixelButton>
-                    <p className="start__note">Kontenjan {event.quota} kişi. Başvuru 4 adım, yaklaşık 5 dakika.</p>
-                  </>
+                  <span data-dino-cheer=""><PixelButton href="/basvuru">▶ Press Start</PixelButton></span>
                 ) : (
-                  <>
-                    <StatusBadge status="locked" label="BAŞVURU KAPALI" />
-                    <p className="start__note">Başvuru dönemi açıldığında bu düğme aktif olur.</p>
-                  </>
+                  <StatusBadge status="locked" label="BAŞVURU KAPALI" />
                 )}
+                <a href="#etkinlik" className="hero__link" data-dino-cheer="">Bölüm haritası ↓</a>
               </div>
-            </div>
-          </section>
-        )}
+            )}
+            {event && <p className="hero__note">{applicationOpen ? `Kontenjan ${event.quota} kişi · başvuru 4 adım, yaklaşık 5 dakika.` : "Başvuru dönemi açıldığında Press Start aktif olur."}</p>}
+
+            {event && nextMilestone && (
+              <div className="hero__countdown">
+                <Countdown target={nextMilestone.at.toISOString()} serverNow={now.toISOString()} label={nextMilestone.label} />
+              </div>
+            )}
+
+            {event && (
+              <ul className="hero__stats" aria-label="Kısa bilgiler">
+                <li><b>{event.quota}</b> kontenjan</li>
+                <li><b>{stages.length}</b> dünya</li>
+                <li><b>{archived.length}</b> arşiv yılı</li>
+              </ul>
+            )}
+          </div>
+          <a href="#etkinlik" className="hero__scroll">▼ KAYDIR</a>
+        </section>
 
         {tickerItems.length > 0 && (
           <section className="ticker" aria-labelledby="ticker-title">
