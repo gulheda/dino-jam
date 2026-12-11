@@ -161,7 +161,7 @@ export function HeroDino() {
     let raf = 0, running = false, visible = true;
     const loop = (now: number) => {
       if (!running) return;
-      step(Math.min(0.05, (now - last) / 1000));
+      step(Math.max(0, Math.min(0.05, (now - last) / 1000)));
       last = now;
       raf = requestAnimationFrame(loop);
     };
@@ -175,7 +175,7 @@ export function HeroDino() {
     // Açılış: davetiye (3B) oynadıysa Dino gökten düşer; piksel açılışta CSS düşüşü zaten oynar.
     const begin = () => {
       if (state !== "wait" || root.dataset.intro === "play") return;
-      if (root.dataset.reveal === "on" && motion()) {
+      if (root.dataset.reveal && motion()) {
         state = "drop";
         y = 6; vy = 0;
         x = 0.5;

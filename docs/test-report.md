@@ -1,5 +1,13 @@
 # Test Raporu
 
+## 2026-12-11 · SCR-01 oyuncu kartı açılışı ve kaydırma Dino'su
+
+- **Açılış (CardIntro, Three.js):** Holografik "oyuncu giriş kartı" (DINO JAM 2027, sezon/seviye, barkod, PRESS START) dönerek masaya düşer, konfeti saçılır, camgöbeği ışık kartın üzerinden geçer. Kamera kartın penceresine dalar. Davetiye/zarf öğesi yok.
+- **Kesintisiz geçiş:** Kartın penceresi ana ekranın kendisini gösterir: hero katmanları gerçek konumlarında, `object-fit: cover` kırpması da hesaba katılarak çizilir. Son karede pencere ile ana ekran piksel piksel örtüşür (1440×900 ekran görüntüleriyle karşılaştırıldı). Açılış bitince `data-reveal="soft"` ayarlanır: katmanlar yerinde kalır, yalnızca HUD belirir ve Dino yukarıdan düşer.
+- **ScrollDino:** Hero'dan sonra Dino kaydırmaya bağlı olarak şerit → bölüm başlığı → 7 dünya kartı → arşiv kapısı üzerinde zıplar, yukarı kaydırınca geri gider. Kısa sayfada durak anahtarları en fazla kaydırma mesafesine sığdırılır. Sayfa dibinde, belirmeyi bekleyen öğeler de gösterilir.
+- **E2E (headless Chrome, üretim derlemesi, :3100):** Kart 6,2 sn'de bitti, `intro=done`, hata yok. Masaüstü 1440×900 ve mobil 390×844'te kaydırma adımlarında Dino görünür ve doğru durakta, yatay taşma yok, konsol hatası yok.
+- **Kontrol:** `npm run typecheck` temiz. `npx vitest run --hookTimeout=40000 --testTimeout=40000`: 44 dosya, 215 test geçti.
+
 ## 2026-12-11 · SCR-01 yaşayan Dino (piksel sahneye dönüş)
 
 Kullanıcı geri bildirimi: 3B arka plan yerine eski piksel sahne ve renkleri istendi. Asıl sorun sahnenin sıkıcı olmasıydı. 3B kampüs dünyası kaldırıldı (`World3D`, `lib/world3d`, `world3d.test.ts`); 3B davetiye açılışı kaldı. Davetiyeden sonra piksel katmanlar kamera girişiyle gelir (`data-reveal`), Dino gökten düşer ve zemine toz kaldırarak konar.

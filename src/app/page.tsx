@@ -3,6 +3,7 @@ import { TopBar } from "@/components/TopBar";
 import { ParallaxScene } from "@/components/scene/ParallaxScene";
 import { SceneLayers } from "@/components/scene/SceneLayers";
 import { HeroDino } from "@/components/scene/HeroDino";
+import { ScrollDino } from "@/components/scene/ScrollDino";
 import { Splash } from "@/components/scene/Splash";
 import { Countdown } from "@/components/ui/Countdown";
 import { Dino } from "@/components/ui/Dino";
@@ -34,7 +35,7 @@ export default async function Home() {
   ];
 
   return (
-    <div style={themeStyle(theme?.tokens)}>
+    <div className="landing" style={themeStyle(theme?.tokens)}>
       <Splash title={event?.name ?? "DINO JAM"} />
       <TopBar />
       <main id="icerik">
@@ -148,6 +149,7 @@ export default async function Home() {
           </section>
         )}
       </main>
+      <ScrollDino />
 
       <footer className="footer">
         <div className="container footer__grid">
