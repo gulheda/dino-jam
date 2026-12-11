@@ -173,6 +173,13 @@
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/duyurular",
       "status": "kodlandı"
+    },
+    {
+      "id": "SCR-18",
+      "title": "Sertifikalarım ve sertifika doğrulama",
+      "source": "code",
+      "route": "/sertifika, /sertifika/[kod], /sertifikalarim, /yonetim/etkinlikler/[id]/sertifikalar",
+      "status": "taslak"
     }
   ]
 }
