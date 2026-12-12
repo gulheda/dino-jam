@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#0B1A3A", width: "device-width", initialScale: 1 };
 
 /** Tema ve hareket tercihini ilk boyamadan önce uygular (yanıp sönmeyi önler). */
-const prefsScript = `try{var d=document.documentElement,t=localStorage.getItem("theme"),m=localStorage.getItem("motion");d.dataset.theme=t||"night";d.dataset.motion=m||(matchMedia("(prefers-reduced-motion: reduce)").matches?"off":"on");if(location.pathname==="/"&&d.dataset.motion==="on")d.dataset.intro="play"}catch(e){}`;
+const prefsScript = `try{var d=document.documentElement,t=localStorage.getItem("theme"),m=localStorage.getItem("motion");d.dataset.theme=t||"night";d.dataset.motion=m||(matchMedia("(prefers-reduced-motion: reduce)").matches?"off":"on");if(location.pathname==="/"&&d.dataset.motion==="on"&&(!localStorage.getItem("intro-seen")||/[?&]intro(=|&|$)/.test(location.search)))d.dataset.intro="play"}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

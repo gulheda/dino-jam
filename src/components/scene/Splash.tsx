@@ -17,7 +17,7 @@ const TILES = Array.from({ length: COLS * ROWS }, (_, i) => {
 });
 
 /**
- * Açılış animasyonu (ana sayfa her açıldığında). <html data-intro="play"> değerini
+ * Açılış animasyonu (ana sayfanın ilk ziyaretinde; /?intro ile yeniden oynar). <html data-intro="play"> değerini
  * layout'taki satır içi betik ilk boyamadan önce koyar; hareket kapalıysa hiç oynamaz.
  * Tıklama veya herhangi bir tuş anında atlar ve sahneyi son hâline getirir.
  */
@@ -41,6 +41,8 @@ export function Splash({ title }: { title: string }) {
         setTimeout(() => { delete root.dataset.reveal; }, 3200);
       }
       root.dataset.intro = "done";
+      // Açılış yalnızca ilk ziyarette oynar (yeniden görmek için: /?intro)
+      try { localStorage.setItem("intro-seen", "1"); } catch { /* gizli sekme: her seferinde oynar */ }
     }
     // 3B açılış oynuyorsa bitişi o belirler (kendi yedek zamanlayıcısı var).
     const invite = () => document.querySelector<HTMLElement>(".splash")?.dataset.intro3d === "on";
