@@ -1,5 +1,11 @@
 # Test Raporu
 
+## SCR-01 Logo açılışı her ana sayfa yüklemesinde oynar (2026-12-12)
+
+- Değişiklik: oturum başına bir kez kuralı (sessionStorage `intro-seen`) kaldırıldı. Piksel küp logo açılışı ana sayfa her yüklendiğinde bir kez oynar; site içi gezinmede tekrar etmez, hareket kapalıysa oynamaz.
+- E2E (kullanıcının dev sunucusu, temiz profil): ilk yüklemede `data-intro="play"`, ~5.7 sn sonra `done`; aynı sekmede yenileyince açılış baştan oynadı (`__logoT` sıfırlandı). Konsol hatası yok.
+- `npm run typecheck` temiz; vitest 46 dosya / 231 test geçti.
+
 ## SCR-01 Kaydırma Dino'su: yavaş ve kontrollü zıplama (2026-12-12)
 
 - Değişiklik: Dino artık kaydırmayı anında takip etmiyor. Duraklar arasında sırayla ilerliyor: çömeliyor, kavisli zıplıyor, iniyor (ezilme + toz) ve kısa bir mola veriyor. Hiçbir zaman ışınlanmıyor; çok gerideyse zıplamaları biraz hızlanıyor.
