@@ -1,5 +1,12 @@
 # Test Raporu
 
+## 2026-12-12 · SCR-01 piksel küp logo açılışı (LogoIntro)
+
+- Zarf/kart kurgusu kaldırıldı; yerine oyun stüdyosu tarzı logo açılışı geldi (Three.js). Uzaydan gelen neon piksel küpler soldan sağa dalga hâlinde ana ekran başlığının harflerini kurar. Voksel Dino başlığın altından koşar, üstünden atlar ve sağdan çıkar. Kamera eğik çekimden önden kadraja döner.
+- Başlık küpleri ana ekrandaki gerçek h1'den örneklenir: her harfin ekran kutusu Range ile okunur, aynı fontla çizilip ızgarayla taranır. Son kamerada z=0 düzlemi ekranla birebir örtüşür, ışıklar söner ve küpler düz başlık rengini alır. Arkada ana ekranın görüntüsü belirir, açılış söner. `data-reveal="soft"`: başlık beklemeden görünür (özgüllük düzeltmesiyle), diğer HUD öğeleri sırayla gelir, Dino düşer.
+- E2E (üretim derlemesi): 1440×900'de açılış 5,7 sn'de bitti. Geçiş karelerinde 3B başlık ile gerçek başlık aynı konumda. 390×844 mobilde başlık doğru yerde. Konsol hatası yok.
+- `npm run typecheck` temiz. Vitest (uzatılmış süre): 46 dosya, 231 test geçti.
+
 ## 2026-12-12 · SCR-01 davet açılışı oyun diline çevrildi
 
 - Davet kurgusu (zarf açılır, kart çıkar) korundu, düğün çağrışımı yapan her şey değişti: keten masa → ızgaralı oyun matı; krem kâğıt zarf → koyu, neon devre izli zarf; mum mühür → kırılan sekizgen piksel Dino kilit rozeti (neon piksel kırıntılar); altın varaklı kart → holografik oyuncu kartı ("Oyuncu giriş kartı · Sezon 2027 · Davetlisin", barkod, PRESS START).

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Dino } from "../ui/Dino";
-import { InviteIntro } from "./InviteIntro";
+import { LogoIntro } from "./LogoIntro";
 
 const COLS = 12;
 const ROWS = 8;
@@ -37,7 +37,7 @@ export function Splash({ title }: { title: string }) {
       detach();
       // 3B açılıştan sonra piksel sahne yeniden kurulur (katmanlar + Dino'nun düşüşü)
       if (invite()) {
-        root.dataset.reveal = "soft"; // kartın penceresi ana ekranla aynı: katmanlar yerinde, yalnızca Dino düşer
+        root.dataset.reveal = "soft"; // 3B başlık gerçek başlığın yerine oturdu: katmanlar yerinde, başlık görünür, Dino düşer
         setTimeout(() => { delete root.dataset.reveal; }, 3200);
       }
       root.dataset.intro = "done";
@@ -56,7 +56,7 @@ export function Splash({ title }: { title: string }) {
 
   return (
     <div className="splash" aria-hidden="true" onClick={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()}>
-      <InviteIntro title={title} onDone={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()} />
+      <LogoIntro onDone={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()} />
       <p className="intro3d__hint">Atlamak için bir tuşa bas ya da tıkla</p>
       <div className="splash__tiles">
         {TILES.map((d, i) => <span key={i} style={{ ["--d" as string]: `${d}ms` }} />)}
