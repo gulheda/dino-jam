@@ -1,5 +1,12 @@
 # Test Raporu
 
+## 2026-12-12 · SCR-01 davet açılışı oyun diline çevrildi
+
+- Davet kurgusu (zarf açılır, kart çıkar) korundu, düğün çağrışımı yapan her şey değişti: keten masa → ızgaralı oyun matı; krem kâğıt zarf → koyu, neon devre izli zarf; mum mühür → kırılan sekizgen piksel Dino kilit rozeti (neon piksel kırıntılar); altın varaklı kart → holografik oyuncu kartı ("Oyuncu giriş kartı · Sezon 2027 · Davetlisin", barkod, PRESS START).
+- Kartın penceresinde ana ekranın ilk görüntüsü çizili, pencere oranı ekran oranına eşit. Kamera pencereye dalıp ekranı tam doldurunca açılış solar, `data-reveal="soft"`: katmanlar yerinde kalır, HUD belirir, Dino düşer. Dikey ekranda zarf ve kart dikey kurulur.
+- E2E (üretim derlemesi): 1440×900'de açılış 7,5 sn'de bitti, son kare ile ana ekran örtüşüyor. 390×844 mobilde zarf, kart ve pencere doğru. Konsol hatası yok.
+- `npm run typecheck` temiz. Vitest (uzatılmış süre): 46 dosya, 231 test geçti.
+
 ## 2026-12-12 · SCR-01 davetiye açılışına dönüş
 
 - Kullanıcı isteğiyle oyuncu kartı (CardIntro) kaldırıldı, 3B davetiye (InviteIntro: mum mühür, açılan zarf, varaklı kart, konfeti, karta dalış) geri geldi. Davetiye yeni açılış protokolüne bağlandı (`data-intro3d`, ilerleme saati ilk kareden sonra başlar, negatif dt sıfırlanır, sabit zaman aşımı yerine kare gelmezse bitiren bekçi).
