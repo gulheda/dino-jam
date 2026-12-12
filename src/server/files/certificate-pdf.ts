@@ -27,7 +27,7 @@ const COL = {
 
 // ── Metin kodlaması: WinAnsi + Türkçe harfler için /Differences ─────────
 const TR: Record<string, number> = { "Ğ": 0x80, "ğ": 0x81, "İ": 0x82, "ı": 0x83, "Ş": 0x84, "ş": 0x85 };
-const DIFFERENCES = "[128 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla]";
+export const DIFFERENCES = "[128 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla]";
 const WINANSI_EXTRA: Record<string, number> = { "–": 0x96, "—": 0x97, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95 };
 
 function encode(s: string): number[] {
@@ -45,7 +45,7 @@ function encode(s: string): number[] {
 }
 
 /** PDF dize sabiti; ASCII dışı baytlar sekizlik kaçışla. */
-function pdfString(s: string) {
+export function pdfString(s: string) {
   return `(${encode(s).map((b) => (b === 0x28 || b === 0x29 || b === 0x5c ? `\\${String.fromCharCode(b)}` : b >= 0x20 && b <= 0x7e ? String.fromCharCode(b) : `\\${b.toString(8).padStart(3, "0")}`)).join("")})`;
 }
 

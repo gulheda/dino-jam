@@ -1,5 +1,26 @@
 # Test Raporu
 
+## FEAT-17 Yönetim paneli ve raporlar (2026-12-13)
+
+- Kapsam: FR-19.1. Ekran: SCR-20 (etkinlik "Raporlar" sekmesi ve `/yonetim/raporlar`). İndirme: `/api/etkinlikler/[id]/rapor` ve `/api/raporlar` (`?format=csv|xlsx|pdf`).
+- Birim (`tests/unit/reports.test.ts`, 7 test):
+  - yetki: jüri, katılımcı ve eğitmen 403; bozuk kimlik 404;
+  - başvuru (durum, fakülte, sınıf), devam (ortalama, eşik altı), teslim, jüri ve bütçe (ödenen, bekleyen, saat) sayıları doğru;
+  - yıllar arası: organizatör yalnızca kendi etkinliğini, admin hepsini görür;
+  - CSV: BOM; hiçbir hücre formül karakteriyle başlamaz; ad, e-posta, öğrenci no, telefon ve jüri yorumu yok;
+  - XLSX: geçerli paket, sayılar sayı hücresi, `<f>` formül yok, özel karakterler kaçışlı;
+  - PDF: geçerli başlık ve son ek, etkin içerik yok, çok sayfa, Türkçe harf kodlaması;
+  - dışa aktarma denetime yazılır (`report.exported`).
+- Dosya doğrulama: örnek xlsx macOS önizlemesiyle açıldı (Türkçe, `&` ve `<`, sayılar, "=1+1" metin kalır). Örnek PDF resme çevrildi; beşten çok sütunlu tabloda A4 yatay, sütunlar içeriğe göre.
+- Tam takım: 48 dosya / 245 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+- Tarayıcı (`next start`, demo admin):
+  - yıllar arası tablo 3 etkinliği gösteriyor;
+  - 2025 raporunda KPI'lar, boş bölümler (Dino) ve çubuklar doğru;
+  - 1440 ve 390 genişlikte taşma yok;
+  - üç indirme 200 döner, doğru `Content-Type`, `attachment`, `private, no-store` ve dosya imzası (BOM, `PK`, `%PDF`);
+  - girişsiz 401, geçersiz biçim 400;
+  - konsol hatası yok.
+
 ## FEAT-16 Etkinlik arşivi ve Hall of Fame (2026-12-12)
 
 - Kapsam: FR-18.1, AT-20 (arşiv kendi temasını korur). Ekran: SCR-19 `/arsiv` (yıl filtresi) ve `/arsiv/[slug]`.

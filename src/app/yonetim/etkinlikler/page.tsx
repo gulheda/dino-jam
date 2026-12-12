@@ -27,7 +27,10 @@ export default async function EventsAdminPage() {
         <PanelBar s={s} />
         <div className="container panel__body">
           <p className="eyebrow">SCR-21 · Kontrol odası</p>
-          <h1 className="section-title">Etkinlikler</h1>
+          <div className="report__head">
+            <h1 className="section-title">Etkinlikler</h1>
+            <Link className="pixel-btn pixel-btn--secondary" href="/yonetim/raporlar">Yıllar arası raporlar</Link>
+          </div>
           {list.length === 0 ? (
             <div className="empty"><Dino pose="look" size={112} label="Etrafa bakan Dino" /><p>Yönettiğin bir etkinlik yok.</p></div>
           ) : (
