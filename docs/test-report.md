@@ -1,5 +1,12 @@
 # Test Raporu
 
+## SCR-01 Kaydırma Dino'su: yavaş ve kontrollü zıplama (2026-12-12)
+
+- Değişiklik: Dino artık kaydırmayı anında takip etmiyor. Duraklar arasında sırayla ilerliyor: çömeliyor, kavisli zıplıyor, iniyor (ezilme + toz) ve kısa bir mola veriyor. Hiçbir zaman ışınlanmıyor; çok gerideyse zıplamaları biraz hızlanıyor.
+- 7 dünyayı 3B adalara çevirme denemesi kullanıcı isteğiyle geri alındı; dünya kartları değişmedi.
+- `npm run typecheck`: temiz. `npx vitest run`: 46 dosya / 231 test geçti. `next build`: başarılı.
+- E2E (headless Chrome, `next start`): 1440×900 ve 390×844. Sayfanın sonuna tek seferde atlanınca Dino durakları tek tek geçip footer'a vardı (masaüstünde 7, mobilde 6 ara konum ölçüldü). Konsol hatası yok.
+
 ## 2026-12-12 · SCR-01 açılış oturum başına bir kez
 
 - Logo açılışı artık her oturumun ilk ana sayfa açılışında oynar (`sessionStorage["intro-seen"]`); aynı sekmede ana sayfaya dönünce tekrar etmez, yeni sekmede/oturumda yine oynar. `/?intro` ile her zaman. Eski kalıcı kayıt (`localStorage`) yok sayılır.

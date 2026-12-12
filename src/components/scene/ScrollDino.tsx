@@ -85,6 +85,7 @@ export function ScrollDino() {
     let x = 0, y = 0, face = 1, turn = 1, squash = 0, shown = 0;
     let landedOn: HTMLElement | null = null;
     let lastPose: Pose = "idle";
+    let raf = 0, running = false, last = performance.now(), init = false;
     let t = 0;
     const setPose = (p: Pose) => { if (lastPose !== p) { lastPose = p; el.dataset.pose = p; } };
     const bump = (s: HTMLElement) => {
@@ -96,64 +97,92 @@ export function ScrollDino() {
       el.classList.add("is-landing");
     };
 
-    const target = () => {
+    // ── Kontrollü hareket ──────────────────────────────
+    // Kaydırma yalnızca hedef durağı seçer; Dino oraya kendi temposunda, durak durak gider:
+    // kısa çömelme → yay çizen zıplama → konma (sarsıntı + toz) → kısa bekleme. Hızlı kaydırmada
+    // atlar biraz hızlanır ama hiçbir zaman ışınlanmaz.
+    const ENTRY = { dx: -160, dy: -420 };
+    const want = () => {
       const S = window.scrollY;
-      if (!stops.length) return null;
-      const first = stops[0]!;
-      // İlk duraktan önce: yukarıdan atlayarak gelir
-      if (S < first.key - 260) return { x: first.x - 160, y: first.y - 420, air: 1, vis: 0, stop: null as Stop | null, k: 0 };
-      if (S < first.key) {
-        const f = (S - (first.key - 260)) / 260;
-        return { x: first.x - 160 * (1 - f), y: first.y - 420 * (1 - f) - Math.sin(f * Math.PI) * 60, air: f < 1 ? 1 : 0, vis: f, stop: null, k: f };
-      }
-      let i = stops.length - 1;
-      while (i > 0 && stops[i]!.key > S) i--;
-      const a = stops[i]!, b = stops[i + 1];
-      if (!b) return { x: a.x, y: a.y, air: 0, vis: 1, stop: a, k: 1 };
-      const span = b.key - a.key;
-      // Aradaki kaydırmanın son kısmında zıplar (en çok 420 px)
-      const hop = Math.min(420, span * 0.7);
-      const f = Math.max(0, (S - (b.key - hop)) / hop);
-      if (f <= 0) return { x: a.x, y: a.y, air: 0, vis: 1, stop: a, k: 0 };
-      const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
-      const dy = b.y - a.y;
-      const arc = (70 + Math.min(220, Math.abs(dy) * 0.25)) * Math.sin(f * Math.PI);
-      return { x: a.x + (b.x - a.x) * e, y: a.y + dy * e - arc, air: f > 0.02 && f < 0.98 ? 1 : 0, vis: 1, stop: f >= 0.98 ? b : null, k: f };
+      let i = -1;
+      for (let k = 0; k < stops.length; k++) if (stops[k]!.key <= S) i = k;
+      return i;
     };
+    const spot = (i: number) => {
+      const first = stops[0];
+      if (i < 0 || !stops[i]) return first ? { x: first.x + ENTRY.dx, y: first.y + ENTRY.dy } : { x: 0, y: 0 };
+      return { x: stops[i]!.x, y: stops[i]!.y };
+    };
+    let cur = -1; // üzerinde durduğu durak (-1: sahnede değil)
+    let hop: { from: { x: number; y: number }; to: number; t: number; dur: number; prep: number } | null = null;
+    let rest = 0; // konduktan sonraki kısa bekleme
+    let cheerT = 0;
 
-    let raf = 0, running = false, last = performance.now(), init = false;
     const step = (dt: number) => {
       t += dt;
-      const g = target();
-      if (!g) return;
-      if (!init) { x = g.x; y = g.y; init = true; }
-      const k = Math.min(1, dt * 12);
-      const dx = g.x - x;
-      x += dx * k;
-      y += (g.y - y) * k;
-      shown += (g.vis - shown) * Math.min(1, dt * 8);
-      if (Math.abs(dx) > 1.5) face = dx > 0 ? 1 : -1;
-      turn += (face - turn) * Math.min(1, dt * 14);
+      if (!stops.length) return;
+      if (!init) { const p0 = spot(cur); x = p0.x; y = p0.y; init = true; }
+      const goal = want();
+      squash = Math.max(0, squash - dt * 4);
+      rest = Math.max(0, rest - dt);
+
+      if (!hop && rest <= 0 && goal !== cur) {
+        const next = cur + Math.sign(goal - cur);
+        const from = { x, y };
+        const a = spot(cur), b = spot(next);
+        const far = Math.abs(goal - cur) > 2;
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        hop = { from, to: next, t: 0, prep: far ? 0.06 : 0.14, dur: Math.min(far ? 0.55 : 0.95, Math.max(0.5, 0.45 + dist / 1400)) };
+        if (b.x - a.x) face = b.x > a.x ? 1 : -1;
+        landedOn = null;
+      }
+
+      let air = false;
+      if (hop) {
+        hop.t += dt;
+        const b = spot(hop.to);
+        if (hop.t < hop.prep) {
+          // çömelme
+          x = hop.from.x; y = hop.from.y;
+          squash = Math.min(1, hop.t / hop.prep) * 0.7;
+        } else {
+          const f = Math.min(1, (hop.t - hop.prep) / hop.dur);
+          const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+          const dy = b.y - hop.from.y;
+          const arc = (50 + Math.min(150, Math.abs(dy) * 0.2)) * Math.sin(f * Math.PI);
+          x = hop.from.x + (b.x - hop.from.x) * e;
+          y = hop.from.y + dy * e - arc;
+          air = f < 1;
+          if (f >= 1) {
+            cur = hop.to;
+            hop = null;
+            rest = 0.18;
+            if (cur >= 0) { squash = 1; landedOn = stops[cur]!.el; bump(landedOn); }
+          }
+        }
+      } else {
+        // durakta: yerleşim değişirse (yeniden ölçüm) yumuşakça izle
+        const p = spot(cur);
+        x += (p.x - x) * Math.min(1, dt * 6);
+        y += (p.y - y) * Math.min(1, dt * 6);
+      }
+      const visTarget = cur >= 0 || (hop && hop.to >= 0) ? 1 : 0;
+      shown += (visTarget - shown) * Math.min(1, dt * 5);
+
+      turn += (face - turn) * Math.min(1, dt * 10);
       if (Math.abs(turn) < 0.15) turn = turn < 0 ? -0.15 : 0.15;
-      squash = Math.max(0, squash - dt * 5);
 
-      // Konma
-      const settled = !g.air && Math.abs(g.y - y) < 2 && Math.abs(dx) < 2;
-      const on = settled ? g.stop?.el ?? null : null;
-      if (on && on !== landedOn) { landedOn = on; squash = 1; bump(on); }
-      if (!settled && g.air) landedOn = null;
-
-      // Poz: havada zıplar; aktif dünyada sevinç zıplaması; yoksa bekler, arada etrafına bakar
-      const activeHere = settled && g.stop?.active;
-      const cheer = activeHere ? Math.abs(Math.sin(t * 6)) * 14 : 0;
-      if (g.air || cheer > 2) setPose("jump");
-      else if (Math.abs(dx) > 3) setPose("run");
+      // Poz: havada zıplar; aktif dünyada arada bir sevinir; yoksa bekler, arada etrafına bakar
+      const activeHere = !hop && cur >= 0 && stops[cur]?.active;
+      cheerT = activeHere ? cheerT + dt : 0;
+      const cheer = activeHere ? Math.max(0, Math.sin(cheerT * 3.2)) * 10 : 0;
+      if (air || cheer > 2) setPose("jump");
       else setPose(Math.floor(t / 3.5) % 3 === 2 ? "look" : "idle");
 
       const size = el.offsetWidth;
       el.style.opacity = String(shown.toFixed(3));
       el.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size - cheer).toFixed(1)}px, 0)`;
-      body.style.transform = `scale(${((1 + squash * 0.18) * turn).toFixed(3)}, ${(1 - squash * 0.2).toFixed(3)})`;
+      body.style.transform = `scale(${((1 + squash * 0.16) * turn).toFixed(3)}, ${(1 - squash * 0.18).toFixed(3)})`;
     };
     const loop = (now: number) => {
       if (!running) return;
