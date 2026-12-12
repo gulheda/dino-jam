@@ -1,6 +1,6 @@
 # Pipeline durumu
 
-Son güncelleme: 2026-12-11
+Son güncelleme: 2026-12-12
 
 | Sıra | Aşama | Skill | Durum | Çıktı |
 | --- | --- | --- | --- | --- |
@@ -10,11 +10,11 @@ Son güncelleme: 2026-12-11
 | 4 | Çapa ekranlar | ui-design (anchor) | kısmen: SCR-01 kodlandı, SCR-02/07 tanımlı | docs/ui-anchor-screens.md, docs/design-manifest.json |
 | 5 | Planlama | implementation-planning | bitti (2026-12-08) | docs/implementation-plan.md |
 | 6 | İskelet | project-scaffolding | bitti (2026-12-08) | FEAT-00: Next.js + Drizzle/PGlite, tokenlar, SCR-01, CI |
-| 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–12 bitti (2026-12-10); P1 tamam; P2: FEAT-12–15 bitti (FEAT-15 2026-12-11), sırada: FEAT-16 Etkinlik arşivi ve Hall of Fame | docs/features/ |
+| 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–12 bitti (2026-12-10); P1 tamam; P2: FEAT-12–16 bitti (FEAT-16 2026-12-12), sırada: FEAT-17 Yönetim paneli ve raporlar | docs/features/ |
 | 12 | Tutarlılık | pipeline-verify | sırada | — |
 | 13 | Canlıya alma | initial-deployment | sırada | — |
 
 ## Durum panosu
 
-2026-12-11 (elle): AT 24/24 geçti (AT-02 ve AT-24 Postgres'te tekrar edilecek) · SCR 23/30 kodlandı (01, 04, 05, 06, 08, 09, 10, 11, 12, 13, 14, 15, 16, 18, 21, 22, 23, 24, 25, 26, 27, 29, 30) · FEAT 16/23 bitti (FEAT-00–15).
+2026-12-12 (elle): AT 24/24 geçti (AT-02 ve AT-24 Postgres'te tekrar edilecek) · SCR 24/30 kodlandı (01, 04, 05, 06, 08, 09, 10, 11, 12, 13, 14, 15, 16, 18, 19, 21, 22, 23, 24, 25, 26, 27, 29, 30) · FEAT 17/23 bitti (FEAT-00–16).
 Eksikler: superdesign oturumu (çapa ekran varyantları), canlı ortam. Git deposu yerelde (uzak depo yok).

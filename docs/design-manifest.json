@@ -147,6 +147,13 @@
       "status": "kodlandı"
     },
     {
+      "id": "SCR-19",
+      "title": "Arşiv listesi ve arşiv etkinlik sayfası (kendi teması, istatistik, Hall of Fame, kayıtlı oyunlar)",
+      "source": "code",
+      "route": "/arsiv, /arsiv/[slug]",
+      "status": "kodlandı"
+    },
+    {
       "id": "SCR-26",
       "title": "Jüri ve kriter yönetimi",
       "source": "code",

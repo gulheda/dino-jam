@@ -45,8 +45,9 @@ async function prepareLocal(db: Db) {
   await seedIfEmpty(db);
   await seedFormFields(db);
   if (process.env.NODE_ENV !== "production") {
-    const { seedDemoUsers } = await import("./seed-demo");
+    const { seedDemoUsers, seedArchiveDemo } = await import("./seed-demo");
     await seedDemoUsers(db);
+    await seedArchiveDemo(db);
   }
 }
 

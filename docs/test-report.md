@@ -1,5 +1,26 @@
 # Test Raporu
 
+## FEAT-16 Etkinlik arşivi ve Hall of Fame (2026-12-12)
+
+- Kapsam: FR-18.1, AT-20 (arşiv kendi temasını korur). Ekran: SCR-19 `/arsiv` (yıl filtresi) ve `/arsiv/[slug]`.
+- Birim (`tests/unit/archive.test.ts`, 6 test):
+  - yalnızca arşiv etkinlikleri listelenir ve yıl filtresi çalışır;
+  - yayındaki, taslak ya da olmayan etkinlik açılmaz (404);
+  - başka etkinliğe yeni tema yayımlamak arşivin temasını değiştirmez;
+  - istatistik, kürsü, ödül ve yalnızca yayındaki oyunlar doğru;
+  - sonuç açıklanmadan kazanan gösterilmez;
+  - çıktıda e-posta, ad, jüri yorumu ya da kişisel alan yok;
+  - arşiv yeniden yayına alınamaz.
+- Demo verisi (`seedArchiveDemo`, yalnızca geliştirmede): 2025 için 6 sentetik takım ve oyun, jüri puanları ve 5 ödül. Sentetik jüri hesapları pasif, girişe kapalı (`tests/unit/seed-demo.test.ts`).
+- Tam takım: 47 dosya / 238 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+- Tarayıcı (`next start`, 1440×900 ve 390×844):
+  - liste, etkinlik sayfası, boş yıl ve 404 durumları doğru;
+  - sayfa 2025'in kendi tema rengiyle boyanıyor (`--color-accent-glow: #B8683A`);
+  - yatay taşma yok, konsol hatası yok;
+  - oyun (`/oyunlar/[id]`) ve tam sıralama (`/sonuclar/dino-jam-2025`) bağlantıları açılıyor;
+  - sayfa HTML'inde sentetik hesapların e-postası ya da adı yok.
+- Not: var olmayan arşiv adresi, sitenin diğer dinamik sayfaları gibi akışlı yanıtla 200 + `noindex` + 404 ekranı döner.
+
 ## SCR-01 Logo açılışı her ana sayfa yüklemesinde oynar (2026-12-12)
 
 - Değişiklik: oturum başına bir kez kuralı (sessionStorage `intro-seen`) kaldırıldı. Piksel küp logo açılışı ana sayfa her yüklendiğinde bir kez oynar; site içi gezinmede tekrar etmez, hareket kapalıysa oynamaz.

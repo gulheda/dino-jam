@@ -1094,3 +1094,21 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .parallax[data-diorama] .layer--sky, .parallax[data-diorama] .layer--rain { inset: -48px -48px 0; }
 .parallax[data-diorama] .layer--sky { --tilt: 36; }
 .parallax[data-diorama] .layer--rain { --tilt: 30; }
+
+/* ── SCR-19 Arşiv (FEAT-16) ── */
+.archive__lead { color: var(--color-text-muted); max-width: 620px; }
+.archive__years { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+.chip { font-family: var(--font-hud); font-size: 12px; padding: var(--space-1) var(--space-3); border: 1px solid var(--color-line); color: var(--color-text); text-decoration: none; }
+.chip:hover { border-color: var(--color-accent-cyan); }
+.chip[aria-current="page"] { border-color: var(--color-accent-glow); color: var(--color-accent-glow); }
+.archive__grid { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.archive__meta { font-family: var(--font-mono); font-size: 13px; color: var(--color-text-muted); }
+.archive__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); margin: var(--space-5) 0; }
+.archive__stats > div { padding: var(--space-3); }
+.archive__stats dt { font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); }
+.archive__stats dd { margin: var(--space-1) 0 0; font-family: var(--font-display); font-size: 32px; color: var(--color-accent-glow); }
+.archive__worlds { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.archive__worlds > li { padding: var(--space-3); }
+.archive-page section + section { margin-top: var(--space-6); }
+@media (max-width: 600px) { .archive__stats { grid-template-columns: repeat(2, 1fr); } }
+.archive__more { margin-top: var(--space-4); }
