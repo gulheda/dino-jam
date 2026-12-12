@@ -1080,3 +1080,17 @@ textarea.field__input { resize: vertical; min-height: 120px; }
   .cert-result__grid { grid-template-columns: 1fr; }
   .cert-result__side { justify-self: center; }
 }
+
+/* ── SCR-01 hero dioraması (HeroDiorama, Three.js): aynı çizim, gerçek derinlik ──
+   "measure": katman dönüşümleri kapanır (ölçüm dinlenme hâlinde); "on": tuval çizer, CSS görselleri gizlenir.
+   Gökyüzü ve yağmur CSS'te kalır; derinlik sırası korunsun diye arka katmandan daha çok kayar. */
+.layer--diorama { pointer-events: none; }
+.diorama { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.parallax[data-diorama] { animation: none !important; }
+[data-motion="on"] .parallax[data-diorama] { transform: scale(1.04) !important; } /* eğim yerine kamera; ölçek aynı kalır */
+.parallax[data-diorama] :is(.layer--back, .layer--front, .layer--floor, .layer--diorama),
+.parallax[data-diorama] :is(.layer--back, .layer--front, .layer--floor) img { transform: none !important; animation: none !important; }
+.parallax[data-diorama="on"] :is(.layer--back, .layer--front, .layer--floor) img { opacity: 0; }
+.parallax[data-diorama] .layer--sky, .parallax[data-diorama] .layer--rain { inset: -48px -48px 0; }
+.parallax[data-diorama] .layer--sky { --tilt: 36; }
+.parallax[data-diorama] .layer--rain { --tilt: 30; }

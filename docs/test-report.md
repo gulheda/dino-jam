@@ -1,5 +1,14 @@
 # Test Raporu
 
+## 2026-12-12 · SCR-01 açılış tek sefer + hero dioraması (HeroDiorama)
+
+- **Açılış yalnızca ilk ziyarette:** `localStorage["intro-seen"]`; `/?intro` ile yeniden oynar. E2E: ilk yüklemede `intro=done`, ikinci yüklemede açılış yok, hero ve Dino doğrudan geliyor.
+- **Diorama (Three.js):** Hero'nun piksel çizimi değişmeden gerçek 3B derinliğe taşındı. Arka (Saat Kulesi, rektörlük) z=−60, ön (Teknokent, ağaçlar) z=−25, zemin z=0 düzlemleri. Kamera dinlenirken görüntü CSS çizimiyle aynı: aynı karede diorama açık ve kapalı karşılaştırıldı, fark yalnızca 1 px'lik kenar yuvarlaması ve zaten hareketli yıldız/yağmur/sayaç (%2). İmleç ve kaydırma kamerayı kaydırıyor (mercek kaydırmasıyla zemin ve Dino sabit), katmanlar derinliklerine göre ayrışıyor.
+- **Gece hayatı:** Sanattaki pencereler bağlı bölge analiziyle bulunur (yansımayla bölünen pencereler birleştirilir), tek tek ve seyrek yanıp söner. Bayrak dalgalanır, katmanlar arasında ateş böcekleri, gökte arada kayan yıldız.
+- **Kapsam:** Hareket kapalıysa, WebGL yoksa ya da "sade" düzende çalışmaz; CSS katmanları aynen kalır. Hero görünmüyorken ya da sekme arka plandayken çizim durur.
+- **E2E (üretim derlemesi):** 1440×900 ve 390×844'te dinlenme, imleç sola/sağa, canlı ve kaydırma kareleri incelendi. İlk ziyaretteki logo açılışı dioramayla birlikte kesintisiz. Konsol hatası yok.
+- `npm run typecheck` temiz. Vitest (uzatılmış süre): 46 dosya, 231 test geçti.
+
 ## 2026-12-12 · SCR-01 piksel küp logo açılışı (LogoIntro)
 
 - Zarf/kart kurgusu kaldırıldı; yerine oyun stüdyosu tarzı logo açılışı geldi (Three.js). Uzaydan gelen neon piksel küpler soldan sağa dalga hâlinde ana ekran başlığının harflerini kurar. Voksel Dino başlığın altından koşar, üstünden atlar ve sağdan çıkar. Kamera eğik çekimden önden kadraja döner.
