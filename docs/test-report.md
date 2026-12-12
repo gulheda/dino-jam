@@ -1,5 +1,10 @@
 # Test Raporu
 
+## 2026-12-12 · SCR-01 açılış oturum başına bir kez
+
+- Logo açılışı artık her oturumun ilk ana sayfa açılışında oynar (`sessionStorage["intro-seen"]`); aynı sekmede ana sayfaya dönünce tekrar etmez, yeni sekmede/oturumda yine oynar. `/?intro` ile her zaman. Eski kalıcı kayıt (`localStorage`) yok sayılır.
+- E2E: 1. sekme ilk açılış `play` → `done`; aynı sekmede yeniden yükleme açılışsız; yeni sekmede `play`. Vitest: 46 dosya, 231 test geçti.
+
 ## 2026-12-12 · SCR-01 açılış tek sefer + hero dioraması (HeroDiorama)
 
 - **Açılış yalnızca ilk ziyarette:** `localStorage["intro-seen"]`; `/?intro` ile yeniden oynar. E2E: ilk yüklemede `intro=done`, ikinci yüklemede açılış yok, hero ve Dino doğrudan geliyor.
