@@ -7,7 +7,7 @@
   "screens": [
     {
       "id": "SCR-01",
-      "title": "Açılış (3B oyuncu kartı açılışı, piksel parallax sahne, yaşayan Dino, kaydırınca gezen Dino, hero HUD, bölüm haritası, geri sayım)",
+      "title": "Açılış (3B davetiye açılışı, piksel parallax sahne, yaşayan Dino, kaydırınca gezen Dino, hero HUD, bölüm haritası, geri sayım)",
       "source": "code",
       "route": "/",
       "status": "kodlandı",

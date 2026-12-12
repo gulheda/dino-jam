@@ -1,5 +1,12 @@
 # Test Raporu
 
+## 2026-12-12 · SCR-01 davetiye açılışına dönüş
+
+- Kullanıcı isteğiyle oyuncu kartı (CardIntro) kaldırıldı, 3B davetiye (InviteIntro: mum mühür, açılan zarf, varaklı kart, konfeti, karta dalış) geri geldi. Davetiye yeni açılış protokolüne bağlandı (`data-intro3d`, ilerleme saati ilk kareden sonra başlar, negatif dt sıfırlanır, sabit zaman aşımı yerine kare gelmezse bitiren bekçi).
+- Davetiye bitince `data-reveal="on"`: piksel sahne katman katman kurulur, Dino düşer. Kaydırınca gezen Dino aynen duruyor.
+- E2E (üretim derlemesi, 1440×900): davetiye 7,3 sn'de bitti, `intro=done`, konsol hatası yok. Ekran görüntüleri: mühürlü zarf, açılan kart, ana ekran.
+- `npm run typecheck` temiz. Vitest (uzatılmış süre): 46 dosya, 231 test geçti.
+
 ## 2026-12-11 · SCR-01 oyuncu kartı açılışı ve kaydırma Dino'su
 
 - **Açılış (CardIntro, Three.js):** Holografik "oyuncu giriş kartı" (DINO JAM 2027, sezon/seviye, barkod, PRESS START) dönerek masaya düşer, konfeti saçılır, camgöbeği ışık kartın üzerinden geçer. Kamera kartın penceresine dalar. Davetiye/zarf öğesi yok.
