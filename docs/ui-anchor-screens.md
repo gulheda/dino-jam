@@ -31,4 +31,4 @@ Yukarıdan bakışlı ızgara (20×12 karo). Kapılar: Saat Kulesi (takvim, duyu
 
 ## SCR-07 Oyuncu paneli — Oyuncu, Konsept B, route `/panel`
 
-Kabuk: sol "envanter" menüsü, üst HUD çubuğu (etkinlik, aktif aşama, zil, tema, profil). İçerik: 4 `ProgressBar` (başvuru durumu, devam oranı, yaratıcı girdi, teslim), "Sıradaki görev" `HudCard`, takım kartı, son duyurular. Boş durum: "Henüz takımın yok" + Dino look. Başarı: "BAŞARIM AÇILDI" DinoToast. Durum: kimlik doğrulamadan sonra (FEAT-01) kodlanacak.
+Kabuk: sol "envanter" menüsü, üst HUD çubuğu (etkinlik, aktif aşama, zil, tema, profil). İçerik: 4 `ProgressBar` (başvuru durumu, devam oranı, yaratıcı girdi, teslim), "Sıradaki görev" `HudCard`, takım kartı, son duyurular. Boş durum: "Henüz takımın yok" + Dino look. Başarı: "BAŞARIM AÇILDI" DinoToast. Durum: kodlandı (FEAT-19, 2026-12-13); katılımcı rolünde gösterilir, diğer rollerin paneli rol kartlarıyla kalır.

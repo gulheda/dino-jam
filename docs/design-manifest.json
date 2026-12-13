@@ -43,10 +43,10 @@
     },
     {
       "id": "SCR-07",
-      "title": "Oyuncu paneli ana ekranı",
+      "title": "Oyuncu paneli: envanter menüsü, HUD şeridi, 4 ilerleme çubuğu, sıradaki görev, takım, duyurular, başarımlar (BAŞARIM AÇILDI DinoToast)",
       "source": "code",
       "route": "/panel",
-      "status": "taslak"
+      "status": "kodlandı"
     },
     {
       "id": "SCR-09",

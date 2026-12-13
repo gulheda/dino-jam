@@ -21,6 +21,8 @@ import { listJuryGames } from "@/server/services/jury";
 import { nextSession } from "@/server/services/training";
 import { inputsProgress } from "@/server/services/creative";
 import { myCertificates } from "@/server/services/certificates";
+import { playerDashboard } from "@/server/services/player";
+import { PlayerHome } from "@/components/player/PlayerHome";
 import { hhmm, dayKey } from "@/lib/training";
 import { GAME_STATUS_LABEL } from "@/lib/games";
 import { Countdown } from "@/components/ui/Countdown";
@@ -58,9 +60,52 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const juryDesk = active?.role === "jury" && active.eventId ? await listJuryGames(db, s.actor, active.eventId).catch(() => null) : null;
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
+  const player = active?.role === "participant" && active.eventId ? await playerDashboard(db, s.actor, active.eventId, now) : null;
   const certs = await myCertificates(db, s.actor);
   const validCerts = certs.filter((c) => !c.revokedAt).length;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
+  const certCard = certs.length > 0 && (
+            <HudCard title="Sertifikalarım" badge={<span className={`badge ${validCerts ? "badge--neon" : "badge--muted"}`}>{validCerts} GEÇERLİ</span>}>
+              <p>{certs[0]!.title}{certs.length > 1 ? ` ve ${certs.length - 1} belge daha` : ""}. PDF olarak indir ya da doğrulama bağlantısını paylaş.</p>
+              <Link className="pixel-btn pixel-btn--primary" href="/sertifikalarim">Sertifikalarıma git</Link>
+            </HudCard>
+          );
+  const trainingCard = training && training.total > 0 && (
+            <HudCard active={training.next?.state === "now"} title="Eğitim kampı" badge={<span className="badge badge--cyan">{training.done}/{training.total}</span>}>
+              {training.next ? (
+                <p>{training.next.state === "now" ? "Şimdi: " : "Sıradaki: "}<strong>{training.next.title}</strong><br /><small>{dayKey(training.next.startsAt)} · {hhmm(training.next.startsAt)}{training.next.location && ` · ${training.next.location}`}</small></p>
+              ) : <p>Tüm oturumlar tamamlandı.</p>}
+              <Link className="pixel-btn pixel-btn--primary" href={training.next ? `/egitim/${training.next.id}` : "/egitim"}>{training.next ? "Oturuma git" : "Görev listesi"}</Link>
+            </HudCard>
+          );
+  const jamCard = jam && jam.phase !== "unscheduled" && (
+            <HudCard title="Jam" badge={jam.theme ? <span className="badge badge--neon">TEMA AÇIK</span> : <span className="badge badge--muted">TEMA GİZLİ</span>}>
+              {jam.phase === "ended" ? <p>Jam bitti.</p>
+                : !jam.theme && jam.themeRevealAt ? <Countdown target={jam.themeRevealAt.toISOString()} serverNow={now.toISOString()} label="TEMA AÇIKLANIYOR" />
+                : jam.jamEndsAt ? <><p>Tema: <strong>{jam.theme}</strong></p><Countdown target={(jam.phase === "running" ? jam.jamEndsAt : jam.jamStartsAt ?? jam.jamEndsAt).toISOString()} serverNow={now.toISOString()} label={jam.phase === "running" ? "JAM BİTİŞİNE" : "JAM BAŞLANGICINA"} /></> : null}
+              <Link className="pixel-btn pixel-btn--primary" href="/jam">Jam arenası</Link>
+            </HudCard>
+          );
+  const attendanceCard = mine && (
+            <HudCard title="Devamım" badge={mine.warn ? <span className="badge badge--brick">UYARI</span> : undefined}>
+              <div className="my-attendance">
+                {mine.rate === null ? <p>Henüz biten oturum yok. Oturumlarda eğitmenin ekranındaki QR kodu okutarak yoklama verirsin.</p> : (
+                  <>
+                    <ProgressBar value={mine.rate} max={100} label={`Devam oranı · eşik %${mine.threshold}`} />
+                    {mine.warn && <Alert tone="error">Devam oranın %{mine.rate}; sertifika ve jam için gereken %{mine.threshold} eşiğinin altında. Kaçırdığın oturum için mazeretin varsa eğitmenine bildir.</Alert>}
+                  </>
+                )}
+                {mine.sessions.length > 0 && (
+                  <ul className="my-attendance__list">
+                    {mine.sessions.map((x) => {
+                      const lab = x.status ? ATTENDANCE_LABEL[x.status] : null;
+                      return <li key={x.id}><span>{x.title} <span className="field__help">· {shortDate(x.startsAt)}</span></span>{lab ? <StatusBadge status={lab[0]} label={lab[1]} /> : <span className="field__help">yaklaşan</span>}</li>;
+                    })}
+                  </ul>
+                )}
+              </div>
+            </HudCard>
+          );
   return (
     <>
       <TopBar />
@@ -70,7 +115,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
           {m === "sifre" && <Alert tone="ok">Şifren değiştirildi. Diğer cihazlardaki oturumların kapatıldı.</Alert>}
           <p className="eyebrow">Lobi</p>
           <h1 className="section-title">Hoş geldin, {s.user.fullName.split(" ")[0]}</h1>
-          {active ? (
+          {active && !player ? (
             <HudCard active title={active.eventName ?? "Tüm sistem"} badge={<span className="badge badge--neon">{ROLE_LABEL[active.role]}</span>}>
               <p>{ROLE_HINT[active.role]}</p>
               <div className="admin-grid__actions">
@@ -79,6 +124,17 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               </div>
             </HudCard>
           ) : null}
+          {player && active?.eventId && (
+            <PlayerHome d={player} eventId={active.eventId} now={now}>
+              <div className="player__row">
+                <HudCard title="Karakter sınıfı"><div id="jam-rolu"><SkillPicker eventId={active.eventId} skill={skill} /></div></HudCard>
+                {jamCard || trainingCard}
+              </div>
+              {jamCard && trainingCard}
+              {attendanceCard}
+              {certCard}
+            </PlayerHome>
+          )}
           {teaching && (
             <HudCard title="Oturumlarım">
               {teaching.length === 0 ? <p>Yaklaşan oturumun yok. Organizatör seni bir oturuma eğitmen olarak atadığında burada görünür.</p> : (
@@ -109,7 +165,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               )}
             </HudCard>
           )}
-          {mine && active?.eventId && (
+          {mine && active?.eventId && !player && (
             <div className="payouts__grid">
               <HudCard title="Jam rolün">
                 <SkillPicker eventId={active.eventId} skill={skill} />
@@ -125,67 +181,29 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               </HudCard>
             </div>
           )}
-          {inputs && (
+          {inputs && !player && (
             <HudCard active={inputs.open && inputs.filled < inputs.required} title="Yaratıcı girdiler" badge={<span className={`badge ${inputs.filled >= inputs.required ? "badge--neon" : "badge--cyan"}`}>{inputs.filled}/{inputs.required}</span>}>
               <ProgressBar value={inputs.filled} max={inputs.required} label={`${inputs.filled}/${inputs.required} girdi`} />
               <p>{inputs.open ? (inputs.deadline ? `Sandık ${shortDate(inputs.deadline)} tarihinde kilitlenir.` : "Kavram, renk ve cümleni sandığa koy.") : "Sandık kilitlendi."}</p>
               <Link className={`pixel-btn ${inputs.open && inputs.filled < inputs.required ? "pixel-btn--primary" : "pixel-btn--secondary"}`} href="/girdiler">{inputs.open ? "Girdileri yaz" : "Girdilerim"}</Link>
             </HudCard>
           )}
-          {certs.length > 0 && (
-            <HudCard title="Sertifikalarım" badge={<span className={`badge ${validCerts ? "badge--neon" : "badge--muted"}`}>{validCerts} GEÇERLİ</span>}>
-              <p>{certs[0]!.title}{certs.length > 1 ? ` ve ${certs.length - 1} belge daha` : ""}. PDF olarak indir ya da doğrulama bağlantısını paylaş.</p>
-              <Link className="pixel-btn pixel-btn--primary" href="/sertifikalarim">Sertifikalarıma git</Link>
-            </HudCard>
-          )}
-          {training && training.total > 0 && (
-            <HudCard active={training.next?.state === "now"} title="Eğitim kampı" badge={<span className="badge badge--cyan">{training.done}/{training.total}</span>}>
-              {training.next ? (
-                <p>{training.next.state === "now" ? "Şimdi: " : "Sıradaki: "}<strong>{training.next.title}</strong><br /><small>{dayKey(training.next.startsAt)} · {hhmm(training.next.startsAt)}{training.next.location && ` · ${training.next.location}`}</small></p>
-              ) : <p>Tüm oturumlar tamamlandı.</p>}
-              <Link className="pixel-btn pixel-btn--primary" href={training.next ? `/egitim/${training.next.id}` : "/egitim"}>{training.next ? "Oturuma git" : "Görev listesi"}</Link>
-            </HudCard>
-          )}
+          {!player && certCard}
+          {!player && trainingCard}
           {juryDesk && (
             <HudCard active={juryDesk.done < juryDesk.total} title="Jüri masası" badge={<span className={`badge ${juryDesk.done === juryDesk.total && juryDesk.total > 0 ? "badge--neon" : "badge--cyan"}`}>{juryDesk.done}/{juryDesk.total}</span>}>
               <ProgressBar value={juryDesk.done} max={Math.max(1, juryDesk.total)} label={`${juryDesk.done}/${juryDesk.total} oyun puanlandı`} />
               <Link className="pixel-btn pixel-btn--primary" href="/juri">{juryDesk.total === 0 ? "Jüri masası" : juryDesk.done < juryDesk.total ? "Puanlamaya devam et" : "Puanlarını gör"}</Link>
             </HudCard>
           )}
-          {jam && jam.phase !== "unscheduled" && (
-            <HudCard title="Jam" badge={jam.theme ? <span className="badge badge--neon">TEMA AÇIK</span> : <span className="badge badge--muted">TEMA GİZLİ</span>}>
-              {jam.phase === "ended" ? <p>Jam bitti.</p>
-                : !jam.theme && jam.themeRevealAt ? <Countdown target={jam.themeRevealAt.toISOString()} serverNow={now.toISOString()} label="TEMA AÇIKLANIYOR" />
-                : jam.jamEndsAt ? <><p>Tema: <strong>{jam.theme}</strong></p><Countdown target={(jam.phase === "running" ? jam.jamEndsAt : jam.jamStartsAt ?? jam.jamEndsAt).toISOString()} serverNow={now.toISOString()} label={jam.phase === "running" ? "JAM BİTİŞİNE" : "JAM BAŞLANGICINA"} /></> : null}
-              <Link className="pixel-btn pixel-btn--primary" href="/jam">Jam arenası</Link>
-            </HudCard>
-          )}
+          {!player && jamCard}
           {support !== null && (
             <HudCard title="Jam desteği" badge={support > 0 ? <span className="badge badge--brick">{support} AÇIK</span> : undefined}>
               <p>{support > 0 ? `${support} takım yardım bekliyor.` : "Açık destek talebi yok."}</p>
               <Link className="pixel-btn pixel-btn--secondary" href="/destek">Destek kutusu</Link>
             </HudCard>
           )}
-          {mine && (
-            <HudCard title="Devamım" badge={mine.warn ? <span className="badge badge--brick">UYARI</span> : undefined}>
-              <div className="my-attendance">
-                {mine.rate === null ? <p>Henüz biten oturum yok. Oturumlarda eğitmenin ekranındaki QR kodu okutarak yoklama verirsin.</p> : (
-                  <>
-                    <ProgressBar value={mine.rate} max={100} label={`Devam oranı · eşik %${mine.threshold}`} />
-                    {mine.warn && <Alert tone="error">Devam oranın %{mine.rate}; sertifika ve jam için gereken %{mine.threshold} eşiğinin altında. Kaçırdığın oturum için mazeretin varsa eğitmenine bildir.</Alert>}
-                  </>
-                )}
-                {mine.sessions.length > 0 && (
-                  <ul className="my-attendance__list">
-                    {mine.sessions.map((x) => {
-                      const lab = x.status ? ATTENDANCE_LABEL[x.status] : null;
-                      return <li key={x.id}><span>{x.title} <span className="field__help">· {shortDate(x.startsAt)}</span></span>{lab ? <StatusBadge status={lab[0]} label={lab[1]} /> : <span className="field__help">yaklaşan</span>}</li>;
-                    })}
-                  </ul>
-                )}
-              </div>
-            </HudCard>
-          )}
+          {!player && attendanceCard}
           {!active && (
             <div className="empty">
               <Dino pose="look" size={112} label="Etrafa bakan Dino" />

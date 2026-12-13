@@ -1162,3 +1162,44 @@ textarea.field__input { resize: vertical; min-height: 120px; }
   .campus__card, .campus__card--left, .campus__card--up, .campus__card--up.campus__card--left { left: 0 !important; top: 100% !important; width: 100%; transform: none; margin-top: var(--space-2); }
   .campus__map { margin-bottom: 0; }
 }
+
+/* ── SCR-07 Oyuncu paneli (FEAT-19) ── */
+.player { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-4); align-items: start; margin-top: var(--space-3); }
+.player__inv { position: sticky; top: var(--space-3); border: 1px solid var(--color-line); padding: var(--space-3); background: var(--color-bg-surface); }
+.player__inv-title { font-size: 11px; color: var(--color-text-muted); margin: 0 0 var(--space-2); }
+.player__inv ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.player__inv a { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); color: var(--color-text); text-decoration: none; font-family: var(--font-hud); font-size: 12px; border-left: 3px solid transparent; }
+.player__inv a::before { content: ""; width: 6px; height: 6px; background: var(--color-line); }
+.player__inv a:hover { border-left-color: var(--color-accent-cyan); }
+.player__inv a[aria-current="page"] { border-left-color: var(--color-accent-neon); color: var(--color-accent-neon); }
+.player__inv a[aria-current="page"]::before { background: var(--color-accent-neon); }
+.player__main { display: grid; gap: var(--space-3); min-width: 0; }
+.player__hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); }
+.player__hud-event { margin: 0; font-size: 12px; color: var(--color-accent-cyan); }
+.player__hud-stage { margin: var(--space-1) 0 0; }
+.player__bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.player__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); align-items: stretch; }
+.player__task { font-family: var(--font-body); font-weight: 600; font-size: 18px; margin: 0 0 var(--space-1); color: var(--color-text); }
+.player__empty { display: flex; gap: var(--space-3); align-items: center; }
+.player__news { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.player__ach { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.player__ach li { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.player__ach li.is-on { color: var(--color-text); }
+.player__ach-icon { font-size: 16px; color: var(--color-line); }
+.player__ach li.is-on .player__ach-icon { color: var(--color-trophy); }
+@media (max-width: 900px) {
+  .player { grid-template-columns: 1fr; }
+  .player__inv { position: static; }
+  .player__inv ul { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .player__row, .player__bars { grid-template-columns: 1fr; }
+}
+
+/* DinoToast: BAŞARIM AÇILDI */
+.dino-toast-wrap { position: fixed; left: 50%; bottom: var(--space-4); transform: translateX(-50%); z-index: 60; pointer-events: none; }
+.dino-toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); pointer-events: auto; min-width: 260px; }
+[data-motion="on"] .dino-toast { animation: toast-in 360ms steps(6) both; }
+@keyframes toast-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.dino-toast__kicker { margin: 0; font-family: var(--font-hud); font-size: 11px; color: var(--color-accent-neon); }
+.dino-toast__title { margin: 2px 0 0; font-weight: 600; }
+.dino-toast__close { margin-left: auto; background: none; border: 0; color: var(--color-text-muted); font-size: 20px; cursor: pointer; }
+.player__empty > .dino { flex: none; }

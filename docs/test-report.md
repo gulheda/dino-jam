@@ -1,5 +1,26 @@
 # Test Raporu
 
+## FEAT-19 Oyuncu paneli, SCR-07 çapa ekran (2026-12-13)
+
+- Kapsam: katılımcı rolünde `/panel` SCR-07 kabuğu:
+  - envanter menüsü, HUD şeridi (aktif bölüm ve sıradaki bölüme geri sayım);
+  - 4 ilerleme çubuğu (başvuru, devam, yaratıcı girdi, teslim) ve "Sıradaki görev";
+  - takım kartı, son duyurular, başarımlar ve "BAŞARIM AÇILDI" DinoToast.
+- Diğer rollerin paneli değişmedi.
+- Birim (`tests/unit/player.test.ts`, 5 test):
+  - yalnızca katılımcı okur (jüri ve organizatör 403);
+  - boş oyuncu: takım yok; sandık açıkken görev girdiler, kapanınca jam rolü;
+  - jam sürerken kesinleştirmeyen takımın görevi teslim; kesinleştirende "Oyun teslim" başarımı;
+  - süren oturum her görevden önce gelir; ilk yoklama başarımı ve devam %100;
+  - duyurular yalnızca bu etkinlikten ve katılımcı hedefli olanlar (jüriye özel görünmez).
+- Tarayıcı (`next start`, demo katılımcı):
+  - kabuk 9 envanter bağlantısı, HUD geri sayımı, 4 çubuk, "Yaratıcı girdilerini yaz" görevi ve takımsız boş durumla açıldı;
+  - toast ilk girişte "Kampa kabul" gösterdi, yenileyince tekrar çıkmadı;
+  - 1440 ve 390 genişlikte taşma yok;
+  - organizatör panelinde oyuncu kabuğu yok;
+  - konsol hatası yok.
+- Tam takım: 50 dosya / 255 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-18 Piksel Kampüs Haritası (2026-12-13)
 
 - Kapsam: SCR-02 `/harita` (Vitrin, Konsept C).
