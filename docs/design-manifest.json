@@ -154,6 +154,13 @@
       "status": "kodlandı"
     },
     {
+      "id": "SCR-28",
+      "title": "Sponsor, bütçe ve envanter: özet, maliyet kalemleri, sponsorlar, gelir/gider, envanter ve görev dağılımı, ikram planı; vitrin sponsor şeridi",
+      "source": "code",
+      "route": "/yonetim/etkinlikler/[id]/butce",
+      "status": "kodlandı"
+    },
+    {
       "id": "SCR-19",
       "title": "Arşiv listesi ve arşiv etkinlik sayfası (kendi teması, istatistik, Hall of Fame, kayıtlı oyunlar)",
       "source": "code",

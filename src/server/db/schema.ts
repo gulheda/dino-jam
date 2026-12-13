@@ -30,6 +30,11 @@ export const creativeKindEnum = pgEnum("creative_kind", ["concept", "color", "se
 export const certificateKindEnum = pgEnum("certificate_kind", ["participation", "award", "instructor", "jury"]);
 export const mediaKindEnum = pgEnum("media_kind", ["photo", "video"]);
 export const mediaStatusEnum = pgEnum("media_status", ["pending", "approved", "rejected", "hidden"]);
+export const sponsorTierEnum = pgEnum("sponsor_tier", ["main", "gold", "silver", "supporter"]);
+export const budgetKindEnum = pgEnum("budget_kind", ["income", "expense"]);
+export const inventoryCategoryEnum = pgEnum("inventory_category", ["equipment", "catering", "prize", "stationery", "other"]);
+export const inventoryStatusEnum = pgEnum("inventory_status", ["planned", "ready", "distributed"]);
+export const mealKindEnum = pgEnum("meal_kind", ["breakfast", "lunch", "dinner", "snack"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
   "submitted", "under_review", "accepted", "waitlisted", "rejected", "confirmed", "declined",
@@ -703,6 +708,66 @@ export const mediaReports = pgTable("media_reports", {
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   createdAt: createdAt(),
 }, (t) => [primaryKey({ columns: [t.mediaId, t.userId] })]);
+
+// ── Sponsor, bütçe ve envanter (FEAT-21) ──────────────────
+export const sponsors = pgTable("sponsors", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  tier: sponsorTierEnum("tier").notNull().default("supporter"),
+  websiteUrl: text("website_url"),
+  cashKurus: integer("cash_kurus").notNull().default(0),
+  inKind: text("in_kind").notNull().default(""),
+  isPublic: boolean("is_public").notNull().default(true),
+  position: integer("position").notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("sponsors_event_name").on(t.eventId, t.name), check("sponsors_cash", sql`${t.cashKurus} >= 0`)]);
+
+export const budgetEntries = pgTable("budget_entries", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  kind: budgetKindEnum("kind").notNull(),
+  category: text("category").notNull(),
+  title: text("title").notNull(),
+  amountKurus: integer("amount_kurus").notNull(),
+  occurredOn: timestamp("occurred_on", { withTimezone: true }).notNull(),
+  sponsorId: uuid("sponsor_id").references(() => sponsors.id, { onDelete: "set null" }),
+  note: text("note").notNull().default(""),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [index("budget_entries_event").on(t.eventId, t.occurredOn), check("budget_entries_amount", sql`${t.amountKurus} > 0`)]);
+
+export const inventoryItems = pgTable("inventory_items", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  category: inventoryCategoryEnum("category").notNull(),
+  quantity: integer("quantity").notNull().default(1),
+  unit: text("unit").notNull().default("adet"),
+  unitCostKurus: integer("unit_cost_kurus"),
+  sponsorId: uuid("sponsor_id").references(() => sponsors.id, { onDelete: "set null" }),
+  responsibleId: uuid("responsible_id").references(() => users.id, { onDelete: "set null" }),
+  location: text("location").notNull().default(""),
+  status: inventoryStatusEnum("status").notNull().default("planned"),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("inventory_items_event").on(t.eventId, t.category),
+  check("inventory_items_qty", sql`${t.quantity} >= 0 AND (${t.unitCostKurus} IS NULL OR ${t.unitCostKurus} >= 0)`),
+]);
+
+export const cateringPlans = pgTable("catering_plans", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  servedAt: timestamp("served_at", { withTimezone: true }).notNull(),
+  meal: mealKindEnum("meal").notNull(),
+  headcount: integer("headcount").notNull(),
+  unitCostKurus: integer("unit_cost_kurus").notNull().default(0),
+  supplier: text("supplier").notNull().default(""),
+  sponsorId: uuid("sponsor_id").references(() => sponsors.id, { onDelete: "set null" }),
+  note: text("note").notNull().default(""),
+  createdAt: createdAt(),
+}, (t) => [index("catering_plans_event").on(t.eventId, t.servedAt), check("catering_plans_nums", sql`${t.headcount} > 0 AND ${t.unitCostKurus} >= 0`)]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {

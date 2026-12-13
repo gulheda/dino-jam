@@ -15,6 +15,7 @@ import { shortDate, stageState } from "@/lib/format";
 import { themeLayout, themeStyle } from "@/lib/theme";
 import { getDb } from "@/server/db/client";
 import { getLandingData } from "@/server/services/events";
+import { SPONSOR_TIERS } from "@/lib/budget";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ const STATE_BADGE = { done: "done", active: "active", upcoming: "upcoming" } as 
 
 export default async function Home() {
   const now = new Date();
-  const { event, stages, news, theme, nextMilestone, archived, faqs } = await getLandingData(await getDb(), now);
+  const { event, stages, news, theme, nextMilestone, archived, faqs, sponsors } = await getLandingData(await getDb(), now);
   const applicationOpen = !!event?.applicationOpensAt && event.applicationOpensAt <= now
     && (!event.applicationClosesAt || now < event.applicationClosesAt);
 
@@ -129,6 +130,24 @@ export default async function Home() {
                   );
                 })}
               </ol>
+            </div>
+          </section>
+        )}
+        {sponsors.length > 0 && (
+          <section className="sponsors" aria-labelledby="sponsor-baslik">
+            <div className="container">
+              <p className="eyebrow">Destekçiler</p>
+              <h2 id="sponsor-baslik" className="section-title">Sponsorlar</h2>
+              <ul className="sponsors__list">
+                {sponsors.map((sp) => (
+                  <li key={sp.id} className={`sponsors__item sponsors__item--${sp.tier}`}>
+                    <span className="sponsors__tier">{SPONSOR_TIERS[sp.tier]}</span>
+                    {sp.websiteUrl
+                      ? <a className="sponsors__name" href={sp.websiteUrl} target="_blank" rel="noopener noreferrer sponsored">{sp.name}</a>
+                      : <span className="sponsors__name">{sp.name}</span>}
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
         )}

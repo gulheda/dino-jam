@@ -3,7 +3,9 @@ import { can } from "@/server/auth/can";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, seedArchiveDemo, seedDemoUsers } from "@/server/db/seed-demo";
 import { getArchivedEvent } from "@/server/services/archive";
 import { getSession, login } from "@/server/services/auth";
+import { seedBudgetDemo } from "@/server/db/seed-budget";
 import { seedMediaDemo } from "@/server/db/seed-media";
+import { budgetTotals, publicSponsors } from "@/server/services/budget";
 import { prepareMedia } from "@/server/files/media";
 import { mediaWall, moderationQueue, wallEvent } from "@/server/services/media";
 import { memoryStore } from "@/server/storage";
@@ -47,5 +49,19 @@ describe("demo hesaplar", () => {
     expect((await getArchivedEvent(db, "dino-jam-2025")).media).toHaveLength(2);
     const png = await store.get((await db.query.mediaItems.findFirst())!.storageKey);
     expect("error" in prepareMedia(png!)).toBe(false);
+  });
+
+  it("bütçe demosu: 2027'de 3 sponsor, gelir > gider; sponsorlu kalemler gidere yazılmaz; 2025'te kayıt var", async () => {
+    const db = await freshDb();
+    await seedDemoUsers(db);
+    expect(await seedBudgetDemo(db)).toBe(true);
+    expect(await seedBudgetDemo(db)).toBe(false);
+    const ev = await wallEvent(db, null);
+    expect((await publicSponsors(db, ev.id)).map((s) => s.tier)).toEqual(["main", "gold", "supporter"]);
+    const t = await budgetTotals(db, ev.id);
+    expect(t.incomeKurus).toBe(5_000_000);
+    expect(t.costLines.find((l) => l.key === "catering")!.kurus).toBe(45 * 9000 + 45 * 14000 * 2);
+    expect(t.balanceKurus).toBeGreaterThan(0);
+    expect(t.inKind.length).toBeGreaterThanOrEqual(4);
   });
 });

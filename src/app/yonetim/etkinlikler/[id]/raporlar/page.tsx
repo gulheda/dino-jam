@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Dino } from "@/components/ui/Dino";
 import { HudCard } from "@/components/ui/HudCard";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -33,7 +34,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     ["Ortalama devam", r.attendance.average === null ? "—" : `%${r.attendance.average}`],
     ["Teslim edilen oyun", String(r.submissions.submitted)],
     ["Jüri ilerlemesi", juryPct === null ? "—" : `%${juryPct}`],
-    ["Toplam hakediş", tl(r.budget.totalKurus)],
+    ["Bakiye", tl(r.budget.balanceKurus)],
   ];
   const href = (f: string) => `/api/etkinlikler/${id}/rapor?format=${f}`;
   return (
@@ -101,7 +102,19 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           )}
         </HudCard>
 
-        <HudCard title="Bütçe (gider)">
+        <HudCard title="Bütçe" badge={<Link className="badge badge--cyan" href={`/yonetim/etkinlikler/${id}/butce`}>Ayrıntı</Link>}>
+          {r.budget.incomeKurus === 0 && r.budget.expenseKurus === 0 ? <Empty text="Henüz gelir ya da gider yok." /> : (
+            <dl className="report__list">
+              <div><dt>Toplam gelir</dt><dd>{tl(r.budget.incomeKurus)}</dd></div>
+              <div><dt>Toplam gider</dt><dd>{tl(r.budget.expenseKurus)}</dd></div>
+              <div><dt>Bakiye</dt><dd>{tl(r.budget.balanceKurus)}</dd></div>
+              {r.budget.perParticipantKurus !== null && <div><dt>Katılımcı başına</dt><dd>{tl(r.budget.perParticipantKurus)}</dd></div>}
+              {r.budget.costLines.slice(0, 4).map((l) => <div key={l.key}><dt>{l.label}</dt><dd>{tl(l.kurus)}</dd></div>)}
+            </dl>
+          )}
+        </HudCard>
+
+        <HudCard title="Eğitmen hakedişi">
           {r.budget.totalKurus === 0 && r.budget.pendingMinutes === 0 ? <Empty text="Henüz hakediş yok." /> : (
             <>
               <ProgressBar label="Ödenen / toplam (TL)" value={Math.round(r.budget.paidKurus / 100)} max={Math.max(1, Math.round(r.budget.totalKurus / 100))} />
@@ -114,7 +127,6 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
               </dl>
             </>
           )}
-          <p className="field__help">Bu bölüm eğitmen hakediş giderini gösterir.</p>
         </HudCard>
       </div>
     </div>

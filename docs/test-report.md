@@ -1,5 +1,32 @@
 # Test Raporu
 
+## FEAT-21 Sponsor, bütçe ve envanter, SCR-28 (2026-12-13)
+
+- Kapsam:
+  - Bütçe sekmesi: özet, maliyet kalemleri, sponsorlar, gelir/gider, envanter ve görev dağılımı, ikram planı;
+  - vitrin sponsor şeridi;
+  - rapor ve dışa aktarmada gelir, gider, bakiye ve maliyet kalemleri; yıllar arası raporda gelir ve gider.
+- Birim (`tests/unit/budget.test.ts`, 4 test):
+  - yalnızca etkinliğin organizatörü erişir; arşiv salt okunur;
+  - sponsor: doğrulama, yalnızca https, benzersiz ad; kutucuk boşken gizlenir; vitrinde tutar yok;
+  - gelir/gider, envanter ve ikram:
+    - sponsorlu ve bağış kalemler gidere yazılmaz;
+    - kategori birleştirme (elle ikram + ikram planı);
+    - bakiye ve katılımcı başına maliyet;
+    - sorumlu yalnızca etkinlik ekibinden;
+    - denetim kaydına tutar yazılmaz;
+  - "Maliyet kalemleri", "Bütçe" ve "Ayni destekler" tabloları rapora girer.
+- Birim, `seed-demo.test.ts`: bütçe demosu.
+- Tarayıcı (`next start`, demo organizatör):
+  - açılışta 3 sponsor şeridi; tutar sızmıyor;
+  - özet: gelir 50.000 TL, gider 38.550 TL;
+  - hatalı tutar alan hatası verdi; gider eklenince özet ve çubuklar güncellendi;
+  - envanter durum/miktar güncellemesi kaydedildi; ikram eklendi;
+  - sponsor gizlenince açılış sayfasından düştü;
+  - Raporlar sekmesinde Bütçe kartı; CSV'de bakiye ve maliyet kalemleri;
+  - 390 genişlikte taşma yok; konsol hatası yok.
+- Tam takım: 53 dosya / 271 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-20 Medya ve sosyal, SCR-17 (2026-12-13)
 
 - Kapsam:

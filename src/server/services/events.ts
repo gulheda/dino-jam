@@ -4,6 +4,7 @@ import { can } from "../auth/can";
 import type { Db } from "../db/client";
 import { announcements, auditLogs, eventFaqs, eventStages, eventThemes, events } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
+import { publicSponsors } from "./budget";
 import { validateThemeTokens } from "./theme.schema";
 
 /** Vitrine açık etkinlik alanları. Jam teması burada bilerek yok (AT-11). */
@@ -20,9 +21,9 @@ export type PublicEvent = Awaited<ReturnType<typeof getLandingData>>["event"];
 export async function getLandingData(db: Db, now = new Date()) {
   const [event] = await db.select(publicEventColumns).from(events)
     .where(eq(events.status, "published")).orderBy(desc(events.year)).limit(1);
-  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [] };
+  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [], sponsors: [] };
 
-  const [stages, news, theme, archived, faqs] = await Promise.all([
+  const [stages, news, theme, archived, faqs, sponsors] = await Promise.all([
     db.select().from(eventStages).where(eq(eventStages.eventId, event.id)).orderBy(asc(eventStages.position)),
     db.select({ id: announcements.id, title: announcements.title, publishedAt: announcements.publishedAt })
       .from(announcements)
@@ -33,6 +34,7 @@ export async function getLandingData(db: Db, now = new Date()) {
       .where(eq(events.status, "archived")).orderBy(desc(events.year)),
     db.select({ question: eventFaqs.question, answer: eventFaqs.answer }).from(eventFaqs)
       .where(eq(eventFaqs.eventId, event.id)).orderBy(asc(eventFaqs.position)),
+    publicSponsors(db, event.id),
   ]);
 
   const candidates = [
@@ -42,7 +44,7 @@ export async function getLandingData(db: Db, now = new Date()) {
   ].filter((c): c is { label: string; at: Date } => !!c.at && c.at > now)
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 
-  return { event, stages, news, theme, archived, faqs, nextMilestone: candidates[0] ?? null };
+  return { event, stages, news, theme, archived, faqs, sponsors, nextMilestone: candidates[0] ?? null };
 }
 
 export async function getThemeById(db: Db, themeId: string) {
