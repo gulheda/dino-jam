@@ -1,5 +1,28 @@
 # Test Raporu
 
+## FEAT-18 Piksel Kampüs Haritası (2026-12-13)
+
+- Kapsam: SCR-02 `/harita` (Vitrin, Konsept C).
+  - Kapılar: Saat Kulesi, BAÜN, Teknokent, Park (medya duvarı FEAT-20'ye kadar kilitli) ve Arşiv kapısı.
+  - Kapı kartlarındaki canlı bilgi veritabanından gelir (FR-02.5).
+- Birim (`tests/unit/campus-map.test.ts`, 5 test):
+  - her kapı başlangıçtan kesintisiz bir yolla ulaşılabilir; binalar engeldir;
+  - binaya tıklamak kapısına götürür;
+  - adım kenara ya da engele çıkmaz;
+  - harita verisinde yarışma teması yok (AT-11);
+  - sonuç bağlantısı yalnızca açıklama zamanından sonra çıkar;
+  - yayında etkinlik yokken harita çalışır.
+- Tarayıcı (`next start`):
+  - 1440×900: klavyeyle 8 sola ve 1 yukarı adım Dino'yu Saat Kulesi kapısına götürür, kart açılır, `aria-live` duyurur;
+  - bina karosuna yukarı adım engellenir;
+  - Teknokent binasına tıklayınca Dino karo karo kapıya yürür;
+  - Arşiv kapısında Enter `/arsiv`'e gider;
+  - sayfa kaymaz.
+  - 390×844 dokunmatik: yön düğmeleri görünür ve Dino'yu kapıya götürür; kart haritanın altında tam genişlikte açılır; yatay taşma yok.
+  - Konsol hatası yok.
+- Tam takım: 49 dosya / 250 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+- Not: harita yürüyüş animasyonu tasarım dokümanına göre görsel parçadır; elle doğrulandı (ekran görüntüleri).
+
 ## FEAT-17 Yönetim paneli ve raporlar (2026-12-13)
 
 - Kapsam: FR-19.1. Ekran: SCR-20 (etkinlik "Raporlar" sekmesi ve `/yonetim/raporlar`). İndirme: `/api/etkinlikler/[id]/rapor` ve `/api/raporlar` (`?format=csv|xlsx|pdf`).

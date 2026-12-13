@@ -27,7 +27,7 @@ Tasarım sistemi bu üç ekranda doğrulanır. Kaynak: kod (`source: "code"`); s
 
 ## SCR-02 Piksel Kampüs Haritası — Vitrin, Konsept C, route `/harita`
 
-Yukarıdan bakışlı ızgara (20×12 karo). Kapılar: Saat Kulesi (takvim, duyurular), BAÜN (eğitim), Teknokent (jam, takımlar, galeri, sonuçlar), Park (medya duvarı), Arşiv kapısı. Dino ok tuşları/WASD/tıklama ile yürür; kapıya gelince `HudCard` açılır, Enter ile gider. Haritanın yanında her zaman aynı bağlantıların düz listesi (harita tek yol değildir). Durum: FEAT-18'de kodlanacak.
+Yukarıdan bakışlı ızgara (20×12 karo). Kapılar: Saat Kulesi (takvim, duyurular), BAÜN (eğitim), Teknokent (jam, takımlar, galeri, sonuçlar), Park (medya duvarı), Arşiv kapısı. Dino ok tuşları/WASD/tıklama ile yürür; kapıya gelince `HudCard` açılır, Enter ile gider. Haritanın yanında her zaman aynı bağlantıların düz listesi (harita tek yol değildir). Durum: kodlandı (FEAT-18, 2026-12-13); Park kapısı medya duvarı (FEAT-20) gelene kadar kilitli.
 
 ## SCR-07 Oyuncu paneli — Oyuncu, Konsept B, route `/panel`
 

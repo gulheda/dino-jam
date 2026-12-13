@@ -15,10 +15,10 @@
     },
     {
       "id": "SCR-02",
-      "title": "Piksel Kampüs Haritası",
+      "title": "Piksel Kampüs Haritası: Dino ok tuşları/WASD/tıklama ile yürür; kapıda canlı bilgi kartı; haritasız düz liste",
       "source": "code",
       "route": "/harita",
-      "status": "taslak"
+      "status": "kodlandı"
     },
     {
       "id": "SCR-04",
