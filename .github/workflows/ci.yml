@@ -18,4 +18,9 @@ jobs:
       - run: npm run typecheck
       - name: Testler (PGlite)
         run: npm test
-      - run: npm audit --audit-level=high
+      - name: Üretim derlemesi
+        run: npx next build
+      - name: Bağımlılık taraması (üretim bağımlılıkları)
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Bağımlılık taraması (tümü, yüksek)
+        run: npm audit --audit-level=high

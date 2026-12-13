@@ -11,7 +11,14 @@ npm test           # kabul ve birim testleri (bellek içi Postgres)
 npm run typecheck
 ```
 
-Canlı/CI için `.env.example`'daki `DATABASE_URL` ile PostgreSQL kullanılır.
+Canlı/CI için `.env.example`'daki `DATABASE_URL` ile PostgreSQL kullanılır. Kurulum, ortam değişkenleri, demo hesaplar, yedek/geri yükleme ve güvenlik: `docs/deployment.md`.
+
+```bash
+npm run db:demo -- --yes   # örnek etkinlikler + her rol için demo hesap (parola: Dino2027demo)
+npm run backup             # yedek (backups/<zaman>/)
+npm run restore -- backups/<zaman>
+npm run load-test -- http://localhost:3000 100
+```
 
 ## Dokümanlar
 

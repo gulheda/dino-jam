@@ -26,7 +26,7 @@ Sürüm 0.1 · 8 Aralık 2026 · Sıra: P1 çekirdek akış (başvurudan jüriye
 | FEAT-19 | Oyuncu paneli (çapa ekran) | 06, 08, 09, 14 | SCR-07 | — | P2 | bitti (2026-12-13) |
 | FEAT-20 | Medya ve sosyal | 15 | SCR-17 | — | P3 | bitti (2026-12-13) |
 | FEAT-21 | Sponsor, bütçe, envanter | 17 | SCR-28 | — | P3 | bitti (2026-12-13) |
-| FEAT-22 | Canlıya alma, demo hesaplar, güvenlik taraması, performans | 27 | — | — | P1 | sırada |
+| FEAT-22 | Canlıya alma, demo hesaplar, güvenlik taraması, performans | 27 | — | — | P1 | bitti (2026-12-13): hazırlık; canlı adres initial-deployment aşamasında |
 
 ## Walking skeleton (FEAT-00) tanımı
 

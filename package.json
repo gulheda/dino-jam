@@ -13,7 +13,11 @@
     "db:generate": "drizzle-kit generate",
     "db:seed": "tsx src/server/db/seed-cli.ts",
     "art": "python3 scripts/art/build_scene.py",
-    "jobs": "tsx scripts/run-jobs.ts"
+    "jobs": "tsx scripts/run-jobs.ts",
+    "db:demo": "tsx scripts/seed-demo.ts",
+    "backup": "tsx scripts/backup.ts",
+    "restore": "tsx scripts/restore.ts",
+    "load-test": "node scripts/load-test.mjs"
   },
   "engines": {
     "node": ">=20"

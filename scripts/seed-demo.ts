@@ -1,0 +1,26 @@
+/**
+ * Demo verisi (NFR-OPS.2: her rol için demo hesap, 3 örnek etkinlik). Kullanım: npm run db:demo -- --yes
+ * Üretimde yalnızca ALLOW_DEMO=1 ile çalışır: demo hesapların parolası belgelerde açıktır,
+ * gerçek veri tutan bir kuruluma eklenmemelidir.
+ */
+import { getDb } from "../src/server/db/client";
+import { seedFormFields, seedIfEmpty } from "../src/server/db/seed";
+import { seedBudgetDemo } from "../src/server/db/seed-budget";
+import { seedArchiveDemo, seedDemoUsers } from "../src/server/db/seed-demo";
+import { seedMediaDemo } from "../src/server/db/seed-media";
+import { getStore } from "../src/server/storage";
+
+if (!process.argv.includes("--yes")) { console.error("Onay için --yes ekle: npm run db:demo -- --yes"); process.exit(1); }
+if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO !== "1") { console.error("Üretimde demo verisi için ALLOW_DEMO=1 gerekli."); process.exit(1); }
+
+const db = await getDb();
+const steps: [string, () => Promise<boolean>][] = [
+  ["Örnek etkinlikler", () => seedIfEmpty(db)],
+  ["Başvuru formu alanları", async () => { await seedFormFields(db); return true; }],
+  ["Demo hesaplar", () => seedDemoUsers(db)],
+  ["Arşiv (2025) Hall of Fame", () => seedArchiveDemo(db)],
+  ["Medya duvarı", () => seedMediaDemo(db, getStore())],
+  ["Sponsor ve bütçe", () => seedBudgetDemo(db)],
+];
+for (const [label, run] of steps) console.log(`${label}: ${(await run()) ? "eklendi" : "zaten var, atlandı"}`);
+process.exit(0);

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "@fontsource/pixelify-sans/400.css";
 import "@fontsource/pixelify-sans/700.css";
 import "@fontsource/silkscreen/400.css";
@@ -17,11 +18,13 @@ export const viewport: Viewport = { themeColor: "#0B1A3A", width: "device-width"
 /** Tema ve hareket tercihini ilk boyamadan önce uygular (yanıp sönmeyi önler). */
 const prefsScript = `try{var d=document.documentElement,t=localStorage.getItem("theme"),m=localStorage.getItem("motion");d.dataset.theme=t||"night";d.dataset.motion=m||(matchMedia("(prefers-reduced-motion: reduce)").matches?"off":"on");if(location.pathname==="/"&&d.dataset.motion==="on")d.dataset.intro="play"}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Proxy'nin ürettiği nonce: satır içi tercih betiği CSP altında yalnızca bununla çalışır.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="tr" data-theme="night" data-motion="on" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: prefsScript }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: prefsScript }} />
       </head>
       <body>
         <a href="#icerik" className="skip-link">İçeriğe atla</a>

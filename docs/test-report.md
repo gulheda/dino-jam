@@ -1,5 +1,55 @@
 # Test Raporu
 
+## FEAT-22 Canlıya alma hazırlığı: güvenlik, performans, operasyon (2026-12-13)
+
+- **Güvenlik (NFR-SEC.5)**
+  - Nonce'lu CSP eklendi (`src/proxy.ts`). `tests/unit/csp.test.ts`, 2 test:
+    - betikler yalnızca nonce ile çalışır; `unsafe-eval` yalnızca geliştirmede;
+    - `frame-ancestors 'none'`;
+    - oyun origin'i yalnızca `frame-src`'de;
+    - HTTPS'te `upgrade-insecure-requests`.
+  - Tarayıcı (`next start`): CSP ihlali 0, konsol hatası yok.
+    - Anonim 11 sayfa;
+    - katılımcı 9 sayfa;
+    - organizatör 21 sayfa (16 etkinlik sekmesi dahil);
+    - admin 3 sayfa.
+    - Nonce'lu tercih betiği çalıştı (tema "day" uygulandı, açılış "play"). Harita canvas'ı çizildi. Server action (bütçe kaydı) çalıştı.
+  - Başlıklar:
+    - CSP, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy`, `Referrer-Policy` var;
+    - `X-Powered-By` yok;
+    - HSTS yalnızca `APP_ORIGIN` https iken.
+  - `npm audit --omit=dev`: 0 açık. `npm audit` (tümü): 4 orta düzey bulgu, yalnızca geliştirme aracı drizzle-kit'in esbuild bağımlılığında; canlıya gitmez.
+  - Depoda sır taraması: bulgu yok.
+- **Performans (NFR-PERF.1)**
+  - Servis katmanı (`tests/perf/`): 100 eş zamanlı başvuru, 0 hata (%0,0), toplam 99 ms (PGlite).
+    - 100 başvuru satırı, 100 dosya ve 100 alındı e-postası oluştu.
+  - HTTP (`npm run load-test -- http://localhost:3100 100`, `next start`, tek süreç, yerel makine): 700 istek, hata oranı %0,00.
+
+    | Yol | p50 | p95 |
+    | --- | --- | --- |
+    | `/` | 985 ms | 1378 ms |
+    | `/harita` | 781 ms | 783 ms |
+    | `/oyunlar` | 561 ms | 563 ms |
+    | `/arsiv` | 583 ms | 584 ms |
+    | `/medya` | 677 ms | 678 ms |
+    | `/api/medya` | 116 ms | 117 ms |
+    | `/api/health` | 32 ms | 33 ms |
+
+    Süreler 100 isteğin aynı anda kuyruğa girdiği durumdur.
+- **Operasyon (NFR-OPS.2)**
+  - `tests/unit/backup.test.ts`: PGlite dökümü boş klasöre aynen geri yüklenir; dolu klasörün üzerine yazılmaz.
+  - Betikler E2E verisiyle denendi:
+    - `npm run backup`: `db.tar.gz` 5,4 MB ve `files.tar.gz` (izin 600);
+    - `npm run restore` boş klasöre açtı. Sunucu geri yüklenen veriyle açıldı: medya duvarı 3 kare, dosya 200, sponsor şeridi var;
+    - ikinci geri yükleme "boş değil" diyerek reddedildi;
+    - `npm run db:demo`: `--yes` olmadan ve üretimde `ALLOW_DEMO` olmadan reddetti.
+  - `GET /api/health`: `{"ok":true,"db":"ok"}`.
+  - CI'a üretim derlemesi ve `npm audit --omit=dev` eklendi.
+- Tam takım: 56 dosya / 275 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+- Açık konular:
+  - AT-02 ve AT-24'ün gerçek PostgreSQL'de tekrarı: yerelde Postgres yok; canlı ortamda ya da CI'da yapılacak.
+  - HTTPS canlı adres: initial-deployment aşamasında.
+
 ## FEAT-21 Sponsor, bütçe ve envanter, SCR-28 (2026-12-13)
 
 - Kapsam:
