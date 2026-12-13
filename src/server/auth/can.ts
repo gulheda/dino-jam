@@ -13,6 +13,7 @@ export type Action =
   | "application.read" | "application.review" | "application.decide"
   | "attendance.manage" | "jam.support"
   | "payout.read" | "jury.score"
+  | "media.post" | "media.moderate"
   | "system.manage";
 
 export interface Resource {
@@ -33,6 +34,8 @@ const RULES: Record<Action, Role[]> = {
   "payout.read": ["organizer", "admin"],
   "jury.score": ["jury"],
   "system.manage": ["admin"],
+  "media.post": ["participant", "instructor", "assistant_instructor", "jury", "organizer", "admin"],
+  "media.moderate": ["organizer", "admin"],
 };
 
 /** Sahibinin kendi kaydını okuyabildiği eylemler. */

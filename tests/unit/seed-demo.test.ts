@@ -3,6 +3,10 @@ import { can } from "@/server/auth/can";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, seedArchiveDemo, seedDemoUsers } from "@/server/db/seed-demo";
 import { getArchivedEvent } from "@/server/services/archive";
 import { getSession, login } from "@/server/services/auth";
+import { seedMediaDemo } from "@/server/db/seed-media";
+import { prepareMedia } from "@/server/files/media";
+import { mediaWall, moderationQueue, wallEvent } from "@/server/services/media";
+import { memoryStore } from "@/server/storage";
 import { freshDb } from "../helpers";
 
 describe("demo hesaplar", () => {
@@ -26,5 +30,22 @@ describe("demo hesaplar", () => {
     expect(a.results!.podium.map((p) => p.place)).toEqual([1, 2, 3]);
     expect(a.results!.awards).toHaveLength(5);
     await expect(login(db, { email: "arsiv-juri1@demo.dinojam.test", password: DEMO_PASSWORD })).rejects.toThrow();
+  });
+
+  it("medya demosu: 2027 duvarında 3 onaylı + 1 bekleyen, arşivde 2 kare; PNG'ler geçerli; ikinci çağrı bir şey eklemez", async () => {
+    const db = await freshDb();
+    await seedDemoUsers(db);
+    const store = memoryStore();
+    expect(await seedMediaDemo(db, store)).toBe(true);
+    expect(await seedMediaDemo(db, store)).toBe(false);
+    const ev = await wallEvent(db, null);
+    const wall = await mediaWall(db, null, ev.id);
+    expect(wall.items).toHaveLength(3);
+    expect([...wall.albums].sort()).toEqual(["Atölye", "Açılış", "Jam gecesi"].sort());
+    const org = (await getSession(db, (await login(db, { email: "organizator@demo.dinojam.test", password: DEMO_PASSWORD })).token))!.actor;
+    expect((await moderationQueue(db, org, ev.id)).pending).toHaveLength(1);
+    expect((await getArchivedEvent(db, "dino-jam-2025")).media).toHaveLength(2);
+    const png = await store.get((await db.query.mediaItems.findFirst())!.storageKey);
+    expect("error" in prepareMedia(png!)).toBe(false);
   });
 });

@@ -52,7 +52,9 @@ describe("piksel kampüs haritası modeli (SCR-02)", () => {
     const cards = placeCards(await getMapData(db));
     expect(cards.map((c) => c.id)).toEqual(["kule", "baun", "teknokent", "park", "arsiv"]);
     expect(cards.find((c) => c.id === "teknokent")!.links.map((l) => l.href)).toContain("/sonuclar/dino-jam-2027");
-    expect(cards.find((c) => c.id === "park")!.locked).toBe(true);
+    const park = cards.find((c) => c.id === "park")!;
+    expect(park.locked).toBeUndefined();
+    expect(park.links.map((l) => l.href)).toEqual(["/medya", "/medya/canli"]);
   });
 
   it("yayında etkinlik yoksa harita yine çalışır", async () => {

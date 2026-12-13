@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MediaThumb } from "@/components/media/MediaThumb";
 import { TopBar } from "@/components/TopBar";
 import { Trophy } from "@/components/jury/Trophy";
 import { Dino } from "@/components/ui/Dino";
@@ -103,6 +104,24 @@ export default async function ArchivedEventPage({ params }: { params: Promise<{ 
               </ul>
             )}
           </section>
+
+          {a.media.length > 0 && (
+            <section aria-labelledby="ar-media">
+              <h2 id="ar-media" className="section-title">Kamptan kareler</h2>
+              <ul className="media-grid">
+                {a.media.map((m) => (
+                  <li key={m.id} className="media-tile">
+                    <Link href={`/medya/${m.id}`} className="media-tile__link">
+                      <MediaThumb id={m.id} kind={m.kind} caption={m.caption} />
+                      {m.kind === "video" && <span className="media-tile__play" aria-hidden>▶</span>}
+                      {m.caption && <span className="media-tile__foot"><span className="media-tile__caption">{m.caption}</span></span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p><Link className="pixel-btn pixel-btn--secondary" href={`/medya?etkinlik=${a.event.slug}`}>Medya duvarı</Link></p>
+            </section>
+          )}
 
           {a.stages.length > 0 && (
             <section aria-labelledby="ar-worlds">

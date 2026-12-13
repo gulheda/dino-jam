@@ -28,6 +28,8 @@ export const materialKindEnum = pgEnum("material_kind", ["file", "link"]);
 export const formFieldTypeEnum = pgEnum("form_field_type", ["text", "textarea", "select", "checkbox", "url"]);
 export const creativeKindEnum = pgEnum("creative_kind", ["concept", "color", "sentence"]);
 export const certificateKindEnum = pgEnum("certificate_kind", ["participation", "award", "instructor", "jury"]);
+export const mediaKindEnum = pgEnum("media_kind", ["photo", "video"]);
+export const mediaStatusEnum = pgEnum("media_status", ["pending", "approved", "rejected", "hidden"]);
 export const filePurposeEnum = pgEnum("file_purpose", ["transcript"]);
 export const applicationStatusEnum = pgEnum("application_status", [
   "submitted", "under_review", "accepted", "waitlisted", "rejected", "confirmed", "declined",
@@ -655,6 +657,52 @@ export const certificates = pgTable("certificates", {
   index("certificates_user").on(t.userId),
   check("certificates_revoke", sql`(${t.revokedAt} IS NULL) = (${t.revokeReason} IS NULL)`),
 ]);
+
+// ── Medya ve sosyal (FEAT-20) ─────────────────────────────
+export const mediaItems = pgTable("media_items", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  kind: mediaKindEnum("kind").notNull(),
+  storageKey: text("storage_key").notNull(),
+  contentType: text("content_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  caption: text("caption").notNull().default(""),
+  album: text("album"),
+  status: mediaStatusEnum("status").notNull().default("pending"),
+  moderatedBy: uuid("moderated_by").references(() => users.id, { onDelete: "set null" }),
+  moderatedAt: timestamp("moderated_at", { withTimezone: true }),
+  reason: text("reason"),
+  createdAt: createdAt(),
+}, (t) => [index("media_items_event").on(t.eventId, t.status, t.createdAt), index("media_items_user").on(t.userId, t.createdAt)]);
+
+export const mediaLikes = pgTable("media_likes", {
+  mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.mediaId, t.userId] })]);
+
+export const mediaComments = pgTable("media_comments", {
+  id: id(),
+  mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  body: text("body").notNull(),
+  hidden: boolean("hidden").notNull().default(false),
+  createdAt: createdAt(),
+}, (t) => [index("media_comments_media").on(t.mediaId, t.createdAt)]);
+
+export const mediaTags = pgTable("media_tags", {
+  mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
+  tag: text("tag").notNull(),
+}, (t) => [primaryKey({ columns: [t.mediaId, t.tag] }), index("media_tags_tag").on(t.tag)]);
+
+export const mediaReports = pgTable("media_reports", {
+  mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.mediaId, t.userId] })]);
 
 // ── Denetim ───────────────────────────────────────────────
 export const auditLogs = pgTable("audit_logs", {

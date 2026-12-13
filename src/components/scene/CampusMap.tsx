@@ -88,7 +88,7 @@ function draw(ctx: CanvasRenderingContext2D, c: Palette, blink: boolean) {
     // Kapı karosu: yol taşı + neon çerçeve (yanıp söner)
     const dx = p.door.x * PX, dy = p.door.y * PX;
     px(dx + 2, dy, PX - 4, PX, c["concrete"]!);
-    const glow = p.id === "park" ? c["line"]! : blink ? c["accent-neon"]! : c["accent-cyan"]!;
+    const glow = blink ? c["accent-neon"]! : c["accent-cyan"]!;
     px(dx + 1, dy + 1, PX - 2, 1, glow); px(dx + 1, dy + PX - 2, PX - 2, 1, glow);
     px(dx + 1, dy + 1, 1, PX - 2, glow); px(dx + PX - 2, dy + 1, 1, PX - 2, glow);
   }

@@ -85,7 +85,7 @@ export type MapInfo = {
   activeStage: { code: string; title: string } | null;
   nextMilestone: { label: string; at: string } | null;
   latestNews: { title: string } | null;
-  sessions: number; games: number;
+  sessions: number; games: number; media: number;
   results: { slug: string } | null;
   archived: { slug: string; name: string; year: number }[];
 };
@@ -113,7 +113,11 @@ export function placeCards(d: MapInfo): PlaceCard[] {
         { href: "/jam", label: "Jam arenası", login: true }, { href: "/takim", label: "Takımım", login: true },
       ],
     },
-    { id: "park", name: "Park", blurb: "Medya duvarı ve sosyal paylaşımlar.", info: "Medya duvarı yakında açılacak.", links: [], locked: true },
+    {
+      id: "park", name: "Park", blurb: "Medya duvarı: kamptan fotoğraf ve videolar.",
+      info: d.media ? `${d.media} paylaşım duvarda.` : "Duvar boş; ilk kareyi sen paylaş.",
+      links: [{ href: "/medya", label: "Medya duvarı" }, { href: "/medya/canli", label: "Canlı duvar" }],
+    },
     {
       id: "arsiv", name: "Arşiv kapısı", blurb: "Geçmiş yıllar, her biri kendi temasıyla.",
       info: d.archived.length ? `${d.archived.length} yıl kayıtlı.` : "Henüz arşivlenmiş etkinlik yok.",

@@ -1,5 +1,39 @@
 # Test Raporu
 
+## FEAT-20 Medya ve sosyal, SCR-17 (2026-12-13)
+
+- Kapsam:
+  - medya duvarı `/medya`: albüm ve etiket süzgeci, paylaşım, beğeni, yorum, şikâyet;
+  - ayrıntı sayfası `/medya/[id]`;
+  - canlı duvar `/medya/canli`;
+  - moderasyon sekmesi;
+  - Park kapısı açıldı; arşivde "Kamptan kareler" bölümü.
+- Birim (`tests/unit/media-files.test.ts`, 4 test):
+  - JPEG: EXIF/GPS, XMP, IPTC ve yorum silinir; yön korunur; tarama verisi aynı kalır;
+  - PNG, WebP ve GIF: metin, EXIF ve XMP parçaları atılır; yapı geçerli kalır;
+  - MP4: `udta` ve `meta` aynı boyutta `free` olur;
+  - SVG, HTML, HEIC, bozuk, boş ve 10 MB üstü dosyalar reddedilir.
+- Birim (`tests/unit/media.test.ts`, 6 test):
+  - yetki, taslak etkinlik ve dosya doğrulaması;
+  - bekleyen içerik yalnızca yükleyene ve moderatöre görünür, başkasına 404;
+  - onay akışı; organizatörün paylaşımı doğrudan onaylı; duvarda kişi bilgisi yok;
+  - beğeni aç/kapa; yorumlar üyelere açık, adlar kısaltılmış; yorum gizleme;
+  - 3 şikâyet içeriği otomatik gizler ve kuyruğa düşürür; moderatör geri açar;
+  - yükleyen kendi paylaşımını siler; günlük 20 paylaşım sınırı.
+- Birim, diğer:
+  - `seed-demo.test.ts`: medya demosu;
+  - `campus-map.test.ts`: Park kapısı açık.
+- Tarayıcı (`next start`, demo hesaplar):
+  - anonim duvar: 3 kare, süzgeçler, paylaşım formu yok;
+  - katılımcı sentetik GPS EXIF'li bir JPEG yükledi. "Onay bekliyor" rozeti çıktı. Sunulan dosyada GPS ve EXIF yoktu; görüntü açıldı (320 px);
+  - beğeni, yorum ("Kaan K.") ve şikâyet çalıştı;
+  - organizatör: gerekçesiz reddetme hata verdi, onay sonrası sayaçlar güncellendi; şikâyetli içerik listelendi ve "Şikâyeti kapat" çalıştı;
+  - canlı duvar 6 saniyede kare değiştirdi;
+  - arşivde 2 kare; haritada `/medya` bağlantıları;
+  - API: 200 ve 206 (Range); taslak etkinlik ve bilinmeyen kimlik 404; `nosniff` ve `sandbox` CSP;
+  - 1440 ve 390 genişlikte taşma yok; konsol hatası yok.
+- Tam takım: 52 dosya / 266 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-19 Oyuncu paneli, SCR-07 çapa ekran (2026-12-13)
 
 - Kapsam: katılımcı rolünde `/panel` SCR-07 kabuğu:

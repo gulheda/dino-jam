@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, inArray, ne } from "drizzle-orm";
+import { archiveMedia } from "./media";
 import type { Db } from "../db/client";
 import {
   applications, eventRoleAssignments, eventStages, eventThemes, events, games, publicVotes, teams, trainingSessions,
@@ -90,5 +91,6 @@ export async function getArchivedEvent(db: Db, slug: string, now = new Date()) {
     tokens, stages,
     stats: { applications: applicationsN, participants: participantsN, teams: teamsN, games: gamesN, publishedGames: publishedN, votes: votesN, sessions: sessionsN },
     results, games: published,
+    media: await archiveMedia(db, e.id),
   };
 }
