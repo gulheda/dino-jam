@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { can, type Actor } from "../auth/can";
 import type { Db } from "../db/client";
@@ -6,13 +6,17 @@ import { applicationReviews, applications, auditLogs, events, githubSnapshots, j
 import { ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { getEventSettings, type EventSettings } from "./event-settings";
 import { githubLogin } from "./github";
+import { formatGpa, CATEGORY_LABEL, type ApplicationCategory } from "./application.schema";
 import { enqueueJob } from "./jobs";
 import { parse } from "./validation";
 import { eventColumns } from "./event-columns";
 
 type Criteria = EventSettings["review"]["criteria"];
 export type GithubState = "none" | "pending" | "retrying" | "failed" | "ok";
-export type CandidateFilter = { faculty?: string; classYear?: number; status?: string; priorityOnly?: boolean; sort?: "total" | "score" | "date" };
+export type CandidateFilter = {
+  faculty?: string; classYear?: number; status?: string; priorityOnly?: boolean; category?: ApplicationCategory; minGpaCenti?: number;
+  sort?: "total" | "score" | "date" | "gpa";
+};
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const normNo = (s: string) => s.replace(/\s/g, "");
@@ -36,10 +40,13 @@ export async function listCandidates(db: Db, actor: Actor, eventId: string, f: C
   if (f.faculty) conds.push(eq(applications.faculty, f.faculty));
   if (f.classYear) conds.push(eq(applications.classYear, f.classYear));
   if (f.status) conds.push(eq(applications.status, f.status as typeof applications.$inferSelect.status));
+  if (f.category) conds.push(eq(applications.category, f.category));
+  if (f.minGpaCenti !== undefined) conds.push(gte(applications.gpaCenti, f.minGpaCenti));
   const apps = await db.select({
     id: applications.id, fullName: applications.fullName, studentNo: applications.studentNo, faculty: applications.faculty,
     department: applications.department, classYear: applications.classYear, status: applications.status, githubUrl: applications.githubUrl,
-    createdAt: applications.createdAt, email: applications.email,
+    createdAt: applications.createdAt, email: applications.email, category: applications.category, gpaCenti: applications.gpaCenti,
+    emailVerifiedAt: applications.emailVerifiedAt, studentVerifiedAt: applications.studentVerifiedAt,
   }).from(applications).where(and(...conds));
   if (!apps.length) return [];
   const ids = apps.map((a) => a.id);
@@ -64,13 +71,16 @@ export async function listCandidates(db: Db, actor: Actor, eventId: string, f: C
     const score = rs.length ? round1(rs.reduce((x, y) => x + y, 0) / rs.length) : null;
     const previousRejection = rejectedSet.has(normNo(a.studentNo));
     const classPriority = sel.priorityClassYears.includes(a.classYear);
-    const bonus = (classPriority ? sel.classYearBonus : 0) + (previousRejection ? sel.previousRejectBonus : 0);
+    // AGNO katkısı: 4,00 → gpaBonus puan, orantılı; ortalaması olmayan eski kayıt 0 alır.
+    const gpaPoints = a.gpaCenti === null ? 0 : round1((a.gpaCenti / 400) * sel.gpaBonus);
+    const bonus = round1((classPriority ? sel.classYearBonus : 0) + (previousRejection ? sel.previousRejectBonus : 0) + gpaPoints);
+    const verified = !!a.emailVerifiedAt && !!a.studentVerifiedAt;
     const snap = snaps.find((s) => s.applicationId === a.id) ?? null;
     const job = jobRows.find((j) => j.appId === a.id);
     const githubState: GithubState = snap ? "ok" : !job ? "none" : job.status === "failed" ? "failed" : job.attempts > 0 ? "retrying" : "pending";
     const { studentNo: _no, email: _e, ...pub } = a;
     return {
-      ...pub, score, reviewCount: rs.length, previousRejection, classPriority, bonus,
+      ...pub, score, reviewCount: rs.length, previousRejection, classPriority, gpaPoints, bonus, verified,
       total: score === null ? null : round1(score + bonus),
       github: snap && { login: snap.login, publicRepos: snap.publicRepos, followers: snap.followers, topLanguages: snap.topLanguages, accountCreatedAt: snap.accountCreatedAt },
       githubState,
@@ -82,6 +92,7 @@ export async function listCandidates(db: Db, actor: Actor, eventId: string, f: C
   const sort = f.sort ?? "total";
   rows.sort((p, q) =>
     sort === "date" ? p.createdAt.getTime() - q.createdAt.getTime()
+      : sort === "gpa" ? (byNull(q.gpaCenti) - byNull(p.gpaCenti)) || (byNull(q.total) - byNull(p.total))
       : (byNull(sort === "score" ? q.score : q.total) - byNull(sort === "score" ? p.score : p.total)) || p.createdAt.getTime() - q.createdAt.getTime());
   const filtered = f.priorityOnly ? rows.filter((r) => r.bonus > 0) : rows;
   return filtered.map(({ _private: _p, ...r }) => r);
@@ -99,6 +110,7 @@ export async function getCandidate(db: Db, actor: Actor, applicationId: string) 
   return {
     ...row,
     eventId: app.eventId, studentNo: app.studentNo, email: app.email, phone: app.phone, motivation: app.motivation,
+    portfolioUrl: app.portfolioUrl, experience: app.experience, technologies: app.technologies, updatedAt: app.updatedAt,
     extra: app.extra, transcriptFileId: app.transcriptFileId,
     criteria: settings.review.criteria, myReview: mine ?? null, canReview: can(actor, "application.review", { eventId: app.eventId }),
   };
@@ -129,17 +141,29 @@ export async function saveReview(db: Db, actor: Actor, applicationId: string, ra
   });
 }
 
-/** Asil/yedek listesi (FR-04.5): değerlendirilmiş, sonuçlanmamış adaylar; kontenjan etkinlikten, yedek sayısı ayardan. */
+/**
+ * Asil/yedek listesi (FR-04.5): puanlanmış, e-postası ve öğrenciliği doğrulanmış, sonuçlanmamış adaylar.
+ * Kategori kontenjanı tanımlıysa asil liste her kategoride kendi kontenjanı kadardır (ödev 02); yedek liste toplam puana göre.
+ */
 export async function buildShortlist(db: Db, actor: Actor, eventId: string) {
   const all = await listCandidates(db, actor, eventId);
   const ev = await eventOf(db, eventId);
   const { waitlistSize } = (await getEventSettings(db, eventId)).selection;
   const open = all.filter((c) => c.status === "submitted" || c.status === "under_review");
-  const ranked = open.filter((c) => c.total !== null);
+  const scored = open.filter((c) => c.total !== null);
+  const ranked = scored.filter((c) => c.verified);
+  const byCategory = ev.programmerQuota !== null && ev.designerQuota !== null;
+  let primary: typeof ranked;
+  if (byCategory) {
+    const pick = (cat: ApplicationCategory, n: number) => ranked.filter((c) => c.category === cat).slice(0, n);
+    const chosen = new Set([...pick("programmer", ev.programmerQuota!), ...pick("designer", ev.designerQuota!)].map((c) => c.id));
+    primary = ranked.filter((c) => chosen.has(c.id));
+  } else primary = ranked.slice(0, ev.quota);
+  const inPrimary = new Set(primary.map((c) => c.id));
   return {
-    quota: ev.quota, waitlistSize,
-    primary: ranked.slice(0, ev.quota), waitlist: ranked.slice(ev.quota, ev.quota + waitlistSize),
-    unreviewed: open.length - ranked.length,
+    quota: ev.quota, programmerQuota: ev.programmerQuota, designerQuota: ev.designerQuota, waitlistSize,
+    primary, waitlist: ranked.filter((c) => !inPrimary.has(c.id)).slice(0, waitlistSize),
+    unreviewed: open.length - scored.length, unverified: scored.length - ranked.length,
   };
 }
 
@@ -157,12 +181,12 @@ export async function shortlistCsv(db: Db, actor: Actor, eventId: string) {
   const apps = await db.select({ id: applications.id, studentNo: applications.studentNo, email: applications.email }).from(applications)
     .where(inArray(applications.id, [...list.primary, ...list.waitlist].map((c) => c.id).concat("00000000-0000-0000-0000-000000000000")));
   const priv = new Map(apps.map((a) => [a.id, a]));
-  const header = ["Liste", "Sıra", "Ad soyad", "Öğrenci no", "E-posta", "Fakülte", "Bölüm", "Sınıf", "Puan", "Bonus", "Toplam", "Önceki ret"];
+  const header = ["Liste", "Sıra", "Ad soyad", "Öğrenci no", "E-posta", "Kategori", "Fakülte", "Bölüm", "Sınıf", "AGNO", "Puan", "Bonus", "Toplam", "Önceki ret"];
   const lines = [header.join(";")];
   for (const [label, rows] of [["Asil", list.primary], ["Yedek", list.waitlist]] as const) {
     rows.forEach((c, i) => {
       const p = priv.get(c.id)!;
-      lines.push([label, i + 1, c.fullName, p.studentNo, p.email, c.faculty, c.department, c.classYear, c.score, c.bonus, c.total, c.previousRejection ? "Evet" : "Hayır"]
+      lines.push([label, i + 1, c.fullName, p.studentNo, p.email, CATEGORY_LABEL[c.category], c.faculty, c.department, c.classYear, formatGpa(c.gpaCenti), c.score, c.bonus, c.total, c.previousRejection ? "Evet" : "Hayır"]
         .map((v) => csvCell(v as string | number | null)).join(";"));
     });
   }

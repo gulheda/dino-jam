@@ -100,7 +100,7 @@ describe("aday değerlendirme (FR-04)", () => {
       const csv = await shortlistCsv(db, orgA, id);
       expect(csv.startsWith("﻿")).toBe(true);
       const lines = csv.slice(1).split("\r\n");
-      expect(lines[0]).toBe("Liste;Sıra;Ad soyad;Öğrenci no;E-posta;Fakülte;Bölüm;Sınıf;Puan;Bonus;Toplam;Önceki ret");
+      expect(lines[0]).toBe("Liste;Sıra;Ad soyad;Öğrenci no;E-posta;Kategori;Fakülte;Bölüm;Sınıf;AGNO;Puan;Bonus;Toplam;Önceki ret");
       expect(csv).toContain(`"'=HYPERLINK(""http://x"")"`);
       expect(lines[1]!.startsWith("Asil;1;Birinci;")).toBe(true);
       const logs = await db.select().from(auditLogs).where(eq(auditLogs.action, "application.exported"));

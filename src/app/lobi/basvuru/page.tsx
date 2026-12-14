@@ -56,6 +56,14 @@ export default async function LobbyStatusPage({ searchParams }: { searchParams: 
                     <li key={p} className={i < current ? "is-done" : i === current ? "is-current" : ""} aria-current={i === current ? "step" : undefined}>{p}</li>
                   ))}
                 </ol>
+                <ul className="lobby-checks" aria-label="Doğrulama">
+                  <li>{app.emailVerifiedAt ? "✓ E-posta adresin doğrulandı." : "E-posta adresin doğrulanmadı."}</li>
+                  <li>{app.studentVerifiedAt ? "✓ Öğrenciliğin transkriptinden onaylandı." : "Öğrenciliğin organizatörlerin transkript incelemesini bekliyor."}</li>
+                </ul>
+                {app.canEdit && (
+                  <p>Başvuru dönemi {app.applicationClosesAt ? <><strong>{shortDate(app.applicationClosesAt)}</strong> tarihine kadar</> : "boyunca"} bilgilerini güncelleyebilirsin.{" "}
+                    <Link className="pixel-btn pixel-btn--secondary" href={`/lobi/basvuru/duzenle?k=${encodeURIComponent(k ?? "")}`}>Başvurumu güncelle</Link></p>
+                )}
                 {app.resultAt && current < 2 && <p>Sonuçlar en geç <strong>{shortDate(app.resultAt)}</strong> tarihinde açıklanır.</p>}
                 {app.status === "waitlisted" && <p>Yedek listesindesin{app.waitlistRank ? <> · sıra <strong className="font-mono">{app.waitlistRank}</strong></> : null}. Bir yer boşalırsa sana davetiye e-postası gelir.</p>}
                 {app.status === "rejected" && <p>Bu yıl kontenjana giremedin. İlgin için teşekkürler; gelecek yıl başvurursan önceliklendirilirsin.</p>}

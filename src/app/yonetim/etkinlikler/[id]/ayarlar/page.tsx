@@ -3,7 +3,7 @@ import Link from "next/link";
 import { replaceFormFieldsAction, updateSettingsAction } from "@/app/actions/events";
 import { JuryCriteriaEditor } from "@/components/admin/JuryTotal";
 import { ListEditor } from "@/components/admin/ListEditor";
-import { ActionForm, CheckField, Field, SelectField, SubmitButton } from "@/components/ui/Form";
+import { ActionForm, CheckField, Field, SelectField, SubmitButton, TextAreaField } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
@@ -25,6 +25,7 @@ const TABS = [
   ["hatirlatma", "Hatırlatmalar", "Son tarihten kaç saat önce hatırlatma e-postası gideceği; 0 kapalı. Metinler Duyurular → E-posta şablonlarında."],
   ["sertifika", "Sertifika", "FEAT-15 belge koşulu ve imza bloğu. Değişiklik yalnızca bundan sonra tanımlanan belgelere yansır; düzenlenmiş belgenin metni dondurulur."],
   ["form", "Başvuru formu", "SCR-05 başvuru formunun etkinliğe özel alanları."],
+  ["okul", "Fakülte ve bölüm", "Başvuru formundaki fakülte/bölüm listesi. Her satır bir fakülte: \"Fakülte: Bölüm, Bölüm\". Bölüm yazmazsan aday bölümünü serbest yazar; liste boşsa fakülte de serbesttir."],
 ] as const;
 
 export default async function SettingsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
@@ -60,7 +61,14 @@ export default async function SettingsPage({ params, searchParams }: { params: P
               {num("previousRejectBonus", "Önceki ret bonusu", st.selection.previousRejectBonus, 0, 100, "Puan")}
               {num("waitlistSize", "Yedek liste", st.selection.waitlistSize, 0, 200, "Kişi")}
               {num("confirmationDays", "Katılım onay süresi", st.selection.confirmationDays, 1, 30, "Gün")}
+              {num("gpaBonus", "AGNO katkısı", st.selection.gpaBonus, 0, 100, "4,00 ortalamanın getirdiği puan; diğerleri orantılı. 0 kapalı")}
             </div>
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "okul" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("faculties")} disabled={readOnly}>
+            <TextAreaField name="text" label="Fakülte ve bölümler" required={false} maxLength={8000} defaultValue={st.faculties.text} help="Her satır: Fakülte adı: Bölüm 1, Bölüm 2" />
             {save}
           </ActionForm>
         )}

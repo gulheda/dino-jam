@@ -23,9 +23,9 @@ describe("AT-02 Son kontenjan için iki eş zamanlı kabul kotayı aşmaz", () =
 
   it("iki organizatör son yeri aynı anda verirse yalnızca biri kazanır", async () => {
     const first = await insertApplication(db, ev);
-    await decide(db, orgA, first.id, "accept");
+    await decide(db, orgA, first.id, "accept", undefined, "Test gerekçesi");
     const [x, y] = [await insertApplication(db, ev), await insertApplication(db, ev)];
-    const results = await Promise.allSettled([decide(db, orgA, x.id, "accept"), decide(db, orgB, y.id, "accept")]);
+    const results = await Promise.allSettled([decide(db, orgA, x.id, "accept", undefined, "Test gerekçesi"), decide(db, orgB, y.id, "accept", undefined, "Test gerekçesi")]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
     expect(rejected.reason).toBeInstanceOf(ConflictError);
@@ -34,7 +34,7 @@ describe("AT-02 Son kontenjan için iki eş zamanlı kabul kotayı aşmaz", () =
 
   it("onaylamış (confirmed) katılımcı da kontenjandan sayılır; dolu etkinliğe kabul 409", async () => {
     const z = await insertApplication(db, ev);
-    await expect(decide(db, orgA, z.id, "accept")).rejects.toBeInstanceOf(ConflictError);
+    await expect(decide(db, orgA, z.id, "accept", undefined, "Test gerekçesi")).rejects.toBeInstanceOf(ConflictError);
     const [row] = await db.select().from(applications).where(eq(applications.id, z.id));
     expect(row!.status).toBe("submitted");
   });
@@ -42,7 +42,7 @@ describe("AT-02 Son kontenjan için iki eş zamanlı kabul kotayı aşmaz", () =
   it("on paralel kabul isteğinde doluluk kontenjanı geçmez", async () => {
     await db.update(events).set({ quota: 5 }).where(eq(events.id, ev));
     const apps = await Promise.all(Array.from({ length: 10 }, () => insertApplication(db, ev)));
-    await Promise.allSettled(apps.map((a, i) => decide(db, i % 2 ? orgA : orgB, a.id, "accept")));
+    await Promise.allSettled(apps.map((a, i) => decide(db, i % 2 ? orgA : orgB, a.id, "accept", undefined, "Test gerekçesi")));
     expect(await filled()).toBe(5);
   });
 });

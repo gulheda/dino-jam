@@ -27,6 +27,11 @@ Sürüm 0.1 · 8 Aralık 2026 · Sıra: P1 çekirdek akış (başvurudan jüriye
 | FEAT-20 | Medya ve sosyal | 15 | SCR-17 | — | P3 | bitti (2026-12-13) |
 | FEAT-21 | Sponsor, bütçe, envanter | 17 | SCR-28 | — | P3 | bitti (2026-12-13) |
 | FEAT-22 | Canlıya alma, demo hesaplar, güvenlik taraması, performans | 27 | — | — | P1 | bitti (2026-12-13): hazırlık; canlı adres initial-deployment aşamasında |
+| FEAT-23 | Başvuru ve seçimde ödev uyumu: AGNO, kategori, doğrulama, güncelleme, gerekçe, kategori kontenjanı | 02, 03, 04, 10 | SCR-05, 06, 22, 29 | — | P1 | bitti (2026-12-14) |
+| FEAT-24 | Etkinlik konumu/iletişim/kurallar, profil düzenleme | 01, 02 | SCR-04, 29 | — | P1 | sırada |
+| FEAT-25 | Oyun kaydı ayrıntıları: tür, motor, teknolojiler, kapak, ekran görüntüleri, video, kaynak kodu, talimatlar, üye görevleri | 12 | SCR-13, 14 | — | P1 | sırada |
+| FEAT-26 | Medyada kişi/takım etiketleme ve görünürlük | 15 | SCR-17 | — | P2 | sırada |
+| FEAT-27 | Çalışma alanı tahsisi, organizatör görevleri, belge şablonları, depolama kotası ve saklama politikası | 16, 17, 24 | SCR-28 | — | P2 | sırada |
 
 ## Walking skeleton (FEAT-00) tanımı
 

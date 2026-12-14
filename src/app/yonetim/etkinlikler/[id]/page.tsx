@@ -38,7 +38,9 @@ export default async function EventEditorPage({ params }: { params: Promise<{ id
             <Field name="name" label="Ad" defaultValue={event.name} />
             <Field name="slug" label="Kısa ad (slug)" defaultValue={event.slug} help="Adres çubuğunda görünür" />
             <Field name="year" label="Yıl" type="number" defaultValue={String(event.year)} />
-            <Field name="quota" label="Kontenjan" type="number" min={1} max={500} defaultValue={String(event.quota)} />
+            <Field name="quota" label="Kontenjan" type="number" min={1} max={500} defaultValue={String(event.quota)} help="Toplam katılımcı" />
+            <Field name="programmerQuota" label="Programcı kontenjanı" type="number" min={0} max={500} required={false} defaultValue={event.programmerQuota === null ? "" : String(event.programmerQuota)} help="Boşsa kategori ayrımı yok" />
+            <Field name="designerQuota" label="Tasarımcı kontenjanı" type="number" min={0} max={500} required={false} defaultValue={event.designerQuota === null ? "" : String(event.designerQuota)} help="İkisinin toplamı kontenjana eşit" />
             <Field name="tagline" label="Slogan" required={false} defaultValue={event.tagline ?? ""} maxLength={160} />
             <DateTimeField name="applicationOpensAt" label="Başvuru açılış" initial={iso(event.applicationOpensAt)} />
             <DateTimeField name="applicationClosesAt" label="Başvuru kapanış" initial={iso(event.applicationClosesAt)} />

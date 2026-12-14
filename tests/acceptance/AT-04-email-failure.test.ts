@@ -24,7 +24,7 @@ describe("AT-04 E-posta hatasında kabul kaydı korunur ve tekrar gönderilir", 
     org = await loadActor(db, (await makeUser(db, "ao@balikesir.edu.tr", [{ role: "organizer", eventId: ev }])).id);
     const app = await insertApplication(db, ev);
     appId = app.id; email = app.email;
-    await decide(db, org, appId, "accept", t0);
+    await decide(db, org, appId, "accept", t0, "Test gerekçesi");
   });
 
   it("SMTP kapalıyken kabul geri alınmaz; e-posta hata ile yeniden planlanır", async () => {

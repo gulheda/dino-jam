@@ -7,6 +7,8 @@ export const roleEnum = pgEnum("role", [
   "applicant", "participant", "instructor", "assistant_instructor", "jury", "organizer", "admin",
 ]);
 export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "archived"]);
+/** Başvuru kategorisi (ödev 03): programcı ya da tasarımcı. */
+export const applicationCategoryEnum = pgEnum("application_category", ["programmer", "designer"]);
 export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);
 export const outboxStatusEnum = pgEnum("outbox_status", ["pending", "sent", "failed"]);
 export const jobStatusEnum = pgEnum("job_status", ["pending", "done", "failed"]);
@@ -121,6 +123,9 @@ export const events = pgTable("events", {
   status: eventStatusEnum("status").notNull().default("draft"),
   tagline: text("tagline"),
   quota: integer("quota").notNull().default(40),
+  /** Kategori kontenjanları (ödev 02); ikisi de doluysa toplamları kontenjana eşittir. */
+  programmerQuota: integer("programmer_quota"),
+  designerQuota: integer("designer_quota"),
   /** Aktif tema sürümü. Tema satırları değişmez; yeni tema = yeni sürüm. */
   currentThemeId: uuid("current_theme_id"),
   applicationOpensAt: timestamp("application_opens_at", { withTimezone: true }),
@@ -229,8 +234,14 @@ export const applications = pgTable("applications", {
   faculty: text("faculty").notNull(),
   department: text("department").notNull(),
   classYear: integer("class_year").notNull(),
+  category: applicationCategoryEnum("category").notNull().default("programmer"),
+  /** Genel not ortalaması × 100 (3,25 → 325). Eski kayıtlarda boş; yeni başvuruda servis zorunlu tutar. */
+  gpaCenti: integer("gpa_centi"),
   githubUrl: text("github_url"),
-  motivation: text("motivation").notNull(),
+  portfolioUrl: text("portfolio_url"),
+  experience: text("experience"),
+  technologies: text("technologies"),
+  motivation: text("motivation"),
   status: applicationStatusEnum("status").notNull().default("submitted"),
   /** Etkinliğe özel dinamik alan yanıtları (FR-03.4). */
   extra: jsonb("extra").$type<Record<string, string | boolean>>().notNull().default({}),
@@ -246,8 +257,18 @@ export const applications = pgTable("applications", {
   respondedAt: timestamp("responded_at", { withTimezone: true }),
   /** Yedek sırası; 1 ilk davet edilecek yedektir. */
   waitlistRank: integer("waitlist_rank"),
+  /** Takip bağlantısı (yalnızca e-postaya gider) ilk açıldığında: e-posta adresinin sahibi doğrulandı. */
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+  /** Organizatör transkripti inceleyip öğrenciliği onayladı (OBS entegrasyonu yok). */
+  studentVerifiedAt: timestamp("student_verified_at", { withTimezone: true }),
+  studentVerifiedBy: uuid("student_verified_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }),
   createdAt: createdAt(),
-}, (t) => [uniqueIndex("application_event_student").on(t.eventId, t.studentNo)]);
+}, (t) => [
+  uniqueIndex("application_event_student").on(t.eventId, t.studentNo),
+  index("applications_event_category").on(t.eventId, t.category, t.status),
+  check("applications_gpa", sql`${t.gpaCenti} IS NULL OR ${t.gpaCenti} BETWEEN 0 AND 400`),
+]);
 
 /** Organizatörün bağımsız aday puanı (FR-04.2). */
 export const applicationReviews = pgTable("application_reviews", {

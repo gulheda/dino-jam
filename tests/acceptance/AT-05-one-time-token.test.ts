@@ -57,7 +57,7 @@ describe("AT-05 Geçici kimlik bilgisi ikinci kez kullanılamaz", () => {
     const ev = (await db.select().from(events).where(eq(events.slug, "dino-jam-2027")))[0]!.id;
     const org = await loadActor(db, (await makeUser(db, "kabul.org@balikesir.edu.tr", [{ role: "organizer", eventId: ev }])).id);
     const app = await insertApplication(db, ev, { email: "kabul.yeni@ogr.balikesir.edu.tr" });
-    await decide(db, org, app.id, "accept");
+    await decide(db, org, app.id, "accept", undefined, "Test gerekçesi");
     await expect(login(db, { email: "kabul.yeni@ogr.balikesir.edu.tr", password: "Herhangi2027" })).rejects.toThrow();
     const [m] = await db.select().from(emailOutbox).where(eq(emailOutbox.applicationId, app.id));
     const raw = new URLSearchParams(m!.payload.activation!.split("?")[1]).get("t")!;

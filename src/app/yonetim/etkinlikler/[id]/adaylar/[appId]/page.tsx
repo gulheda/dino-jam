@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { decideAction } from "@/app/actions/admission";
+import { decideAction, verifyStudentAction } from "@/app/actions/admission";
 import { saveReviewAction } from "@/app/actions/review";
 import { ReviewScores } from "@/components/admin/ReviewScores";
 import { ActionForm, CheckField, SubmitButton, TextAreaField } from "@/components/ui/Form";
@@ -15,6 +15,7 @@ import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { getApplicationForm } from "@/server/services/application";
 import { getCandidate, listCandidates } from "@/server/services/review";
+import { CATEGORY_LABEL, formatGpa } from "@/server/services/application.schema";
 
 export const metadata: Metadata = { title: "Aday kartı" };
 export const dynamic = "force-dynamic";
@@ -50,12 +51,36 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
               <div><dt>E-posta</dt><dd>{c.email}</dd></div>
               <div><dt>Telefon</dt><dd className="font-mono">{c.phone}</dd></div>
               <div><dt>Okul</dt><dd>{c.faculty} · {c.department} · {c.classYear}. sınıf</dd></div>
-              <div><dt>Başvuru</dt><dd>{shortDate(c.createdAt)}</dd></div>
+              <div><dt>AGNO</dt><dd className="font-mono">{formatGpa(c.gpaCenti)}{c.gpaPoints > 0 && <span className="field__help"> (+{fmt(c.gpaPoints)} puan)</span>}</dd></div>
+              <div><dt>Kategori</dt><dd>{CATEGORY_LABEL[c.category]}</dd></div>
+              <div><dt>Başvuru</dt><dd>{shortDate(c.createdAt)}{c.updatedAt && <span className="field__help"> · güncellendi {shortDate(c.updatedAt)}</span>}</dd></div>
               <div><dt>Öncelik</dt><dd>{c.bonus > 0 ? `+${c.bonus} (${[c.classPriority && "sınıf", c.previousRejection && "önceki yıl ret"].filter(Boolean).join(", ")})` : "—"}</dd></div>
             </dl>
             {c.transcriptFileId ? <a className="pixel-btn pixel-btn--secondary" href={`/api/dosyalar/${c.transcriptFileId}`}>Transkripti indir (PDF)</a> : <p className="field__help">Transkript yok.</p>}
           </HudCard>
-          <HudCard title="Motivasyon"><p className="candidate__text">{c.motivation}</p></HudCard>
+          <HudCard title="Doğrulama" badge={c.verified ? <span className="badge badge--neon">DOĞRULANDI</span> : <span className="badge badge--muted">EKSİK</span>}>
+            <dl className="kv">
+              <div><dt>E-posta</dt><dd>{c.emailVerifiedAt ? `Doğrulandı · ${shortDate(c.emailVerifiedAt)}` : "Aday takip bağlantısını henüz açmadı"}</dd></div>
+              <div><dt>Öğrencilik</dt><dd>{c.studentVerifiedAt ? `Transkriptten onaylandı · ${shortDate(c.studentVerifiedAt)}` : "Onay bekliyor"}</dd></div>
+            </dl>
+            <p className="field__help">OBS bağlantısı yok: transkripti indirip BAÜN öğrencisi olduğunu ve not ortalamasını kontrol et. İkisi de doğrulanmadan aday kabul edilemez.</p>
+            {c.canReview && ["submitted", "under_review", "waitlisted"].includes(c.status) && (c.studentVerifiedAt ? (
+              <ActionForm action={verifyStudentAction} hidden={{ applicationId: c.id, eventId: id, verified: "0" }} className="inline-form"><SubmitButton variant="secondary" pendingText="…">Öğrencilik onayını kaldır</SubmitButton></ActionForm>
+            ) : c.transcriptFileId && (
+              <ActionForm action={verifyStudentAction} hidden={{ applicationId: c.id, eventId: id, verified: "1" }} className="decision__reject">
+                <CheckField name="confirm" label="Transkripti inceledim; aday BAÜN öğrencisi ve not ortalaması transkriptle uyumlu" />
+                <SubmitButton pendingText="…">Öğrenciliği onayla</SubmitButton>
+              </ActionForm>
+            ))}
+          </HudCard>
+          <HudCard title="Deneyim ve motivasyon">
+            <dl className="kv">
+              {c.portfolioUrl && <div><dt>Portfolyo</dt><dd><a href={c.portfolioUrl} rel="noopener noreferrer nofollow" target="_blank">{c.portfolioUrl}</a></dd></div>}
+              <div><dt>Teknolojiler</dt><dd>{c.technologies || "—"}</dd></div>
+            </dl>
+            <h3 className="field__label">Önceki deneyim</h3><p className="candidate__text">{c.experience || "Belirtilmemiş."}</p>
+            <h3 className="field__label">Motivasyon</h3><p className="candidate__text">{c.motivation || "Belirtilmemiş."}</p>
+          </HudCard>
           {Object.keys(c.extra).length > 0 && (
             <HudCard title="Etkinliğe özel yanıtlar">
               <dl className="kv">{Object.entries(c.extra).map(([k, v]) => <div key={k}><dt>{label(k)}</dt><dd>{typeof v === "boolean" ? (v ? "Evet" : "Hayır") : v}</dd></div>)}</dl>
@@ -87,14 +112,16 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
             <HudCard title="Karar">
               {["submitted", "under_review", "waitlisted"].includes(c.status) ? (
                 <div className="decision">
-                  <p className="field__help">Kabul hesap açar ve davetiye gönderir; kontenjan doluysa kabul edilemez.{c.status === "waitlisted" && " Aday şu an yedek listesinde."}</p>
-                  <div className="decision__row">
-                    <ActionForm action={decideAction} hidden={{ applicationId: c.id, eventId: id, decision: "accept" }} className="inline-form"><SubmitButton pendingText="Kabul ediliyor…">Kabul et</SubmitButton></ActionForm>
-                    {c.status !== "waitlisted" && <ActionForm action={decideAction} hidden={{ applicationId: c.id, eventId: id, decision: "waitlist" }} className="inline-form"><SubmitButton variant="secondary" pendingText="…">Yedeğe al</SubmitButton></ActionForm>}
-                  </div>
-                  <ActionForm action={decideAction} hidden={{ applicationId: c.id, eventId: id, decision: "reject" }} className="decision__reject">
-                    <CheckField name="confirm" label="Bu adayı reddetmek istediğimi onaylıyorum" />
-                    <SubmitButton variant="danger" pendingText="…">Reddet</SubmitButton>
+                  <p className="field__help">Kabul hesap açar ve davetiye gönderir; kontenjan ya da kategori kontenjanı doluysa kabul edilemez.{c.status === "waitlisted" && " Aday şu an yedek listesinde."} Sıralamayı toplu uygulamak için Kabul sekmesini kullan; burada verilen her karar gerekçesiyle denetim kaydına yazılır.</p>
+                  {/* key: doğrulama değişince eski karar hatası ekranda kalmasın. */}
+                  <ActionForm key={`${c.emailVerifiedAt?.getTime() ?? 0}-${c.studentVerifiedAt?.getTime() ?? 0}`} action={decideAction} hidden={{ applicationId: c.id, eventId: id }} className="form">
+                    <TextAreaField name="reason" label="Gerekçe" maxLength={500} help="En az 5 karakter. Ör. sıralama dışı seçimin nedeni." />
+                    <CheckField name="confirm" required={false} label="Ret kararını onaylıyorum (yalnızca Reddet için gerekli)" />
+                    <div className="decision__row">
+                      <SubmitButton name="decision" value="accept" pendingText="…">Kabul et</SubmitButton>
+                      {c.status !== "waitlisted" && <SubmitButton name="decision" value="waitlist" variant="secondary" pendingText="…">Yedeğe al</SubmitButton>}
+                      <SubmitButton name="decision" value="reject" variant="danger" pendingText="…">Reddet</SubmitButton>
+                    </div>
                   </ActionForm>
                 </div>
               ) : <p className="field__help">Karar verildi: <strong>{l}</strong>. Davet ve e-posta durumu <Link href={`/yonetim/etkinlikler/${id}/kabul`}>Kabul</Link> sekmesinde.</p>}

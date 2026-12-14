@@ -33,7 +33,7 @@ export function applicationForm(eventId: string, overrides: Record<string, unkno
   return {
     eventId, studentNo: "202012345", fullName: "Deneme Öğrenci", email: "deneme@ogr.balikesir.edu.tr",
     phone: "+90 555 000 0000", faculty: "Mühendislik Fakültesi", department: "Bilgisayar Mühendisliği",
-    classYear: 2, motivation: "Oyun geliştirmeyi takım içinde öğrenmek istiyorum.", kvkkConsent: true,
+    classYear: 2, gpa: "3,20", category: "programmer" as const, motivation: "Oyun geliştirmeyi takım içinde öğrenmek istiyorum.", kvkkConsent: true,
     extra: { laptop: "Evet" }, ...overrides,
   };
 }
@@ -45,7 +45,9 @@ export async function insertApplication(db: Db, eventId: string, o: Partial<type
   const [row] = await db.insert(applications).values({
     eventId, studentNo: `2020${String(appSeq).padStart(5, "0")}`, fullName: `Aday ${appSeq}`, email: `aday${appSeq}@ogr.balikesir.edu.tr`,
     phone: "05550000000", faculty: "Mühendislik Fakültesi", department: "Bilgisayar Mühendisliği", classYear: 4,
-    motivation: "Takımla oyun geliştirmek istiyorum.", ...o,
+    motivation: "Takımla oyun geliştirmek istiyorum.", gpaCenti: 300,
+    // Kabul doğrulama ister (ödev 03); sıralama testleri doğrulanmış aday varsayar.
+    emailVerifiedAt: new Date(0), studentVerifiedAt: new Date(0), ...o,
   }).returning();
   return row!;
 }

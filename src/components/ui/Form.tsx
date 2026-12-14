@@ -55,7 +55,7 @@ const Label = ({ htmlFor, label, required }: { htmlFor: string; label: string; r
 );
 
 export function Field({ name, label, type = "text", autoComplete, help, required = true, inputMode, pattern, list, maxLength, min, max, defaultValue, disabled }: FieldBase & {
-  type?: string; autoComplete?: string; inputMode?: "text" | "numeric" | "tel" | "email" | "url"; pattern?: string; list?: string; maxLength?: number; min?: number; max?: number;
+  type?: string; autoComplete?: string; inputMode?: "text" | "numeric" | "decimal" | "tel" | "email" | "url"; pattern?: string; list?: string; maxLength?: number; min?: number; max?: number;
 }) {
   const { id, a11y, foot, value } = useField(name, help, defaultValue);
   return (

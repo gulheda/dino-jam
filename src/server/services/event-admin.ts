@@ -42,14 +42,21 @@ export async function getEventForEdit(db: Db, actor: Actor, eventId: string) {
 }
 
 const optDate = z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.date({ error: "Geçerli bir tarih gir." }).nullable());
+const optQuota = z.preprocess((v) => (v === "" || v == null ? null : v),
+  z.coerce.number().int("Tam sayı olmalı.").min(0, "En az 0.").max(500, "En fazla 500.").nullable());
 export const eventInfoInput = z.object({
   name: z.string().trim().min(3, "En az 3 karakter.").max(80),
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Küçük harf, rakam ve tire kullan.").max(60),
   year: z.coerce.number().int().min(2020).max(2100),
   tagline: z.string().trim().max(160).nullable().optional().transform((v) => v || null),
   quota: z.coerce.number().int("Tam sayı olmalı.").min(1, "En az 1.").max(500, "En fazla 500."),
+  programmerQuota: optQuota.optional(), designerQuota: optQuota.optional(),
   applicationOpensAt: optDate, applicationClosesAt: optDate, jamStartsAt: optDate, jamEndsAt: optDate, themeRevealAt: optDate,
-}).refine((v) => !v.applicationOpensAt || !v.applicationClosesAt || v.applicationClosesAt > v.applicationOpensAt,
+}).refine((v) => (v.programmerQuota == null) === (v.designerQuota == null),
+  { message: "Programcı ve tasarımcı kontenjanını birlikte gir ya da ikisini de boş bırak.", path: ["designerQuota"] })
+  .refine((v) => v.programmerQuota == null || v.designerQuota == null || v.programmerQuota + v.designerQuota === v.quota,
+    { message: "Programcı + tasarımcı kontenjanı toplam kontenjana eşit olmalı.", path: ["quota"] })
+  .refine((v) => !v.applicationOpensAt || !v.applicationClosesAt || v.applicationClosesAt > v.applicationOpensAt,
   { message: "Kapanış açılıştan sonra olmalı.", path: ["applicationClosesAt"] })
   .refine((v) => !v.jamStartsAt || !v.jamEndsAt || v.jamEndsAt > v.jamStartsAt, { message: "Jam bitişi başlangıçtan sonra olmalı.", path: ["jamEndsAt"] });
 
@@ -113,7 +120,7 @@ export async function copyEvent(db: Db, actor: Actor, sourceId: string, raw: z.i
   try {
     return await db.transaction(async (tx) => {
       const [ev] = await tx.insert(events).values({
-        slug: input.slug, name: input.name, year: input.year, status: "draft", tagline: src.tagline, quota: src.quota,
+        slug: input.slug, name: input.name, year: input.year, status: "draft", tagline: src.tagline, quota: src.quota, programmerQuota: src.programmerQuota, designerQuota: src.designerQuota,
         applicationOpensAt: shift(src.applicationOpensAt), applicationClosesAt: shift(src.applicationClosesAt),
         jamStartsAt: shift(src.jamStartsAt), jamEndsAt: shift(src.jamEndsAt), themeRevealAt: shift(src.themeRevealAt), jamTheme: null,
       }).returning();

@@ -51,6 +51,8 @@ async function prepareLocal(db: Db) {
     const { seedMediaDemo } = await import("./seed-media");
     const { getStore } = await import("../storage");
     await seedMediaDemo(db, getStore());
+    const { seedApplicationsDemo } = await import("./seed-applications");
+    await seedApplicationsDemo(db, getStore());
     const { seedBudgetDemo } = await import("./seed-budget");
     await seedBudgetDemo(db);
   }

@@ -5,6 +5,7 @@ import { getArchivedEvent } from "@/server/services/archive";
 import { getSession, login } from "@/server/services/auth";
 import { seedBudgetDemo } from "@/server/db/seed-budget";
 import { seedMediaDemo } from "@/server/db/seed-media";
+import { seedApplicationsDemo } from "@/server/db/seed-applications";
 import { budgetTotals, publicSponsors } from "@/server/services/budget";
 import { prepareMedia } from "@/server/files/media";
 import { mediaWall, moderationQueue, wallEvent } from "@/server/services/media";
@@ -63,5 +64,24 @@ describe("demo hesaplar", () => {
     expect(t.costLines.find((l) => l.key === "catering")!.kurus).toBe(45 * 9000 + 45 * 14000 * 2);
     expect(t.balanceKurus).toBeGreaterThan(0);
     expect(t.inKind.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("aday demosu: 8 sentetik başvuru; doğrulanmış ve puanlanmışlar asil listede, doğrulanmamışlar dışarıda; ikinci çağrı bir şey eklemez", async () => {
+    const { buildShortlist } = await import("@/server/services/review");
+    const { loadActor } = await import("@/server/services/auth");
+    const { users } = await import("@/server/db/schema");
+    const { eq } = await import("drizzle-orm");
+    const { events } = await import("@/server/db/schema");
+    const db = await freshDb();
+    await seedDemoUsers(db);
+    const store = memoryStore();
+    expect(await seedApplicationsDemo(db, store)).toBe(true);
+    expect(await seedApplicationsDemo(db, store)).toBe(false);
+    const [{ id: evId }] = await db.select({ id: events.id }).from(events).where(eq(events.slug, "dino-jam-2027")) as [{ id: string }];
+    const [org] = await db.select({ id: users.id }).from(users).where(eq(users.email, "organizator@demo.dinojam.test"));
+    const list = await buildShortlist(db, await loadActor(db, org!.id), evId);
+    expect(list.primary.length + list.waitlist.length).toBe(5);
+    expect(list.unverified).toBe(1);
+    expect(list.unreviewed).toBe(2);
   });
 });

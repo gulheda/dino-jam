@@ -6,7 +6,8 @@ import { SubmitButton, useActionFormState } from "@/components/ui/Form";
 
 export const STEPS = ["KİMLİK", "OKUL", "YETENEKLER", "ONAY"] as const;
 const MAX = 10 * 1024 * 1024;
-const SUMMARY = [["fullName", "Ad soyad"], ["email", "E-posta"], ["department", "Bölüm"], ["classYear", "Sınıf"], ["transcript", "Transkript"], ["githubUrl", "GitHub"]] as const;
+const SUMMARY = [["fullName", "Ad soyad"], ["email", "E-posta"], ["department", "Bölüm"], ["classYear", "Sınıf"], ["gpa", "AGNO"], ["category", "Kategori"], ["transcript", "Transkript"], ["githubUrl", "GitHub"]] as const;
+const CATEGORY_TEXT: Record<string, string> = { programmer: "Programcı", designer: "Tasarımcı" };
 
 /**
  * SCR-05 "karakter oluşturma": tek form, dört adım. JS yoksa tüm adımlar alt alta görünür.
@@ -43,7 +44,7 @@ export function ApplicationWizard({ steps }: { steps: ReactNode[] }) {
         for (const [k, label] of SUMMARY) {
           const v = fd.get(k);
           const text = v instanceof File ? v.name : (v ?? "").toString();
-          if (text) out.push([label, k === "classYear" ? `${text}. sınıf` : text]);
+          if (text) out.push([label, k === "classYear" ? `${text}. sınıf` : k === "category" ? CATEGORY_TEXT[text] ?? text : text]);
         }
         setSummary(out);
       }
@@ -78,7 +79,7 @@ export function ApplicationWizard({ steps }: { steps: ReactNode[] }) {
 }
 
 /** Transkript seçici: ad + boyut gösterir, 10 MB üstünü tarayıcıda da uyarır. */
-export function TranscriptInput() {
+export function TranscriptInput({ required = true, help }: { required?: boolean; help?: string }) {
   const state = useActionFormState();
   const [info, setInfo] = useState("");
   const err = state.fields?.transcript;
@@ -87,14 +88,14 @@ export function TranscriptInput() {
   return (
     <div className="field">
       <label htmlFor="transcript" className="field__label">Transkript (PDF, en fazla 10 MB)</label>
-      <input id="transcript" name="transcript" type="file" accept="application/pdf,.pdf" required
+      <input id="transcript" name="transcript" type="file" accept="application/pdf,.pdf" required={required}
         aria-invalid={err ? true : undefined} aria-describedby={`transcript-help${err ? " transcript-err" : ""}`} className="field__input field__file"
         onChange={(e) => {
           const f = e.currentTarget.files?.[0];
           e.currentTarget.setCustomValidity(f && f.size > MAX ? "Transkript en fazla 10 MB olabilir." : "");
           setInfo(f ? `${f.name} · ${(f.size / 1024 / 1024).toFixed(2)} MB` : "");
         }} />
-      <p id="transcript-help" className="field__help">{info || "e-Devlet ya da öğrenci bilgi sisteminden indirdiğin PDF. Yalnızca organizasyon ekibi görür."}</p>
+      <p id="transcript-help" className="field__help">{info || help || "e-Devlet ya da öğrenci bilgi sisteminden indirdiğin PDF. Yalnızca organizasyon ekibi görür."}</p>
       {err && <p id="transcript-err" className="field__error">{err[0]}</p>}
     </div>
   );

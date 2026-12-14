@@ -36,9 +36,9 @@
     },
     {
       "id": "SCR-06",
-      "title": "Başvuru durumu (Lobi)",
+      "title": "Başvuru durumu ve süre içinde güncelleme (Lobi)",
       "source": "code",
-      "route": "/lobi/basvuru",
+      "route": "/lobi/basvuru (+ /lobi/basvuru/duzenle)",
       "status": "kodlandı"
     },
     {

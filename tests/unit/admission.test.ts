@@ -38,7 +38,7 @@ describe("kabul ve katılım onayı (FR-05)", () => {
   it("kabul: hesap + katılımcı rolü + aktivasyon belirteci + e-posta, son onay tarihi; denetim kaydı", async () => {
     const a = await tracked(db, ev, { email: "yeni.aday@ogr.balikesir.edu.tr", fullName: "Yeni Aday" });
     firstK = a.k;
-    await decide(db, org, a.id, "accept", now);
+    await decide(db, org, a.id, "accept", now, "Test gerekçesi");
     const row = await statusOf(db, a.id);
     expect(row.status).toBe("accepted");
     expect(row.confirmDeadline!.getTime()).toBe(days(3).getTime()); // selection.confirmationDays = 3
@@ -51,14 +51,14 @@ describe("kabul ve katılım onayı (FR-05)", () => {
     expect(m!.payload.deadline).toBeTruthy();
     expect(m!.eventId).toBe(ev);
     expect(await db.select().from(auditLogs).where(and(eq(auditLogs.action, "application.accepted"), eq(auditLogs.entityId, a.id)))).toHaveLength(1);
-    await expect(decide(db, org, a.id, "accept", now)).rejects.toBeInstanceOf(ConflictError);
+    await expect(decide(db, org, a.id, "accept", now, "Test gerekçesi")).rejects.toBeInstanceOf(ConflictError);
   });
 
   it("var olan, şifresi olan kullanıcıya yeni hesap ve aktivasyon üretilmez", async () => {
     const u = await makeUser(db, "eski@ogr.balikesir.edu.tr");
     const a = await tracked(db, ev, { email: "eski@ogr.balikesir.edu.tr" });
     await db.update(events).set({ quota: 10 }).where(eq(events.id, ev));
-    await decide(db, org, a.id, "accept", now);
+    await decide(db, org, a.id, "accept", now, "Test gerekçesi");
     expect((await statusOf(db, a.id)).userId).toBe(u.id);
     expect(await db.select().from(oneTimeTokens).where(eq(oneTimeTokens.userId, u.id))).toHaveLength(0);
     await db.update(events).set({ quota: 2 }).where(eq(events.id, ev));
@@ -66,16 +66,16 @@ describe("kabul ve katılım onayı (FR-05)", () => {
 
   it("yetki: jüri ve başka etkinliğin organizatörü karar veremez", async () => {
     const a = await tracked(db, ev);
-    await expect(decide(db, jury, a.id, "reject")).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(decide(db, otherOrg, a.id, "reject")).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(decide(db, jury, a.id, "reject", undefined, "Test gerekçesi")).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(decide(db, otherOrg, a.id, "reject", undefined, "Test gerekçesi")).rejects.toBeInstanceOf(ForbiddenError);
     await expect(listAdmissions(db, jury, ev)).rejects.toBeInstanceOf(ForbiddenError);
   });
 
   it("yedek sırası artar; ret e-postası kuyruğa girer", async () => {
     const [w1, w2, r] = [await tracked(db, ev), await tracked(db, ev), await tracked(db, ev)];
-    await decide(db, org, w1.id, "waitlist", now);
-    await decide(db, org, w2.id, "waitlist", now);
-    await decide(db, org, r.id, "reject", now);
+    await decide(db, org, w1.id, "waitlist", now, "Test gerekçesi");
+    await decide(db, org, w2.id, "waitlist", now, "Test gerekçesi");
+    await decide(db, org, r.id, "reject", now, "Test gerekçesi");
     expect((await statusOf(db, w1.id)).waitlistRank).toBe(1);
     expect((await statusOf(db, w2.id)).waitlistRank).toBe(2);
     expect(await db.select().from(emailOutbox).where(and(eq(emailOutbox.applicationId, r.id), eq(emailOutbox.template, "application_rejected")))).toHaveLength(1);
@@ -97,8 +97,8 @@ describe("kabul ve katılım onayı (FR-05)", () => {
   it("evet: confirmed; süre dolunca yanıt 409", async () => {
     await db.update(events).set({ quota: 50 }).where(eq(events.id, ev));
     const [y, late] = [await tracked(db, ev), await tracked(db, ev)];
-    await decide(db, org, y.id, "accept", now);
-    await decide(db, org, late.id, "accept", now);
+    await decide(db, org, y.id, "accept", now, "Test gerekçesi");
+    await decide(db, org, late.id, "accept", now, "Test gerekçesi");
     expect(await respondToInvitation(db, y.k, "yes", days(2))).toMatchObject({ status: "confirmed" });
     await expect(respondToInvitation(db, late.k, "yes", days(4))).rejects.toBeInstanceOf(ConflictError);
     await expect(respondToInvitation(db, "yok", "yes", days(1))).rejects.toThrow();
@@ -110,8 +110,8 @@ describe("kabul ve katılım onayı (FR-05)", () => {
     await db.update(events).set({ quota: 1 }).where(eq(events.id, ev2));
     const org2 = await loadActor(db, (await makeUser(db, "k26@balikesir.edu.tr", [{ role: "organizer", eventId: ev2 }])).id);
     const [a, w] = [await tracked(db, ev2), await tracked(db, ev2)];
-    await decide(db, org2, a.id, "accept", now);
-    await decide(db, org2, w.id, "waitlist", now);
+    await decide(db, org2, a.id, "accept", now, "Test gerekçesi");
+    await decide(db, org2, w.id, "waitlist", now, "Test gerekçesi");
     expect(await expireInvitations(db, days(2))).toBe(0);
     expect(await expireInvitations(db, days(3.1))).toBeGreaterThanOrEqual(1); // diğer etkinliklerdeki süresi geçenler de düşer
     expect((await statusOf(db, a.id)).status).toBe("declined");

@@ -14,7 +14,11 @@ export const SETTINGS_SCHEMA = {
   selection: z.object({
     priorityClassYears: z.array(int(1, 6)).max(6),
     classYearBonus: int(0, 100), previousRejectBonus: int(0, 100), waitlistSize: int(0, 200), confirmationDays: int(1, 30),
+    /** AGNO katkısı: 4,00 ortalama bu kadar puan getirir, diğerleri orantılı (0 kapalı). */
+    gpaBonus: int(0, 100).default(0),
   }),
+  /** Başvuru formundaki fakülte/bölüm listesi (ödev 03); biçim: parseFaculties. */
+  faculties: z.object({ text: z.string().trim().max(8000, "Liste çok uzun.") }),
   attendance: z.object({ thresholdPercent: int(0, 100), qrTtlSeconds: int(10, 600) }),
   teams: z.object({ minSize: int(1, 10), maxSize: int(1, 10), minDesigners: int(0, 5).default(1) }).refine((t) => t.minSize <= t.maxSize, { message: "En az kişi sayısı en çoktan büyük olamaz.", path: ["minSize"] }),
   creativeInputs: z.object({ concepts: int(0, 5).default(2), colors: int(0, 5).default(2), sentences: int(0, 3).default(1), perTeam: int(0, 20) }),
@@ -34,11 +38,25 @@ export const SETTINGS_SCHEMA = {
   reminders: z.object({ confirmHours: int(0, 168), inputsHours: int(0, 168), submissionHours: int(0, 168) }),
 } as const;
 
+const DEFAULT_FACULTIES = [
+  "Mühendislik Fakültesi: Bilgisayar Mühendisliği, Elektrik-Elektronik Mühendisliği, Endüstri Mühendisliği, Makine Mühendisliği, İnşaat Mühendisliği, Çevre Mühendisliği, Gıda Mühendisliği, Jeoloji Mühendisliği",
+  "Fen-Edebiyat Fakültesi: Matematik, Fizik, Kimya, Biyoloji, Türk Dili ve Edebiyatı, Tarih, Coğrafya, Sosyoloji, Psikoloji",
+  "Necatibey Eğitim Fakültesi: Bilgisayar ve Öğretim Teknolojileri Eğitimi, Matematik Eğitimi, Fen Bilgisi Eğitimi, Resim-İş Eğitimi, Müzik Eğitimi",
+  "İktisadi ve İdari Bilimler Fakültesi: İşletme, İktisat, Kamu Yönetimi, Uluslararası İlişkiler, Yönetim Bilişim Sistemleri",
+  "Mimarlık Fakültesi: Mimarlık, İç Mimarlık",
+  "Güzel Sanatlar Fakültesi: Grafik Tasarımı, Resim, Heykel, Seramik ve Cam, Geleneksel Türk Sanatları",
+  "Tıp Fakültesi",
+  "Sağlık Bilimleri Fakültesi",
+  "Turizm Fakültesi",
+  "Balıkesir Meslek Yüksekokulu: Bilgisayar Programcılığı, Grafik Tasarımı",
+].join("\n");
+
 export type SettingsSection = keyof typeof SETTINGS_SCHEMA;
 export type EventSettings = { [K in SettingsSection]: z.output<(typeof SETTINGS_SCHEMA)[K]> };
 
 export const DEFAULT_SETTINGS: EventSettings = {
-  selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3 },
+  selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3, gpaBonus: 0 },
+  faculties: { text: DEFAULT_FACULTIES },
   attendance: { thresholdPercent: 70, qrTtlSeconds: 30 },
   teams: { minSize: 3, maxSize: 5, minDesigners: 1 },
   creativeInputs: { concepts: 2, colors: 2, sentences: 1, perTeam: 3 },

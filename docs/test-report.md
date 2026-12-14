@@ -1,5 +1,29 @@
 # Test Raporu
 
+## FEAT-23 Başvuru ve seçimde ödev uyumu (2026-12-14)
+
+Ödev metni (`Game_Jam_Donem_Projesi.pdf`) maddelerle kodla karşılaştırıldı; eksikler `docs/odev-uyum-denetimi.md` belgesinde listelendi. Bu bölüm madde 02, 03, 04 ve 10'daki eksiklerin kapatılmasını kapsar.
+
+- **Birim testleri** (`tests/unit/application-compliance.test.ts`, 9 test):
+  - AGNO zorunlu, 0–4 arası, en çok iki ondalık; "3,25" yazımı 325 olarak saklanır.
+  - Kategori zorunlu; deneyim, teknolojiler, portfolyo ve motivasyon isteğe bağlı; portfolyoda yalnızca https bağlantı.
+  - Fakülte ve bölüm ayardaki listeden olmalı.
+  - E-posta doğrulanmadan ve öğrencilik onaylanmadan kabul yok; takip bağlantısı açılınca e-posta doğrulanır.
+  - Manuel kararda gerekçe zorunlu ve denetim kaydına yazılıyor.
+  - Kabulde kategori takım becerisine yazılıyor.
+  - Süre içinde güncelleme çalışıyor; AGNO değişince öğrencilik onayı düşüyor; süre bitince ve geçersiz bağlantıyla reddediliyor.
+  - AGNO ve kategoriye göre süzme, AGNO'ya göre sıralama ve AGNO katkısı (3,80 ortalama, 20 puan ayarıyla +19).
+  - Kategori kontenjanı: toplamla tutarsız giriş reddediliyor; asil liste kategori başına sınırlı; dolu kategoriye kabul 409; doğrulanmamış aday listeye girmiyor.
+- **Güncellenen testler:** kabul testlerindeki manuel kararlara gerekçe eklendi. CSV başlığı Kategori ve AGNO sütunlarıyla güncellendi. Demo başvuru tohumu için test eklendi (8 aday; 5'i listede, 1'i doğrulanmamış, 2'si puansız).
+- **Tarayıcı** (`next start`, demo verisi):
+  - Başvuru formunda 4,7 AGNO alan hatası verdi; 3,45 ile gönderim Lobi'ye yönlendi ve "e-posta doğrulandı" satırı göründü.
+  - Güncelleme sayfası mevcut değerlerle açıldı. AGNO 3,50 yapılınca "yeniden onaylanacak" uyarısı çıktı.
+  - Aday listesinde AGNO sütunu ve doğrulama rozetleri doğru göründü. "Tasarımcı, en düşük AGNO 3, AGNO'ya göre" süzmesi 3 aday döndürdü. CSV'de Kategori ve AGNO sütunları var.
+  - Aday kartında doğrulanmadan kabul hata verdi. Öğrencilik onaylandıktan sonra gerekçeli kabul çalıştı (KABUL).
+  - Etkinlik editörü 10+5≠40 kontenjan girişini reddetti. Ayarlarda "Fakülte ve bölüm" sekmesi ve "AGNO katkısı" alanı var.
+  - Mobil (390 px) güncelleme sayfasında ve aday kartında taşma yok. Konsol hatası yok.
+- Tam takım: 57 dosya / 285 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-22 Canlıya alma hazırlığı: güvenlik, performans, operasyon (2026-12-13)
 
 - **Güvenlik (NFR-SEC.5)**
