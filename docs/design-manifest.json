@@ -7,7 +7,7 @@
   "screens": [
     {
       "id": "SCR-01",
-      "title": "Açılış (3B piksel küp logo açılışı, 3B derinlikli piksel diorama (yanıp sönen pencereler, bayrak, ateş böcekleri), yaşayan Dino, kaydırınca gezen Dino, hero HUD, bölüm haritası, geri sayım)",
+      "title": "Açılış (3B piksel küp logo açılışı, 3B derinlikli piksel diorama (yanıp sönen pencereler, bayrak, ateş böcekleri), yaşayan Dino, kaydırınca gezen Dino, hero HUD, bölüm haritası, geri sayım, etkinlik bilgisi ve kurallar, ekip listesi, görünürlük ayarları, yayın ön izlemesi)",
       "source": "code",
       "route": "/",
       "status": "kodlandı",
@@ -22,9 +22,9 @@
     },
     {
       "id": "SCR-04",
-      "title": "Giriş ve şifre işlemleri",
+      "title": "Giriş, şifre işlemleri ve profil düzenleme",
       "source": "code",
-      "route": "/giris",
+      "route": "/giris, /profil",
       "status": "kodlandı"
     },
     {
@@ -162,7 +162,7 @@
     },
     {
       "id": "SCR-19",
-      "title": "Arşiv listesi ve arşiv etkinlik sayfası (kendi teması, istatistik, Hall of Fame, kayıtlı oyunlar)",
+      "title": "Arşiv listesi ve arşiv etkinlik sayfası (kendi teması, istatistik, Hall of Fame, kayıtlı oyunlar, konum ve tema, eğitim programı, ekip, sponsorlar)",
       "source": "code",
       "route": "/arsiv, /arsiv/[slug]",
       "status": "kodlandı"

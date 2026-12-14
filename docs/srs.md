@@ -28,6 +28,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 - **FR-01.3** Sistem kullanıcıyı aktif/pasif yapabilmeli; pasif kullanıcı oturum açamamalı.
 - **FR-01.4** Kullanıcı profilini görüntüleyip güncelleyebilmeli ve şifresini değiştirebilmeli.
 - **FR-01.5** Birden çok rolü olan kullanıcı panel arasında "rol değiştir" ile geçebilmeli.
+- **FR-01.6** Kullanıcı profilinde ad ve telefonunu düzenleyebilmeli. Ekip üyesi ayrıca unvan, kısa tanıtım ve vitrinde görünme rızasını düzenleyebilmeli. Telefon ve e-posta vitrinde gösterilmemeli.
 
 ### 02 Etkinlik ve görsel tema (P1)
 - **FR-02.1** Organizatör etkinliği taslak/yayında/arşiv durumlarında yönetebilmeli ve mevcut etkinliği kopyalayabilmeli.
@@ -35,6 +36,9 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 - **FR-02.3** Etkinlik teması (logo, renk, font, düzen) sürümlü saklanmalı; yeni sürüm yalnızca kendi etkinliğini etkilemeli, eski sürümler değişmemeli.
 - **FR-02.4** Tema editörü kaydetmeden önce ön izleme göstermeli.
 - **FR-02.5** Vitrin açılışı yayındaki etkinliğin aşamalarını, duyurularını ve sıradaki tarihe geri sayımı veritabanından göstermeli.
+- **FR-02.6** Etkinliğin konumu, iletişim e-postası ve kuralları tanımlanıp vitrinde gösterilebilmeli.
+- **FR-02.7** Vitrinde organizatörler ve eğitmenler listelenmeli; yalnızca profilini açanlar görünmeli. Kontenjan, ekip, sponsor, SSS ve kurallar bölümleri ayarlardan gizlenebilmeli; gizli bölümün verisi istemciye gönderilmemeli.
+- **FR-02.8** Organizatör vitrini yayına almadan önce ön izleyebilmeli; ön izleme yetkisizlere 404 dönmeli.
 
 ### 03 Başvuru formu (P1)
 - **FR-03.1** Başvuru yalnızca etkinliğin başvuru penceresi açıkken kabul edilmeli.
@@ -119,6 +123,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 
 ### 18 Etkinlik arşivi (P2)
 - **FR-18.1** Arşivlenen etkinlik kendi tema sürümüyle kalıcı sayfada oyunlar, kazananlar, medya ve istatistiklerle gösterilmeli; kişisel veri yayımlanmamalı.
+- **FR-18.2** Arşiv sayfası konumu, eğitim programını, ekibi, sponsorları ve yarışma temasını göstermeli; tema yalnızca açıklandıysa görünmeli.
 
 ### 19 Yönetim paneli (P2)
 - **FR-19.1** Başvuru, devam, hakediş, teslim, jüri ve bütçe raporları etkinlik ve yıllar arası görüntülenmeli; Excel/CSV/PDF dışa aktarılabilmeli.
@@ -182,7 +187,7 @@ Roller **etkinlik bazlıdır**: bir rol ataması (kullanıcı, etkinlik, rol) ü
 
 NFR kanıtları (FEAT-22): NFR-SEC.5 CSP → `src/proxy.ts`, `tests/unit/csp.test.ts` + tarayıcıda tüm rollerle 0 ihlal; NFR-PERF.1 → `tests/perf/NFR-PERF-1-concurrent-applications.test.ts` (100 eş zamanlı, 0 hata) + `scripts/load-test.mjs`; NFR-OPS.2 yedek/geri yükleme → `tests/unit/backup.test.ts`, `scripts/backup.ts`, `scripts/restore.ts`; demo hesaplar → `npm run db:demo`; kurulum → `docs/deployment.md`; durum: geçti (2026-12-13), HTTPS canlı ortam aşama 13'te.
 
-AT dışı FR kapsamı: FR-03.7–03.9 ve FR-04.6–04.7 (ödev uyumu: AGNO, kategori, doğrulama, güncelleme, gerekçe, kategori kontenjanı, FEAT-23) → `tests/unit/application-compliance.test.ts` + tarayıcıda uçtan uca (2026-12-14); FR-06.1–06.2 (eğitim kampı, FEAT-12) → `tests/unit/training.test.ts`; FR-09.1 (yaratıcı girdiler, FEAT-13) → `tests/unit/creative.test.ts`; FR-14.1–14.2 (duyuru, şablon, hatırlatma, FEAT-14) → `tests/unit/notifications.test.ts`; FR-16.1 (koşula göre PDF sertifika, numara ve QR ile doğrulama, FEAT-15) → `tests/unit/certificates.test.ts`; FR-18.1 (arşiv, Hall of Fame, kişisel veri yok, FEAT-16; arşiv medyası FEAT-20) → `tests/unit/archive.test.ts`; FR-15.1 (medya duvarı, beğeni/yorum/etiket/şikâyet, moderasyon, canlı duvar, meta veri temizliği, FEAT-20) → `tests/unit/media.test.ts` + `tests/unit/media-files.test.ts`; FR-19.1 (kontrol odası raporları, yıllar arası, Excel/CSV/PDF, FEAT-17; gelir/gider/bakiye FEAT-21) → `tests/unit/reports.test.ts` + `tests/unit/budget.test.ts`; FR-17.1 (sponsor, gelir/gider, eğitmen maliyeti, envanter ve görev dağılımı, ikram, maliyet raporu, FEAT-21) → `tests/unit/budget.test.ts`; SCR-02 kampüs haritası (FR-02.5 verisi, arşiv kapısı, FEAT-18) → `tests/unit/campus-map.test.ts` + tarayıcıda elle; SCR-07 oyuncu paneli (FR-06, 08, 09, 14 özeti, FEAT-19) → `tests/unit/player.test.ts`; durum: geçti (2026-12-11).
+AT dışı FR kapsamı: FR-01.6, FR-02.6–02.8 ve FR-18.2 (profil, etkinlik bilgisi, ekip, görünürlük, ön izleme, arşiv bölümleri, FEAT-24) → `tests/unit/event-info-profile.test.ts` + `tests/unit/seed-demo.test.ts` + tarayıcıda uçtan uca (2026-12-14); FR-03.7–03.9 ve FR-04.6–04.7 (ödev uyumu: AGNO, kategori, doğrulama, güncelleme, gerekçe, kategori kontenjanı, FEAT-23) → `tests/unit/application-compliance.test.ts` + tarayıcıda uçtan uca (2026-12-14); FR-06.1–06.2 (eğitim kampı, FEAT-12) → `tests/unit/training.test.ts`; FR-09.1 (yaratıcı girdiler, FEAT-13) → `tests/unit/creative.test.ts`; FR-14.1–14.2 (duyuru, şablon, hatırlatma, FEAT-14) → `tests/unit/notifications.test.ts`; FR-16.1 (koşula göre PDF sertifika, numara ve QR ile doğrulama, FEAT-15) → `tests/unit/certificates.test.ts`; FR-18.1 (arşiv, Hall of Fame, kişisel veri yok, FEAT-16; arşiv medyası FEAT-20) → `tests/unit/archive.test.ts`; FR-15.1 (medya duvarı, beğeni/yorum/etiket/şikâyet, moderasyon, canlı duvar, meta veri temizliği, FEAT-20) → `tests/unit/media.test.ts` + `tests/unit/media-files.test.ts`; FR-19.1 (kontrol odası raporları, yıllar arası, Excel/CSV/PDF, FEAT-17; gelir/gider/bakiye FEAT-21) → `tests/unit/reports.test.ts` + `tests/unit/budget.test.ts`; FR-17.1 (sponsor, gelir/gider, eğitmen maliyeti, envanter ve görev dağılımı, ikram, maliyet raporu, FEAT-21) → `tests/unit/budget.test.ts`; SCR-02 kampüs haritası (FR-02.5 verisi, arşiv kapısı, FEAT-18) → `tests/unit/campus-map.test.ts` + tarayıcıda elle; SCR-07 oyuncu paneli (FR-06, 08, 09, 14 özeti, FEAT-19) → `tests/unit/player.test.ts`; durum: geçti (2026-12-11).
 
 Kalite kontrolü: 24 AT'nin tümü en az bir FR'ye bağlı; 12 P1 modülünün her birinin FR'si var.
 

@@ -16,14 +16,21 @@ import { themeLayout, themeStyle } from "@/lib/theme";
 import { getDb } from "@/server/db/client";
 import { getLandingData } from "@/server/services/events";
 import { SPONSOR_TIERS } from "@/lib/budget";
+import { StaffList } from "@/components/event/StaffList";
+import { currentSession } from "@/server/auth/current";
+import { orNotFound } from "@/server/auth/guards";
 
 export const dynamic = "force-dynamic";
 
 const STATE_BADGE = { done: "done", active: "active", upcoming: "upcoming" } as const;
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ onizleme?: string }> }) {
   const now = new Date();
-  const { event, stages, news, theme, nextMilestone, archived, faqs, sponsors } = await getLandingData(await getDb(), now);
+  const { onizleme } = await searchParams;
+  // Yayın ön izlemesi (ödev 02): ?onizleme=<etkinlik> yalnızca o etkinliği yönetebilen kişiye açılır.
+  const preview = onizleme ? { eventId: onizleme, actor: (await currentSession())?.actor ?? null } : undefined;
+  const { event, stages, news, theme, nextMilestone, archived, faqs, sponsors, staff, visibility } =
+    await orNotFound(getLandingData(await getDb(), now, preview));
   const applicationOpen = !!event?.applicationOpensAt && event.applicationOpensAt <= now
     && (!event.applicationClosesAt || now < event.applicationClosesAt);
 
@@ -37,8 +44,11 @@ export default async function Home() {
 
   return (
     <div className="landing" style={themeStyle(theme?.tokens)}>
-      <Splash title={event?.name ?? "DINO JAM"} />
+      {!preview && <Splash title={event?.name ?? "DINO JAM"} />}
       <TopBar />
+      {preview && event && (
+        <p className="preview-bar" role="status">ÖN İZLEME · {event.name} ({event.status === "published" ? "yayında" : event.status === "draft" ? "taslak" : "arşiv"}) · Ziyaretçiler bu sayfayı yayına alındığında görür. <Link href={`/yonetim/etkinlikler/${event.id}`}>Editöre dön</Link></p>
+      )}
       <main id="icerik">
         {/* SCR-01 · Hero: 5 katman piksel parallax + yaşayan Dino + oyun HUD'u */}
         <section className="hero" aria-labelledby="hero-title">
@@ -67,7 +77,7 @@ export default async function Home() {
                 <a href="#etkinlik" className="hero__link" data-dino-cheer="">Bölüm haritası ↓</a>
               </div>
             )}
-            {event && <p className="hero__note">{applicationOpen ? `Kontenjan ${event.quota} kişi · başvuru 4 adım, yaklaşık 5 dakika.` : "Başvuru dönemi açıldığında Press Start aktif olur."}</p>}
+            {event && <p className="hero__note">{applicationOpen ? `${visibility.showQuota ? `Kontenjan ${event.quota} kişi · ` : ""}başvuru 4 adım, yaklaşık 5 dakika.` : "Başvuru dönemi açıldığında Press Start aktif olur."}</p>}
 
           </div>
 
@@ -80,7 +90,7 @@ export default async function Home() {
 
             {event && (
               <ul className="hero__stats" aria-label="Kısa bilgiler">
-                <li><b>{event.quota}</b> kontenjan</li>
+                {visibility.showQuota && <li><b>{event.quota}</b> kontenjan</li>}
                 <li><b>{stages.length}</b> dünya</li>
                 <li><b>{archived.length}</b> arşiv yılı</li>
               </ul>
@@ -130,6 +140,38 @@ export default async function Home() {
                   );
                 })}
               </ol>
+            </div>
+          </section>
+        )}
+        {event && (event.location || event.contactEmail || event.rules) && (
+          <section id="bilgi" className="event-info" aria-labelledby="bilgi-baslik">
+            <div className="container">
+              <p className="eyebrow">Etkinlik</p>
+              <h2 id="bilgi-baslik" className="section-title">Nerede, kime sorulur?</h2>
+              <div className="event-info__grid">
+                {(event.location || event.contactEmail) && (
+                  <HudCard title="Konum ve iletişim">
+                    <dl className="kv">
+                      {event.location && <div><dt>Konum</dt><dd>{event.location}</dd></div>}
+                      {event.contactEmail && <div><dt>İletişim</dt><dd><a href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a></dd></div>}
+                    </dl>
+                  </HudCard>
+                )}
+                {event.rules && (
+                  <HudCard title="Kurallar">
+                    <div className="event-info__rules">{event.rules.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}</div>
+                  </HudCard>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+        {staff.length > 0 && (
+          <section className="team-section" aria-labelledby="ekip-baslik">
+            <div className="container">
+              <p className="eyebrow">Ekip</p>
+              <h2 id="ekip-baslik" className="section-title">Organizatörler ve eğitmenler</h2>
+              <StaffList staff={staff} />
             </div>
           </section>
         )}

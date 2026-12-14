@@ -134,6 +134,13 @@
       "when": 1797236710480,
       "tag": "0018_application_compliance",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797238161838,
+      "tag": "0019_event_info_profile",
+      "breakpoints": true
     }
   ]
 }

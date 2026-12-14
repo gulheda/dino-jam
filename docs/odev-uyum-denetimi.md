@@ -20,8 +20,9 @@ Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanın�
 | 04 | AGNO ve kategoriye göre filtre/sıralama, dışa aktarmada AGNO | Yoktu | FEAT-23 |
 | 02 | Programcı/tasarımcı kontenjanları | Tek toplam kontenjan vardı | FEAT-23 |
 | 10 | Takım dağılımı başvuru kategorisinden | Beceri katılımcıya soruluyordu | FEAT-23: kabulde kategori beceriye yazılır |
-| 02 | Etkinlik konumu, iletişim bilgisi, kuralları | Alan yoktu | FEAT-24 |
-| 01 | Profil düzenleme | Yoktu | FEAT-24 |
+| 02 | Etkinlik konumu, iletişim bilgisi, kuralları | Alan yoktu | FEAT-24 (bitti): ayrıca vitrinde ekip listesi, bölüm görünürlük ayarları ve yayın ön izlemesi |
+| 01 | Profil düzenleme | Yoktu | FEAT-24 (bitti) |
+| 18 | Arşivde eğitim programı, ekip, sponsorlar, yarışma teması | Yalnızca oyunlar, sonuçlar, medya, istatistik vardı | FEAT-24 (bitti) |
 | 12 | Oyun kaydı: tür, motor, teknolojiler, kapak, ekran görüntüleri, tanıtım videosu, kaynak kodu/GitHub, oynanış talimatları, üyelerin görevleri | Yalnızca ad, açıklama ve oyun dosyası vardı | FEAT-25 |
 | 15 | Kişi/takım etiketleme, herkese açık / etkinliğe özel görünürlük | Yalnızca konu etiketi vardı; görünürlük seçimi yoktu | FEAT-26 |
 | 17 | Takım ve çalışma alanı tahsisi; organizatörler arası görev dağılımı ve görev durumu | Envanterde yalnızca sorumlu ve konum vardı | FEAT-27 |

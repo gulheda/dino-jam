@@ -9,6 +9,7 @@ import { getDb } from "@/server/db/client";
 import {
   changePassword, consumeOneTimeToken, login, logout, requestPasswordReset, switchRole,
 } from "@/server/services/auth";
+import { updateProfile } from "@/server/services/profile";
 import { toFormState, str, type FormState } from "./form-state";
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -71,4 +72,17 @@ export async function switchRoleAction(fd: FormData) {
     eventId: eventId || null, role: role as Parameters<typeof switchRole>[3]["role"],
   });
   revalidatePath("/panel");
+}
+
+/** Profil (ödev 01): ad, telefon, unvan, tanıtım ve vitrinde görünme tercihi. */
+export async function updateProfileAction(_: FormState, fd: FormData): Promise<FormState> {
+  const s = await requireUser("/profil");
+  const values = { fullName: str(fd, "fullName"), phone: str(fd, "phone"), title: str(fd, "title"), bio: str(fd, "bio"), publicProfile: fd.get("publicProfile") === "on" ? "on" : "" };
+  try {
+    await updateProfile(await getDb(), s.actor, { ...values, publicProfile: values.publicProfile === "on" });
+  } catch (err) {
+    return toFormState(err, values);
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Profilin kaydedildi." };
 }

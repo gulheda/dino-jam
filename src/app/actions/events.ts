@@ -30,7 +30,7 @@ async function run(fd: FormData, ok: string, fn: (actor: Awaited<ReturnType<type
   return { ok };
 }
 
-const INFO_FIELDS = ["name", "slug", "year", "tagline", "quota", "programmerQuota", "designerQuota", "applicationOpensAt", "applicationClosesAt", "jamStartsAt", "jamEndsAt", "themeRevealAt"] as const;
+const INFO_FIELDS = ["name", "slug", "year", "tagline", "quota", "programmerQuota", "designerQuota", "location", "contactEmail", "rules", "applicationOpensAt", "applicationClosesAt", "jamStartsAt", "jamEndsAt", "themeRevealAt"] as const;
 
 export async function updateEventInfoAction(_: FormState, fd: FormData) {
   const values = Object.fromEntries(INFO_FIELDS.map((k) => [k, str(fd, k)]));
@@ -79,7 +79,7 @@ export async function updateSettingsAction(_: FormState, fd: FormData) {
     const obj: Record<string, unknown> = {};
     for (const k of shape) {
       if (k === "priorityClassYears") obj[k] = fd.getAll(k).map(Number);
-      else if (k === "requireSubmission") obj[k] = fd.get(k) === "on";
+      else if (k === "requireSubmission" || section === "visibility") obj[k] = fd.get(k) === "on";
       else { obj[k] = str(fd, k); values[k] = str(fd, k); }
     }
     raw = obj;

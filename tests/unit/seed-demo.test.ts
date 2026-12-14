@@ -84,4 +84,19 @@ describe("demo hesaplar", () => {
     expect(list.unverified).toBe(1);
     expect(list.unreviewed).toBe(2);
   });
+
+  it("profil demosu: etkinlik konumu, ekip unvanları, 2025 arşivinde program ve eğitmen; ikinci çağrı bir şey eklemez", async () => {
+    const { seedProfilesDemo } = await import("@/server/db/seed-profiles");
+    const { getLandingData } = await import("@/server/services/events");
+    const db = await freshDb();
+    await seedDemoUsers(db);
+    expect(await seedProfilesDemo(db)).toBe(true);
+    expect(await seedProfilesDemo(db)).toBe(false);
+    const landing = await getLandingData(db);
+    expect(landing.event?.location).toContain("Balıkesir");
+    expect(landing.staff.map((s) => s.title)).toContain("Kamp koordinatörü");
+    const arc = await getArchivedEvent(db, "dino-jam-2025");
+    expect(arc.program).toHaveLength(4);
+    expect(arc.staff.map((s) => s.roles)).toContainEqual(["Eğitmen"]);
+  });
 });

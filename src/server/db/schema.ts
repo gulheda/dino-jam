@@ -53,6 +53,12 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash"),
   isActive: boolean("is_active").notNull().default(true),
   mustChangePassword: boolean("must_change_password").notNull().default(false),
+  /** Profil (ödev 01). Telefon yalnızca kendisine ve yöneticilere görünür. */
+  phone: text("phone"),
+  /** Unvan ve kısa tanıtım; yalnızca publicProfile açıksa ve kişi ekipteyse vitrinde/arşivde görünür. */
+  title: text("title"),
+  bio: text("bio"),
+  publicProfile: boolean("public_profile").notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -124,6 +130,10 @@ export const events = pgTable("events", {
   tagline: text("tagline"),
   quota: integer("quota").notNull().default(40),
   /** Kategori kontenjanları (ödev 02); ikisi de doluysa toplamları kontenjana eşittir. */
+  /** Etkinlik bilgileri (ödev 02): konum, iletişim e-postası, kurallar. */
+  location: text("location"),
+  contactEmail: text("contact_email"),
+  rules: text("rules"),
   programmerQuota: integer("programmer_quota"),
   designerQuota: integer("designer_quota"),
   /** Aktif tema sürümü. Tema satırları değişmez; yeni tema = yeni sürüm. */

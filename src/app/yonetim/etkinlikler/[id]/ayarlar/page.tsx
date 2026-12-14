@@ -25,6 +25,7 @@ const TABS = [
   ["hatirlatma", "Hatırlatmalar", "Son tarihten kaç saat önce hatırlatma e-postası gideceği; 0 kapalı. Metinler Duyurular → E-posta şablonlarında."],
   ["sertifika", "Sertifika", "FEAT-15 belge koşulu ve imza bloğu. Değişiklik yalnızca bundan sonra tanımlanan belgelere yansır; düzenlenmiş belgenin metni dondurulur."],
   ["form", "Başvuru formu", "SCR-05 başvuru formunun etkinliğe özel alanları."],
+  ["gorunurluk", "Vitrin görünürlüğü", "Açılış sayfasında hangi bölümlerin görüneceği. Kapalı bölümün verisi ziyaretçiye hiç gönderilmez. Sonucu Etkinlik → Durum'daki ön izlemeyle gör."],
   ["okul", "Fakülte ve bölüm", "Başvuru formundaki fakülte/bölüm listesi. Her satır bir fakülte: \"Fakülte: Bölüm, Bölüm\". Bölüm yazmazsan aday bölümünü serbest yazar; liste boşsa fakülte de serbesttir."],
 ] as const;
 
@@ -63,6 +64,17 @@ export default async function SettingsPage({ params, searchParams }: { params: P
               {num("confirmationDays", "Katılım onay süresi", st.selection.confirmationDays, 1, 30, "Gün")}
               {num("gpaBonus", "AGNO katkısı", st.selection.gpaBonus, 0, 100, "4,00 ortalamanın getirdiği puan; diğerleri orantılı. 0 kapalı")}
             </div>
+            {save}
+          </ActionForm>
+        )}
+        {tab[0] === "gorunurluk" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("visibility")} disabled={readOnly}>
+            <fieldset className="field check-group">
+              <legend className="field__label">Açılış sayfasında göster</legend>
+              {([["showQuota", "Kontenjan"], ["showRules", "Kurallar"], ["showTeam", "Ekip (organizatör ve eğitmenler)"], ["showSponsors", "Sponsorlar"], ["showFaq", "Sık sorulan sorular"]] as const).map(([k, l]) => (
+                <label key={k} className="check"><input type="checkbox" name={k} defaultChecked={st.visibility[k]} /> {l}</label>
+              ))}
+            </fieldset>
             {save}
           </ActionForm>
         )}

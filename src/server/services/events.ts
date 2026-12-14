@@ -5,6 +5,8 @@ import type { Db } from "../db/client";
 import { announcements, auditLogs, eventFaqs, eventStages, eventThemes, events } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
 import { publicSponsors } from "./budget";
+import { DEFAULT_SETTINGS, getEventSettings } from "./event-settings";
+import { eventStaff } from "./profile";
 import { validateThemeTokens } from "./theme.schema";
 
 /** Vitrine açık etkinlik alanları. Jam teması burada bilerek yok (AT-11). */
@@ -13,17 +15,25 @@ const publicEventColumns = {
   tagline: events.tagline, quota: events.quota, applicationOpensAt: events.applicationOpensAt,
   applicationClosesAt: events.applicationClosesAt, jamStartsAt: events.jamStartsAt,
   themeRevealAt: events.themeRevealAt, currentThemeId: events.currentThemeId,
+  location: events.location, contactEmail: events.contactEmail, rules: events.rules,
 };
 
 export type PublicEvent = Awaited<ReturnType<typeof getLandingData>>["event"];
 
 /** Açılış sayfası (SCR-01) verisi: öne çıkan etkinlik, bölümler, duyurular, sıradaki tarih. */
-export async function getLandingData(db: Db, now = new Date()) {
-  const [event] = await db.select(publicEventColumns).from(events)
-    .where(eq(events.status, "published")).orderBy(desc(events.year)).limit(1);
-  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [], sponsors: [] };
+/**
+ * SCR-01 verisi: yayındaki en yeni etkinlik. `preview` verilirse (ödev 02 "yayın ön izlemesi") etkinliği yönetebilen
+ * kişi taslak dahil herhangi bir etkinliğin vitrinini görür; yetkisi yoksa 403.
+ */
+export async function getLandingData(db: Db, now = new Date(), preview?: { eventId: string; actor: Actor | null }) {
+  if (preview && !(preview.actor && can(preview.actor, "event.manage", { eventId: preview.eventId }))) throw new ForbiddenError();
+  const [event] = preview
+    ? (/^[0-9a-f-]{36}$/i.test(preview.eventId) ? await db.select(publicEventColumns).from(events).where(eq(events.id, preview.eventId)) : [])
+    : await db.select(publicEventColumns).from(events).where(eq(events.status, "published")).orderBy(desc(events.year)).limit(1);
+  if (preview && !event) throw new NotFoundError("Etkinlik bulunamadı.");
+  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [], sponsors: [], staff: [], visibility: DEFAULT_SETTINGS.visibility, preview: false };
 
-  const [stages, news, theme, archived, faqs, sponsors] = await Promise.all([
+  const [stages, news, theme, archived, faqs, sponsors, staff, settings] = await Promise.all([
     db.select().from(eventStages).where(eq(eventStages.eventId, event.id)).orderBy(asc(eventStages.position)),
     db.select({ id: announcements.id, title: announcements.title, publishedAt: announcements.publishedAt })
       .from(announcements)
@@ -35,7 +45,10 @@ export async function getLandingData(db: Db, now = new Date()) {
     db.select({ question: eventFaqs.question, answer: eventFaqs.answer }).from(eventFaqs)
       .where(eq(eventFaqs.eventId, event.id)).orderBy(asc(eventFaqs.position)),
     publicSponsors(db, event.id),
+    eventStaff(db, event.id),
+    getEventSettings(db, event.id),
   ]);
+  const visibility = settings.visibility;
 
   const candidates = [
     { label: "Başvurular açılıyor", at: event.applicationOpensAt },
@@ -44,7 +57,13 @@ export async function getLandingData(db: Db, now = new Date()) {
   ].filter((c): c is { label: string; at: Date } => !!c.at && c.at > now)
     .sort((a, b) => a.at.getTime() - b.at.getTime());
 
-  return { event, stages, news, theme, archived, faqs, sponsors, nextMilestone: candidates[0] ?? null };
+  // Görünürlük ayarı kapalı bölümlerin verisi hiç dönmez.
+  return {
+    event: { ...event, rules: visibility.showRules ? event.rules : null },
+    stages, news, theme, archived,
+    faqs: visibility.showFaq ? faqs : [], sponsors: visibility.showSponsors ? sponsors : [], staff: visibility.showTeam ? staff : [],
+    visibility, preview: !!preview, nextMilestone: candidates[0] ?? null,
+  };
 }
 
 export async function getThemeById(db: Db, themeId: string) {

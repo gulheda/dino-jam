@@ -42,6 +42,7 @@ export async function getEventForEdit(db: Db, actor: Actor, eventId: string) {
 }
 
 const optDate = z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.date({ error: "Geçerli bir tarih gir." }).nullable());
+const optText = (max: number) => z.string().trim().max(max, `En çok ${max} karakter.`).optional().nullable().transform((v) => v || null);
 const optQuota = z.preprocess((v) => (v === "" || v == null ? null : v),
   z.coerce.number().int("Tam sayı olmalı.").min(0, "En az 0.").max(500, "En fazla 500.").nullable());
 export const eventInfoInput = z.object({
@@ -51,6 +52,10 @@ export const eventInfoInput = z.object({
   tagline: z.string().trim().max(160).nullable().optional().transform((v) => v || null),
   quota: z.coerce.number().int("Tam sayı olmalı.").min(1, "En az 1.").max(500, "En fazla 500."),
   programmerQuota: optQuota.optional(), designerQuota: optQuota.optional(),
+  location: optText(160),
+  contactEmail: z.string().trim().max(120).optional().nullable().transform((v) => v || null)
+    .refine((v) => v === null || /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v), "Geçerli bir e-posta adresi gir."),
+  rules: optText(4000),
   applicationOpensAt: optDate, applicationClosesAt: optDate, jamStartsAt: optDate, jamEndsAt: optDate, themeRevealAt: optDate,
 }).refine((v) => (v.programmerQuota == null) === (v.designerQuota == null),
   { message: "Programcı ve tasarımcı kontenjanını birlikte gir ya da ikisini de boş bırak.", path: ["designerQuota"] })
@@ -121,6 +126,7 @@ export async function copyEvent(db: Db, actor: Actor, sourceId: string, raw: z.i
     return await db.transaction(async (tx) => {
       const [ev] = await tx.insert(events).values({
         slug: input.slug, name: input.name, year: input.year, status: "draft", tagline: src.tagline, quota: src.quota, programmerQuota: src.programmerQuota, designerQuota: src.designerQuota,
+        location: src.location, contactEmail: src.contactEmail, rules: src.rules,
         applicationOpensAt: shift(src.applicationOpensAt), applicationClosesAt: shift(src.applicationClosesAt),
         jamStartsAt: shift(src.jamStartsAt), jamEndsAt: shift(src.jamEndsAt), themeRevealAt: shift(src.themeRevealAt), jamTheme: null,
       }).returning();

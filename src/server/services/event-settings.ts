@@ -17,6 +17,8 @@ export const SETTINGS_SCHEMA = {
     /** AGNO katkısı: 4,00 ortalama bu kadar puan getirir, diğerleri orantılı (0 kapalı). */
     gpaBonus: int(0, 100).default(0),
   }),
+  /** Vitrin görünürlüğü (ödev 02 "görünürlük ayarları"): açılış sayfasında hangi bölümler gösterilir. */
+  visibility: z.object({ showQuota: z.boolean(), showTeam: z.boolean(), showSponsors: z.boolean(), showFaq: z.boolean(), showRules: z.boolean() }),
   /** Başvuru formundaki fakülte/bölüm listesi (ödev 03); biçim: parseFaculties. */
   faculties: z.object({ text: z.string().trim().max(8000, "Liste çok uzun.") }),
   attendance: z.object({ thresholdPercent: int(0, 100), qrTtlSeconds: int(10, 600) }),
@@ -57,6 +59,7 @@ export type EventSettings = { [K in SettingsSection]: z.output<(typeof SETTINGS_
 export const DEFAULT_SETTINGS: EventSettings = {
   selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3, gpaBonus: 0 },
   faculties: { text: DEFAULT_FACULTIES },
+  visibility: { showQuota: true, showTeam: true, showSponsors: true, showFaq: true, showRules: true },
   attendance: { thresholdPercent: 70, qrTtlSeconds: 30 },
   teams: { minSize: 3, maxSize: 5, minDesigners: 1 },
   creativeInputs: { concepts: 2, colors: 2, sentences: 1, perTeam: 3 },

@@ -211,7 +211,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               <Link className="pixel-btn pixel-btn--primary" href="/basvuru">Başvuru formu</Link>
             </div>
           )}
-          <p className="panel__links"><Link href="/sifre-degistir">Şifremi değiştir</Link></p>
+          <p className="panel__links"><Link href="/profil">Profilimi düzenle</Link> · <Link href="/sifre-degistir">Şifremi değiştir</Link></p>
         </div>
       </main>
     </>

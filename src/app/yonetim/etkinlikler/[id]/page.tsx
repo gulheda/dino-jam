@@ -4,7 +4,7 @@ import {
 } from "@/app/actions/events";
 import { DateTimeField, ListEditor } from "@/components/admin/ListEditor";
 import { ThemeEditor } from "@/components/admin/ThemeEditor";
-import { ActionForm, Field, SubmitButton } from "@/components/ui/Form";
+import { ActionForm, Field, SubmitButton, TextAreaField } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { shortDate } from "@/lib/format";
@@ -42,6 +42,9 @@ export default async function EventEditorPage({ params }: { params: Promise<{ id
             <Field name="programmerQuota" label="Programcı kontenjanı" type="number" min={0} max={500} required={false} defaultValue={event.programmerQuota === null ? "" : String(event.programmerQuota)} help="Boşsa kategori ayrımı yok" />
             <Field name="designerQuota" label="Tasarımcı kontenjanı" type="number" min={0} max={500} required={false} defaultValue={event.designerQuota === null ? "" : String(event.designerQuota)} help="İkisinin toplamı kontenjana eşit" />
             <Field name="tagline" label="Slogan" required={false} defaultValue={event.tagline ?? ""} maxLength={160} />
+            <Field name="location" label="Konum" required={false} defaultValue={event.location ?? ""} maxLength={160} help="Ör. Balıkesir Teknokent, Çağış Yerleşkesi" />
+            <Field name="contactEmail" label="İletişim e-postası" type="email" required={false} defaultValue={event.contactEmail ?? ""} maxLength={120} help="Vitrinde görünür" />
+            <TextAreaField name="rules" label="Kurallar" required={false} maxLength={4000} defaultValue={event.rules ?? ""} help="Paragrafları boş satırla ayır" />
             <DateTimeField name="applicationOpensAt" label="Başvuru açılış" initial={iso(event.applicationOpensAt)} />
             <DateTimeField name="applicationClosesAt" label="Başvuru kapanış" initial={iso(event.applicationClosesAt)} />
             <DateTimeField name="jamStartsAt" label="Jam başlangıcı" initial={iso(event.jamStartsAt)} help="Geri sayım hedefi" />
@@ -52,7 +55,7 @@ export default async function EventEditorPage({ params }: { params: Promise<{ id
         </HudCard></section>
 
         <section id="durum"><HudCard title="Durum" badge={<StatusBadge status={event.status} />}>
-          <p>{applicationCount} başvuru var.</p>
+          <p>{applicationCount} başvuru var. <a href={`/?onizleme=${event.id}`} target="_blank" rel="noopener">Vitrini ön izle ↗</a></p>
           {event.status === "draft" && (blockers.length
             ? <p className="field__error">Yayına almak için eksikler: {blockers.join(", ")}.</p>
             : <ActionForm action={setEventStatusAction} hidden={{ ...hid, to: "published" }}><SubmitButton pendingText="…">Yayına al</SubmitButton></ActionForm>)}

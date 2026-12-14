@@ -1,5 +1,36 @@
 # Test Raporu
 
+## FEAT-24 Etkinlik bilgisi, ekip, görünürlük, ön izleme, profil (2026-12-14)
+
+Ödev metninin 01, 02 ve 18. maddelerindeki eksikler kapatıldı (bkz. `docs/odev-uyum-denetimi.md`).
+
+- **Birim testleri** (`tests/unit/event-info-profile.test.ts`, 6 test):
+  - Konum, iletişim e-postası ve kurallar kaydediliyor ve vitrine geliyor; hatalı e-posta reddediliyor.
+  - Profil: ad, telefon, unvan ve tanıtım güncelleniyor; hatalı telefon reddediliyor; denetim kaydında değer yok.
+  - Ekip listesi:
+    - yalnızca profili açık ve aktif ekip üyelerini içeriyor; katılımcı ve gizli profil listede yok;
+    - e-posta ve telefon dönmüyor; pasif kullanıcı listeden düşüyor.
+  - Görünürlük kapatılınca ekip, SSS, sponsor ve kural verisi vitrin verisinde boş geliyor; kontenjan bayrağı kapalı.
+  - Ön izleme:
+    - taslak etkinliği oturumsuz kişi ve başka etkinliğin organizatörü göremiyor (403); kendi organizatörü görüyor;
+    - olmayan etkinlik 404 veriyor.
+  - Arşivde konum, eğitim programı ve ekip var. Yarışma teması açıklanma zamanından önce boş, sonra dolu.
+- **AT-11:** arşivdeki tema `getJamState` üzerinden okunuyor. Kaynakta `jamTheme` izinli dosyalar dışında geçmiyor; test bunu doğruladı.
+- **Demo tohumu testi:**
+  - etkinlik konumu ve ekip unvanları var;
+  - 2025 arşivinde 4 eğitim oturumu ve eğitmen var;
+  - ikinci çağrı bir şey eklemiyor.
+- **Tarayıcı** (`next start`, demo verisi):
+  - Vitrinde "Nerede, kime sorulur?" bölümü (konum, iletişim, 3 paragraf kural) ve 3 kişilik ekip görünüyor; sayfada e-posta adresi geçmiyor.
+  - Etkinlik editöründe yeni alanlar ve "Vitrini ön izle" bağlantısı var.
+  - Organizatör için ön izleme şeridi görünüyor.
+  - "Vitrin görünürlüğü" sekmesinde sponsorlar kapatılınca bölüm ön izlemeden kalktı.
+  - Profil sayfasında hatalı telefon alan hatası verdi. Kayıttan sonra "Profilin kaydedildi." mesajı çıktı ve yeni unvan vitrinde göründü.
+  - Oturumsuz ön izleme 404 sayfası gösterdi (noindex). HTTP durumu kök `loading.tsx` yüzünden 200; diğer 404 sayfalarında da durum aynı.
+  - Arşiv 2025 sayfasında konum, Eğitim programı (4 oturum), Ekip ve Sponsorlar bölümleri var. Açıklanma zamanı geçtiği için yarışma teması da bilgi satırında görünüyor.
+  - Mobil (390 px) vitrin ve arşivde taşma yok. Konsol hatası yok.
+- Tam takım: 58 dosya / 292 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-23 Başvuru ve seçimde ödev uyumu (2026-12-14)
 
 Ödev metni (`Game_Jam_Donem_Projesi.pdf`) maddelerle kodla karşılaştırıldı; eksikler `docs/odev-uyum-denetimi.md` belgesinde listelendi. Bu bölüm madde 02, 03, 04 ve 10'daki eksiklerin kapatılmasını kapsar.

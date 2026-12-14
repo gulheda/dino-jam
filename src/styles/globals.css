@@ -1306,3 +1306,19 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .sponsors__name { font-family: var(--font-display); font-size: 20px; color: var(--color-text); }
 .sponsors__tier { font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); }
 @media (max-width: 860px) { .budget__split { grid-template-columns: 1fr; } }
+
+/* FEAT-23/24: Lobi doğrulama, etkinlik bilgisi, ekip, ön izleme, arşiv ekleri */
+.lobby-checks { list-style: none; margin: var(--space-3) 0; padding: 0; display: grid; gap: var(--space-1); color: var(--color-text-muted); }
+.event-info, .team-section { padding: var(--space-6) 0; }
+.event-info__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-4); margin-top: var(--space-3); }
+.event-info__rules p { margin: 0 0 var(--space-2); white-space: pre-line; }
+.staff { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-3); }
+.staff__item { padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-1); align-content: start; }
+.staff__roles { margin: 0; font-family: var(--font-hud); font-size: 11px; color: var(--color-accent-cyan); text-transform: uppercase; }
+.staff__name { margin: 0; font-family: var(--font-display); font-size: 20px; color: var(--color-text); }
+.staff__title { margin: 0; color: var(--color-text-muted); }
+.staff__bio { margin: 0; font-size: 14px; }
+.preview-bar { margin: 0; padding: var(--space-2) var(--space-4); background: var(--color-bg-surface); border-bottom: var(--shape-border) solid var(--color-trophy); color: var(--color-text); text-align: center; font-family: var(--font-hud); font-size: 12px; }
+.archive__facts { margin: var(--space-3) 0; }
+.archive__program { margin: var(--space-3) 0 0; padding-left: var(--space-4); display: grid; gap: var(--space-1); }
+.profile__public { margin-top: var(--space-2); }

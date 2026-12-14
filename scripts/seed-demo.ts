@@ -7,6 +7,7 @@ import { getDb } from "../src/server/db/client";
 import { seedFormFields, seedIfEmpty } from "../src/server/db/seed";
 import { seedApplicationsDemo } from "../src/server/db/seed-applications";
 import { seedBudgetDemo } from "../src/server/db/seed-budget";
+import { seedProfilesDemo } from "../src/server/db/seed-profiles";
 import { seedArchiveDemo, seedDemoUsers } from "../src/server/db/seed-demo";
 import { seedMediaDemo } from "../src/server/db/seed-media";
 import { getStore } from "../src/server/storage";
@@ -22,6 +23,7 @@ const steps: [string, () => Promise<boolean>][] = [
   ["Arşiv (2025) Hall of Fame", () => seedArchiveDemo(db)],
   ["Medya duvarı", () => seedMediaDemo(db, getStore())],
   ["Sponsor ve bütçe", () => seedBudgetDemo(db)],
+  ["Etkinlik bilgisi ve ekip profilleri", () => seedProfilesDemo(db)],
   ["Aday başvuruları (sentetik)", () => seedApplicationsDemo(db, getStore())],
 ];
 for (const [label, run] of steps) console.log(`${label}: ${(await run()) ? "eklendi" : "zaten var, atlandı"}`);

@@ -1,4 +1,6 @@
 import { and, asc, count, desc, eq, inArray, ne } from "drizzle-orm";
+import { publicSponsors } from "./budget";
+import { eventStaff } from "./profile";
 import { archiveMedia } from "./media";
 import type { Db } from "../db/client";
 import {
@@ -6,6 +8,7 @@ import {
 } from "../db/schema";
 import { NotFoundError } from "../errors";
 import { computeResults } from "./jury";
+import { getJamState } from "./jam";
 
 /**
  * Etkinlik arşivi (FR-18.1, SCR-19). Vitrin okumasıdır: oturum gerekmez, yalnızca `archived`
@@ -15,7 +18,7 @@ import { computeResults } from "./jury";
 
 const archivedCols = {
   id: events.id, slug: events.slug, name: events.name, year: events.year, tagline: events.tagline,
-  currentThemeId: events.currentThemeId, resultsRevealAt: events.resultsRevealAt,
+  currentThemeId: events.currentThemeId, resultsRevealAt: events.resultsRevealAt, location: events.location,
 };
 
 /** Etkinliğin kendi tema sürümü; başka etkinliğin teması asla okunmaz (AT-20). */
@@ -86,8 +89,19 @@ export async function getArchivedEvent(db: Db, slug: string, now = new Date()) {
     };
   }
 
+  // Yarışma teması jam servisinden okunur: açıklanma zamanı gelmeden değer çıkmaz (AT-11).
+  const { theme } = await getJamState(db, null, e.id, now);
+  // Eğitim programı: başlık ve tarih; eğitmen adı yalnızca ekip listesindeki (profili açık) kişiler için.
+  const [program, sponsors, staff] = await Promise.all([
+    db.select({ title: trainingSessions.title, startsAt: trainingSessions.startsAt, endsAt: trainingSessions.endsAt })
+      .from(trainingSessions).where(eq(trainingSessions.eventId, e.id)).orderBy(asc(trainingSessions.startsAt)),
+    publicSponsors(db, e.id),
+    eventStaff(db, e.id),
+  ]);
+
   return {
-    event: { slug: e.slug, name: e.name, year: e.year, tagline: e.tagline },
+    event: { slug: e.slug, name: e.name, year: e.year, tagline: e.tagline, location: e.location, theme },
+    program, sponsors, staff,
     tokens, stages,
     stats: { applications: applicationsN, participants: participantsN, teams: teamsN, games: gamesN, publishedGames: publishedN, votes: votesN, sessions: sessionsN },
     results, games: published,

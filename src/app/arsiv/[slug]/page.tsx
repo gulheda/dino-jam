@@ -11,6 +11,8 @@ import { themeStyle } from "@/lib/theme";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { getArchivedEvent } from "@/server/services/archive";
+import { StaffList } from "@/components/event/StaffList";
+import { SPONSOR_TIERS } from "@/lib/budget";
 
 export const metadata: Metadata = { title: "Arşiv" };
 export const dynamic = "force-dynamic";
@@ -37,6 +39,12 @@ export default async function ArchivedEventPage({ params }: { params: Promise<{ 
           <p className="eyebrow"><Link href="/arsiv">Arşiv</Link> · {a.event.year}</p>
           <h1 className="auth__title">{a.event.name}</h1>
           {a.event.tagline && <p className="archive__lead">{a.event.tagline}</p>}
+          {(a.event.location || a.event.theme) && (
+            <dl className="kv archive__facts">
+              {a.event.location && <div><dt>Konum</dt><dd>{a.event.location}</dd></div>}
+              {a.event.theme && <div><dt>Yarışma teması</dt><dd><strong>{a.event.theme}</strong></dd></div>}
+            </dl>
+          )}
 
           <section aria-labelledby="ar-stats">
             <h2 id="ar-stats" className="sr-only">İstatistikler</h2>
@@ -120,6 +128,36 @@ export default async function ArchivedEventPage({ params }: { params: Promise<{ 
                 ))}
               </ul>
               <p><Link className="pixel-btn pixel-btn--secondary" href={`/medya?etkinlik=${a.event.slug}`}>Medya duvarı</Link></p>
+            </section>
+          )}
+
+          {a.program.length > 0 && (
+            <section aria-labelledby="ar-program">
+              <h2 id="ar-program" className="section-title">Eğitim programı</h2>
+              <ol className="archive__program">
+                {a.program.map((t) => <li key={t.title + t.startsAt.toISOString()}><span className="font-mono">{shortDate(t.startsAt)}</span> {t.title}</li>)}
+              </ol>
+            </section>
+          )}
+
+          {a.staff.length > 0 && (
+            <section aria-labelledby="ar-staff">
+              <h2 id="ar-staff" className="section-title">Ekip</h2>
+              <StaffList staff={a.staff} />
+            </section>
+          )}
+
+          {a.sponsors.length > 0 && (
+            <section aria-labelledby="ar-sponsors">
+              <h2 id="ar-sponsors" className="section-title">Sponsorlar</h2>
+              <ul className="sponsors__list">
+                {a.sponsors.map((sp) => (
+                  <li key={sp.id} className={`sponsors__item sponsors__item--${sp.tier}`}>
+                    <span className="sponsors__tier">{SPONSOR_TIERS[sp.tier]}</span>
+                    <span className="sponsors__name">{sp.name}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
