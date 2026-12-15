@@ -2,11 +2,11 @@ import { and, asc, count, desc, eq, gte, inArray, isNull, or, sql } from "drizzl
 import { can, type Actor } from "../auth/can";
 import { randomToken } from "../auth/tokens";
 import type { Db } from "../db/client";
-import { auditLogs, events, mediaComments, mediaItems, mediaLikes, mediaReports, mediaTags, users } from "../db/schema";
+import { auditLogs, eventRoleAssignments, events, mediaComments, mediaItems, mediaLikes, mediaPeople, mediaReports, mediaTags, mediaTeams, teamMembers, teams, users } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { prepareMedia } from "../files/media";
 import type { BlobStore } from "../storage";
-import { commentInput, mediaInput, moderationInput, reportInput } from "./media.schema";
+import { commentInput, mediaInput, moderationInput, reportInput, visibilityInput } from "./media.schema";
 import { parse } from "./validation";
 
 /** Kişi başı 24 saatte en çok bu kadar yükleme. */
@@ -44,12 +44,36 @@ async function itemOf(db: Db, id: string) {
   return row;
 }
 
-/** Onaylı içerik herkese; diğerleri yalnızca yükleyene ve moderatöre görünür. Görmeyen için içerik yoktur (404). */
+/**
+ * Onaylı ve herkese açık içerik herkese; onaylı ve etkinliğe özel içerik yalnızca etkinlik üyelerine (ödev 15);
+ * diğerleri yalnızca yükleyene ve moderatöre görünür. Görmeyen için içerik yoktur (404).
+ */
 function visible(actor: Actor | null, m: typeof mediaItems.$inferSelect, eventStatus: string) {
   if (moderator(actor, m.eventId)) return true;
   if (eventStatus === "draft") return false;
-  if (m.status === "approved") return true;
-  return !!actor && m.userId === actor.userId && m.status !== "hidden";
+  const own = !!actor && m.userId === actor.userId;
+  if (m.status === "approved") return m.visibility === "public" || own || member(actor, m.eventId);
+  return own && m.status !== "hidden";
+}
+
+/** Herkese gösterilebilir mi (önbellek, canlı duvar, arşiv). */
+const isPublic = (m: { status: string; visibility: string }) => m.status === "approved" && m.visibility === "public";
+
+/** Etiketlenebilecek kişiler (etkinlikte rolü olanlar) ve takımlar. Adlar kısaltılır. */
+export async function taggable(db: Db, actor: Actor | null, eventId: string) {
+  if (!member(actor, eventId)) return { people: [], teams: [] };
+  const [people, teamRows, memberships] = await Promise.all([
+    db.selectDistinct({ userId: users.id, fullName: users.fullName }).from(eventRoleAssignments)
+      .innerJoin(users, eq(users.id, eventRoleAssignments.userId))
+      .where(and(eq(eventRoleAssignments.eventId, eventId), eq(users.isActive, true))).orderBy(asc(users.fullName)),
+    db.select({ id: teams.id, name: teams.name }).from(teams).where(eq(teams.eventId, eventId)).orderBy(asc(teams.position)),
+    db.select({ userId: teamMembers.userId, teamName: teams.name }).from(teamMembers).innerJoin(teams, eq(teams.id, teamMembers.teamId)).where(eq(teamMembers.eventId, eventId)),
+  ]);
+  const teamOf = new Map(memberships.map((m) => [m.userId, m.teamName]));
+  return {
+    people: people.map((p) => ({ userId: p.userId, name: shortName(p.fullName), team: teamOf.get(p.userId) ?? null })),
+    teams: teamRows,
+  };
 }
 
 async function visibleItem(db: Db, actor: Actor | null, id: string) {
@@ -69,6 +93,18 @@ export async function uploadMedia(db: Db, actor: Actor, eventId: string, raw: un
   if (!file || file.byteLength === 0) throw new ValidationError("Bir fotoğraf ya da video seç.", { file: ["Bir fotoğraf ya da video seç."] });
   const prepared = prepareMedia(file);
   if ("error" in prepared) throw new ValidationError("Dosya kabul edilmedi.", { file: [prepared.error] });
+  // Yalnızca bu etkinlikteki kişi ve takımlar etiketlenebilir.
+  const people = [...new Set(input.people)];
+  const teamIds = [...new Set(input.teams)];
+  if (people.length) {
+    const ok = await db.selectDistinct({ u: eventRoleAssignments.userId }).from(eventRoleAssignments)
+      .where(and(eq(eventRoleAssignments.eventId, eventId), inArray(eventRoleAssignments.userId, people)));
+    if (ok.length !== people.length) throw new ValidationError("Etiket kabul edilmedi.", { people: ["Yalnızca bu etkinlikteki kişileri etiketleyebilirsin."] });
+  }
+  if (teamIds.length) {
+    const ok = await db.select({ id: teams.id }).from(teams).where(and(eq(teams.eventId, eventId), inArray(teams.id, teamIds)));
+    if (ok.length !== teamIds.length) throw new ValidationError("Etiket kabul edilmedi.", { teams: ["Yalnızca bu etkinliğin takımlarını etiketleyebilirsin."] });
+  }
 
   const [recent] = await db.select({ n: count() }).from(mediaItems)
     .where(and(eq(mediaItems.userId, actor.userId), gte(mediaItems.createdAt, new Date(now.getTime() - 24 * 3600_000))));
@@ -81,11 +117,14 @@ export async function uploadMedia(db: Db, actor: Actor, eventId: string, raw: un
     return await db.transaction(async (tx) => {
       const [m] = await tx.insert(mediaItems).values({
         eventId, userId: actor.userId, kind: prepared.kind, storageKey: key, contentType: prepared.contentType,
-        sizeBytes: prepared.bytes.byteLength, caption: input.caption, album: input.album,
+        sizeBytes: prepared.bytes.byteLength, caption: input.caption, album: input.album, visibility: input.visibility,
         status: direct ? "approved" : "pending", moderatedBy: direct ? actor.userId : null, moderatedAt: direct ? now : null, createdAt: now,
       }).returning({ id: mediaItems.id, status: mediaItems.status });
       if (input.tags.length) await tx.insert(mediaTags).values(input.tags.map((tag) => ({ mediaId: m!.id, tag })));
-      await tx.insert(auditLogs).values({ actorId: actor.userId, eventId, action: "media.uploaded", entity: "media_item", entityId: m!.id, data: { kind: prepared.kind, status: m!.status } });
+      if (people.length) await tx.insert(mediaPeople).values(people.map((userId) => ({ mediaId: m!.id, userId, taggedBy: actor.userId })));
+      if (teamIds.length) await tx.insert(mediaTeams).values(teamIds.map((teamId) => ({ mediaId: m!.id, teamId })));
+      await tx.insert(auditLogs).values({ actorId: actor.userId, eventId, action: "media.uploaded", entity: "media_item", entityId: m!.id,
+        data: { kind: prepared.kind, status: m!.status, visibility: input.visibility, people: people.length, teams: teamIds.length } });
       return m!;
     });
   } catch (err) {
@@ -107,16 +146,24 @@ export async function deleteMedia(db: Db, actor: Actor, id: string, store: BlobS
 
 // ── Duvar ─────────────────────────────────────────────────
 
-type WallFilter = { album?: string | null; tag?: string | null; limit?: number };
+type WallFilter = { album?: string | null; tag?: string | null; teamId?: string | null; mine?: boolean; limit?: number };
 
 async function decorate(db: Db, actor: Actor | null, rows: (typeof mediaItems.$inferSelect)[]) {
   const ids = rows.map((r) => r.id);
   if (ids.length === 0) return [];
-  const [likes, mine, comments, tags] = await Promise.all([
+  // Kişi etiketleri yalnızca etkinlik üyelerine gösterilir; takım adları herkese açıktır.
+  const showPeople = rows.length > 0 && member(actor, rows[0]!.eventId);
+  const [likes, mine, comments, tags, teamTags, peopleTags] = await Promise.all([
     db.select({ id: mediaLikes.mediaId, n: count() }).from(mediaLikes).where(inArray(mediaLikes.mediaId, ids)).groupBy(mediaLikes.mediaId),
     actor ? db.select({ id: mediaLikes.mediaId }).from(mediaLikes).where(and(inArray(mediaLikes.mediaId, ids), eq(mediaLikes.userId, actor.userId))) : Promise.resolve([]),
     db.select({ id: mediaComments.mediaId, n: count() }).from(mediaComments).where(and(inArray(mediaComments.mediaId, ids), eq(mediaComments.hidden, false))).groupBy(mediaComments.mediaId),
     db.select().from(mediaTags).where(inArray(mediaTags.mediaId, ids)).orderBy(asc(mediaTags.tag)),
+    db.select({ mediaId: mediaTeams.mediaId, id: teams.id, name: teams.name }).from(mediaTeams).innerJoin(teams, eq(teams.id, mediaTeams.teamId))
+      .where(inArray(mediaTeams.mediaId, ids)).orderBy(asc(teams.position)),
+    showPeople
+      ? db.select({ mediaId: mediaPeople.mediaId, userId: mediaPeople.userId, fullName: users.fullName }).from(mediaPeople).innerJoin(users, eq(users.id, mediaPeople.userId))
+        .where(inArray(mediaPeople.mediaId, ids)).orderBy(asc(users.fullName))
+      : Promise.resolve([]),
   ]);
   const likeN = new Map(likes.map((l) => [l.id, l.n]));
   const liked = new Set(mine.map((l) => l.id));
@@ -124,6 +171,9 @@ async function decorate(db: Db, actor: Actor | null, rows: (typeof mediaItems.$i
   return rows.map((r) => ({
     id: r.id, kind: r.kind, contentType: r.contentType, caption: r.caption, album: r.album, status: r.status, createdAt: r.createdAt,
     tags: tags.filter((t) => t.mediaId === r.id).map((t) => t.tag),
+    visibility: r.visibility,
+    teams: teamTags.filter((t) => t.mediaId === r.id).map(({ id, name }) => ({ id, name })),
+    people: peopleTags.filter((t) => t.mediaId === r.id).map((t) => ({ userId: t.userId, name: shortName(t.fullName), me: !!actor && t.userId === actor.userId })),
     likes: likeN.get(r.id) ?? 0, liked: liked.has(r.id), comments: commentN.get(r.id) ?? 0,
     mine: !!actor && r.userId === actor.userId,
   }));
@@ -131,29 +181,38 @@ async function decorate(db: Db, actor: Actor | null, rows: (typeof mediaItems.$i
 
 /** SCR-17 duvarı: onaylı içerik + izleyenin kendi bekleyenleri. Yükleyenin adı duvarda yoktur. */
 export async function mediaWall(db: Db, actor: Actor | null, eventId: string, filter: WallFilter = {}) {
+  const isMember = member(actor, eventId);
+  // Üye olmayan yalnızca herkese açık onaylı içeriği görür (ödev 15).
+  const approved = isMember ? eq(mediaItems.status, "approved") : and(eq(mediaItems.status, "approved"), eq(mediaItems.visibility, "public"))!;
   const own = actor ? and(eq(mediaItems.userId, actor.userId), inArray(mediaItems.status, ["pending", "rejected"])) : undefined;
-  const conds = [eq(mediaItems.eventId, eventId), own ? or(eq(mediaItems.status, "approved"), own) : eq(mediaItems.status, "approved")];
+  const conds = [eq(mediaItems.eventId, eventId), own ? or(approved, own)! : approved];
   if (filter.album) conds.push(eq(mediaItems.album, filter.album));
   if (filter.tag) conds.push(sql`exists (select 1 from ${mediaTags} where ${mediaTags.mediaId} = ${mediaItems.id} and ${mediaTags.tag} = ${filter.tag})`);
+  if (filter.teamId && isUuid(filter.teamId)) conds.push(sql`exists (select 1 from ${mediaTeams} where ${mediaTeams.mediaId} = ${mediaItems.id} and ${mediaTeams.teamId} = ${filter.teamId})`);
+  if (filter.mine && actor) conds.push(sql`exists (select 1 from ${mediaPeople} where ${mediaPeople.mediaId} = ${mediaItems.id} and ${mediaPeople.userId} = ${actor.userId})`);
   const [rows, albums, tags] = await Promise.all([
     db.select().from(mediaItems).where(and(...conds)).orderBy(desc(mediaItems.createdAt)).limit(Math.min(filter.limit ?? 60, 120)),
     db.selectDistinct({ album: mediaItems.album }).from(mediaItems)
-      .where(and(eq(mediaItems.eventId, eventId), eq(mediaItems.status, "approved"), sql`${mediaItems.album} is not null`)).orderBy(asc(mediaItems.album)),
+      .where(and(eq(mediaItems.eventId, eventId), approved, sql`${mediaItems.album} is not null`)).orderBy(asc(mediaItems.album)),
     db.select({ tag: mediaTags.tag, n: count() }).from(mediaTags).innerJoin(mediaItems, eq(mediaItems.id, mediaTags.mediaId))
-      .where(and(eq(mediaItems.eventId, eventId), eq(mediaItems.status, "approved"))).groupBy(mediaTags.tag).orderBy(desc(count()), asc(mediaTags.tag)).limit(12),
+      .where(and(eq(mediaItems.eventId, eventId), approved)).groupBy(mediaTags.tag).orderBy(desc(count()), asc(mediaTags.tag)).limit(12),
   ]);
+  const teamChips = await db.selectDistinct({ id: teams.id, name: teams.name, position: teams.position }).from(mediaTeams)
+    .innerJoin(teams, eq(teams.id, mediaTeams.teamId)).innerJoin(mediaItems, eq(mediaItems.id, mediaTeams.mediaId))
+    .where(and(eq(mediaItems.eventId, eventId), approved)).orderBy(asc(teams.position));
   return {
     items: await decorate(db, actor, rows),
     albums: albums.map((a) => a.album!).filter(Boolean),
     tags: tags.map((t) => t.tag),
-    canPost: member(actor, eventId), canModerate: moderator(actor, eventId),
+    teams: teamChips.map(({ id, name }) => ({ id, name })),
+    canPost: isMember, canModerate: moderator(actor, eventId),
   };
 }
 
 /** Canlı duvar (arcade ekranı): yalnızca onaylı içerik; kişi bilgisi yok. */
 export async function liveWall(db: Db, eventId: string, limit = 40) {
   const rows = await db.select({ id: mediaItems.id, kind: mediaItems.kind, caption: mediaItems.caption, album: mediaItems.album, moderatedAt: mediaItems.moderatedAt })
-    .from(mediaItems).where(and(eq(mediaItems.eventId, eventId), eq(mediaItems.status, "approved")))
+    .from(mediaItems).where(and(eq(mediaItems.eventId, eventId), eq(mediaItems.status, "approved"), eq(mediaItems.visibility, "public")))
     .orderBy(desc(mediaItems.moderatedAt), desc(mediaItems.createdAt)).limit(limit);
   const ids = rows.map((r) => r.id);
   const [tags, likes] = ids.length ? await Promise.all([
@@ -184,6 +243,7 @@ export async function mediaDetail(db: Db, actor: Actor | null, id: string) {
     item: item!, event: ev!, reason: item!.mine || isMod ? m.reason : null,
     comments: comments.map((c) => ({ id: c.id, body: c.body, hidden: c.hidden, createdAt: c.createdAt, author: shortName(c.fullName), mine: !!actor && c.userId === actor.userId })),
     canInteract: isMember && m.status === "approved", canModerate: isMod, reported: !!reported,
+    canSetVisibility: isMod || (!!actor && m.userId === actor.userId),
   };
 }
 
@@ -275,7 +335,7 @@ export async function moderationQueue(db: Db, actor: Actor, eventId: string) {
     : [];
   const view = (r: (typeof rows)[number]) => ({
     id: r.m.id, kind: r.m.kind, caption: r.m.caption, album: r.m.album, status: r.m.status, reason: r.m.reason,
-    createdAt: r.m.createdAt, moderatedAt: r.m.moderatedAt, uploader: shortName(r.uploader), sizeBytes: r.m.sizeBytes,
+    createdAt: r.m.createdAt, moderatedAt: r.m.moderatedAt, uploader: shortName(r.uploader), sizeBytes: r.m.sizeBytes, visibility: r.m.visibility,
     reports: Number(r.reports ?? 0), reportReasons: reasons.filter((x) => x.mediaId === r.m.id).map((x) => x.reason),
   });
   const all = rows.map(view);
@@ -296,11 +356,33 @@ export async function readMediaFile(db: Db, actor: Actor | null, id: string, sto
   const { m } = await visibleItem(db, actor, id);
   const bytes = await store.get(m.storageKey);
   if (!bytes) throw new NotFoundError("Paylaşım bulunamadı.");
-  return { bytes, contentType: m.contentType, kind: m.kind, public: m.status === "approved" };
+  return { bytes, contentType: m.contentType, kind: m.kind, public: isPublic(m) };
 }
 
 /** Arşiv sayfası için onaylı fotoğraflar (FR-18.1). */
 export async function archiveMedia(db: Db, eventId: string, limit = 12) {
   return db.select({ id: mediaItems.id, kind: mediaItems.kind, caption: mediaItems.caption }).from(mediaItems)
-    .where(and(eq(mediaItems.eventId, eventId), eq(mediaItems.status, "approved"))).orderBy(desc(mediaItems.createdAt)).limit(limit);
+    .where(and(eq(mediaItems.eventId, eventId), eq(mediaItems.status, "approved"), eq(mediaItems.visibility, "public"))).orderBy(desc(mediaItems.createdAt)).limit(limit);
+}
+
+// ── Görünürlük ve etiketler (ödev 15) ─────────────────────
+
+/** Yükleyen ya da moderatör görünürlüğü değiştirir. */
+export async function setMediaVisibility(db: Db, actor: Actor, id: string, raw: unknown) {
+  const { m } = await visibleItem(db, actor, id);
+  if (m.userId !== actor.userId && !moderator(actor, m.eventId)) throw new ForbiddenError("Görünürlüğü yalnızca paylaşan ya da moderatör değiştirebilir.");
+  const { visibility } = parse(visibilityInput, raw, "Görünürlük seç.");
+  if (visibility === m.visibility) return { visibility, eventId: m.eventId };
+  await db.update(mediaItems).set({ visibility }).where(eq(mediaItems.id, m.id));
+  await db.insert(auditLogs).values({ actorId: actor.userId, eventId: m.eventId, action: "media.visibility_changed", entity: "media_item", entityId: m.id, data: { from: m.visibility, to: visibility } });
+  return { visibility, eventId: m.eventId };
+}
+
+/** Etiketlenen kişi kendi etiketini kaldırır. */
+export async function untagMe(db: Db, actor: Actor, id: string) {
+  const { m } = await visibleItem(db, actor, id);
+  const gone = await db.delete(mediaPeople).where(and(eq(mediaPeople.mediaId, m.id), eq(mediaPeople.userId, actor.userId))).returning();
+  if (gone.length === 0) throw new NotFoundError("Bu paylaşımda etiketin yok.");
+  await db.insert(auditLogs).values({ actorId: actor.userId, eventId: m.eventId, action: "media.untagged_self", entity: "media_item", entityId: m.id });
+  return { eventId: m.eventId };
 }

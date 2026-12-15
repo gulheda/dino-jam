@@ -1,5 +1,33 @@
 # Test Raporu
 
+## FEAT-26 Medya görünürlüğü, kişi ve takım etiketleri (2026-12-15)
+
+Ödev metni madde 15 (bkz. `docs/odev-uyum-denetimi.md`).
+
+- **Birim testleri** (`tests/unit/media-visibility.test.ts`, 6 test):
+  - Etiket kuralları:
+    - başka etkinliğin kişisi ve takımı ile geçersiz görünürlük reddediliyor;
+    - etiket seçenekleri yalnızca üyeye ve yalnızca bu etkinlikten.
+  - Etkinliğe özel kare:
+    - onaydan sonra üye görüyor; anonim ve yabancı duvarda görmüyor, ayrıntı ve dosyada 404;
+    - canlı duvarda, arşivde ve önbellekte yer almıyor;
+    - moderasyon kuyruğunda görünürlüğü yazıyor.
+  - Etiket görünürlüğü ve süzgeçler:
+    - takım etiketi herkese görünüyor; kişi etiketi yalnızca üyeye ve kısaltılmış adla;
+    - takım ve "etiketlendiklerim" süzgeçleri çalışıyor;
+    - üye olmayan süzgeç kullansa da etkinliğe özel kareyi göremiyor.
+  - Etiketlenen kişi etiketini kaldırıyor, başkası kaldıramıyor; denetim kaydı yazılıyor.
+  - Görünürlüğü yalnızca paylaşan ya da moderatör değiştiriyor; herkese açılınca anonim duvara geçiyor; denetim kaydında önceki ve yeni değer var.
+  - Arşiv sayfası etkinliğe özel kareyi göstermiyor.
+- **Tarayıcı** (`next start`, demo verisi):
+  - Paylaşım formu varsayılan olarak "etkinliğe özel" geliyor; takım ve kişi seçicileri var.
+  - Takım ve kişi etiketli kare yüklendi; organizatör kuyruğunda "Yalnızca etkinlik üyeleri" yazıyor ve onaylandı.
+  - Anonim duvarda kare yok. Üyede "ETKİNLİĞE ÖZEL" rozetiyle görünüyor; takım ve "Etiketlendiklerim" çipleri var.
+  - Ayrıntıda takım ve kısaltılmış kişi etiketi var.
+  - "Herkese açık" yapılınca anonim duvarda göründü.
+  - Mobil (390 px) taşma yok. Konsol hatası yok.
+- Tam takım: 60 dosya / 305 test geçti (yük altında ilk koşuda üç dosyanın kurulumu zaman aşımına uğradı, tek başına ve yeniden koşuda geçti). `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-25 Oyun kaydı ayrıntıları (2026-12-14)
 
 Ödev metni madde 12 (bkz. `docs/odev-uyum-denetimi.md`).

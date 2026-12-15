@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { commentAction, deleteMediaAction, hideCommentAction, reportAction, toggleLikeAction } from "@/app/actions/media";
+import { commentAction, deleteMediaAction, hideCommentAction, reportAction, setVisibilityAction, toggleLikeAction, untagMeAction } from "@/app/actions/media";
 import { MediaThumb } from "@/components/media/MediaThumb";
 import { TopBar } from "@/components/TopBar";
-import { ActionForm, Alert, SubmitButton, TextAreaField } from "@/components/ui/Form";
+import { ActionForm, Alert, SelectField, SubmitButton, TextAreaField } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { currentSession } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { mediaDetail } from "@/server/services/media";
+import { VISIBILITY_LABEL } from "@/server/services/media.schema";
 
 export const metadata: Metadata = { title: "Paylaşım" };
 export const dynamic = "force-dynamic";
@@ -35,13 +36,31 @@ export default async function MediaDetailPage({ params }: { params: Promise<{ id
             </figure>
             <div className="media-detail__side">
               <HudCard title="Paylaşım" badge={<span className="badge badge--cyan">♥ {m.likes}</span>}>
-                <p className="archive__meta">{when(m.createdAt)}{m.album ? ` · Albüm: ${m.album}` : ""}</p>
+                <p className="archive__meta">{when(m.createdAt)}{m.album ? ` · Albüm: ${m.album}` : ""} · {VISIBILITY_LABEL[m.visibility]}</p>
+                {m.teams.length > 0 && (
+                  <p className="media-detail__tags" aria-label="Etiketli takımlar">{m.teams.map((t) => <Link key={t.id} className="chip" href={`/medya?takim=${t.id}`}>⚑ {t.name}</Link>)}</p>
+                )}
+                {m.people.length > 0 && (
+                  <p className="media-detail__tags" aria-label="Etiketli kişiler">{m.people.map((p) => <span key={p.userId} className="chip chip--static">@ {p.name}</span>)}</p>
+                )}
+                {m.people.some((p) => p.me) && (
+                  <ActionForm action={untagMeAction} hidden={{ mediaId: m.id }} className="media-detail__like">
+                    <SubmitButton variant="secondary" pendingText="…">Etiketimi kaldır</SubmitButton>
+                  </ActionForm>
+                )}
                 {m.tags.length > 0 && (
                   <p className="media-detail__tags">{m.tags.map((t) => <Link key={t} className="chip" href={`/medya?etiket=${encodeURIComponent(t)}`}>#{t}</Link>)}</p>
                 )}
                 {d.canInteract && (
                   <ActionForm action={toggleLikeAction} hidden={{ mediaId: m.id }} className="media-detail__like">
                     <SubmitButton variant={m.liked ? "secondary" : "primary"} pendingText="…">{m.liked ? "♥ Beğeniyi geri al" : "♡ Beğen"}</SubmitButton>
+                  </ActionForm>
+                )}
+                {d.canSetVisibility && (
+                  <ActionForm action={setVisibilityAction} hidden={{ mediaId: m.id }} className="form media-detail__visibility">
+                    <SelectField name="visibility" label="Kim görsün?" defaultValue={m.visibility} options={[["public", VISIBILITY_LABEL.public], ["event", VISIBILITY_LABEL.event]]}
+                      help="Etkinliğe özel paylaşım canlı duvarda ve arşivde görünmez." />
+                    <SubmitButton variant="secondary" pendingText="Kaydediliyor…">Görünürlüğü kaydet</SubmitButton>
                   </ActionForm>
                 )}
                 {(m.mine || d.canModerate) && (

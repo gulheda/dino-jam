@@ -33,6 +33,8 @@ export const creativeKindEnum = pgEnum("creative_kind", ["concept", "color", "se
 export const certificateKindEnum = pgEnum("certificate_kind", ["participation", "award", "instructor", "jury"]);
 export const mediaKindEnum = pgEnum("media_kind", ["photo", "video"]);
 export const mediaStatusEnum = pgEnum("media_status", ["pending", "approved", "rejected", "hidden"]);
+/** Ödev 15: herkese açık ya da yalnızca etkinlik üyelerine. */
+export const mediaVisibilityEnum = pgEnum("media_visibility", ["public", "event"]);
 export const sponsorTierEnum = pgEnum("sponsor_tier", ["main", "gold", "silver", "supporter"]);
 export const budgetKindEnum = pgEnum("budget_kind", ["income", "expense"]);
 export const inventoryCategoryEnum = pgEnum("inventory_category", ["equipment", "catering", "prize", "stationery", "other"]);
@@ -729,6 +731,7 @@ export const mediaItems = pgTable("media_items", {
   caption: text("caption").notNull().default(""),
   album: text("album"),
   status: mediaStatusEnum("status").notNull().default("pending"),
+  visibility: mediaVisibilityEnum("visibility").notNull().default("public"),
   moderatedBy: uuid("moderated_by").references(() => users.id, { onDelete: "set null" }),
   moderatedAt: timestamp("moderated_at", { withTimezone: true }),
   reason: text("reason"),
@@ -754,6 +757,19 @@ export const mediaTags = pgTable("media_tags", {
   mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
   tag: text("tag").notNull(),
 }, (t) => [primaryKey({ columns: [t.mediaId, t.tag] }), index("media_tags_tag").on(t.tag)]);
+
+/** Kişi etiketi (ödev 15). Etiketlenen kişi etiketini kaldırabilir. */
+export const mediaPeople = pgTable("media_people", {
+  mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  taggedBy: uuid("tagged_by").references(() => users.id, { onDelete: "set null" }),
+}, (t) => [primaryKey({ columns: [t.mediaId, t.userId] }), index("media_people_user").on(t.userId)]);
+
+/** Takım etiketi (ödev 15). */
+export const mediaTeams = pgTable("media_teams", {
+  mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),
+  teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
+}, (t) => [primaryKey({ columns: [t.mediaId, t.teamId] }), index("media_teams_team").on(t.teamId)]);
 
 export const mediaReports = pgTable("media_reports", {
   mediaId: uuid("media_id").notNull().references(() => mediaItems.id, { onDelete: "cascade" }),

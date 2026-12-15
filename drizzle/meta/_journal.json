@@ -148,6 +148,13 @@
       "when": 1797238827602,
       "tag": "0020_game_details",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797316350370,
+      "tag": "0021_media_visibility_people",
+      "breakpoints": true
     }
   ]
 }

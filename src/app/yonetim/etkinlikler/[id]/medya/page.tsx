@@ -9,6 +9,7 @@ import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { moderationQueue } from "@/server/services/media";
+import { VISIBILITY_LABEL } from "@/server/services/media.schema";
 
 export const metadata: Metadata = { title: "Medya moderasyonu" };
 export const dynamic = "force-dynamic";
@@ -41,7 +42,7 @@ function Row({ eventId, m }: { eventId: string; m: Item }) {
       <div className="mod__body">
         <p><span className={`badge ${tone}`}>{label}</span> {m.reports > 0 && <span className="badge badge--brick">{m.reports} ŞİKÂYET</span>}</p>
         <p>{m.caption || <em>Açıklama yok</em>}</p>
-        <p className="archive__meta">{m.uploader} · {when(m.createdAt)} · {m.kind === "video" ? "Video" : "Fotoğraf"} · {size(m.sizeBytes)}{m.album ? ` · ${m.album}` : ""}</p>
+        <p className="archive__meta">{m.uploader} · {when(m.createdAt)} · {m.kind === "video" ? "Video" : "Fotoğraf"} · {size(m.sizeBytes)}{m.album ? ` · ${m.album}` : ""} · {VISIBILITY_LABEL[m.visibility]}</p>
         {m.reason && <p className="archive__meta">Gerekçe: {m.reason}</p>}
         {m.reportReasons.length > 0 && <ul className="mod__reasons">{m.reportReasons.map((r, i) => <li key={i}>“{r}”</li>)}</ul>}
         {m.status === "pending" || m.reports > 0 ? <Decide eventId={eventId} m={m} /> : (

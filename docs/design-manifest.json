@@ -148,7 +148,7 @@
     },
     {
       "id": "SCR-17",
-      "title": "Medya duvarı: albüm/etiket süzgeci, paylaşım, beğeni, yorum, şikâyet; canlı duvar arcade ekranı; organizatör moderasyonu",
+      "title": "Medya duvarı (herkese açık / etkinliğe özel, kişi ve takım etiketi): albüm/etiket süzgeci, paylaşım, beğeni, yorum, şikâyet; canlı duvar arcade ekranı; organizatör moderasyonu",
       "source": "code",
       "route": "/medya, /medya/[id], /medya/canli, /yonetim/etkinlikler/[id]/medya",
       "status": "kodlandı"
