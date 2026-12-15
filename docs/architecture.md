@@ -39,7 +39,7 @@ Kurallar: sayfalar veritabanına doğrudan erişmez; her servis fonksiyonu `can(
 
 ## 4. Veri modeli özeti
 
-Tam şema: `src/server/db/schema.ts`. Ana gruplar tasarım dokümanındaki "Veritabanı taslağı" ile aynıdır. Uygulanmış tablolar (FEAT-00):
+Tam şema: `src/server/db/schema.ts`; 64 tablonun tam ER diyagramı: `docs/er-diagram.md`. Ana gruplar tasarım dokümanındaki "Veritabanı taslağı" ile aynıdır. Çekirdek tablolar (FEAT-00):
 
 ```mermaid
 erDiagram

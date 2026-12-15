@@ -94,3 +94,15 @@ Diğer önlemler:
 
 - `tests/perf/NFR-PERF-1-concurrent-applications.test.ts`: 100 eş zamanlı başvuru, hata oranı < %1. CI'da her push'ta koşar.
 - `npm run load-test -- <adres> 100`: okuma uçlarına eş zamanlı istek atar; gecikme yüzdeliklerini ve hata oranını yazar. Sonuçlar `docs/test-report.md`'de.
+
+## 8. Bilinen sınırlılıklar
+
+- **Canlı ortam:** henüz kurulmadı. HTTPS, ayrı oyun alan adı (`PLAY_ORIGIN`) ve zamanlanmış yedek canlıya alma aşamasında doğrulanacak.
+- **Testlerin veritabanı:** testler bellek içi PGlite'ta koşuyor. Kontenjan kilidi (AT-02) ve eş zamanlı halk oyu (AT-24) gerçek Postgres'te yeniden koşulmalı.
+- **E-posta:** geliştirmede e-postalar konsola yazılır. Üretimde SMTP sağlayıcısı ile SPF/DKIM gerekir.
+- **GitHub puanlaması:** GitHub API'sinin anonim hız sınırına bağlıdır. Belirteç verilmezse yenileme işleri kuyrukta bekler.
+- **Dosya deposu:** dosyalar yerel diskte tutulur. Birden çok sunucuya ölçeklenmek için nesne deposu adaptörü gerekir (ADR-0005).
+- **Saklama silmesi:** arka plan zamanlayıcısıyla çalışır (`JOB_TICKER`). Zamanlayıcı kapalıysa süresi dolan veri silinmez.
+- **Yedekler:** kişisel veri içerir. Şifreli diskte ve erişimi kısıtlı tutulmalıdır.
+- **Tasarım:** çapa ekranların superdesign varyant oturumu yapılmadı; ekranlar doğrudan kodda tasarlandı.
+- **Hata sayfaları:** kök `loading.tsx` akış başlattığı için bulunamayan sayfalar 404 içeriğiyle ama HTTP 200 koduyla döner. Erişim engeli etkilenmez: içerik gösterilmez.

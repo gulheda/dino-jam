@@ -10,16 +10,16 @@ Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanın�
 
 | Madde | Ödev metni | Durum | Düzeltme |
 | --- | --- | --- | --- |
-| 03 | Zorunlu: **genel not ortalaması** | Yoktu | FEAT-23 |
-| 03 | Zorunlu: **kategori (programcı/tasarımcı)** | Yoktu; katılımcı becerisini kabulden sonra kendisi seçiyordu | FEAT-23 |
-| 03 | İsteğe bağlı: portfolyo, önceki oyun deneyimi, bilinen teknolojiler, motivasyon | Portfolyo yalnızca dinamik alan; deneyim ve teknoloji yoktu; motivasyon zorunluydu | FEAT-23 |
-| 03 | Üniversite e-postasının ve öğrenci durumunun doğrulanması (OBS yok sayılır) | Yalnızca alan adı kontrolü vardı | FEAT-23: e-postadaki bağlantı açılınca e-posta doğrulanır; organizatör transkripti inceleyip öğrenciliği onaylar; ikisi olmadan kabul yok |
-| 03 | Fakülte/bölüm listeleri | Fakülte listesi kodda sabitti | FEAT-23: etkinlik ayarlarından |
-| 03 | Süre içinde başvuruyu güncelleme | Yoktu | FEAT-23: takip bağlantısından, başvuru penceresi açıkken |
-| 04 | Gerekçeli manuel seçim | Tek tek kararda gerekçe istenmiyordu | FEAT-23 |
-| 04 | AGNO ve kategoriye göre filtre/sıralama, dışa aktarmada AGNO | Yoktu | FEAT-23 |
-| 02 | Programcı/tasarımcı kontenjanları | Tek toplam kontenjan vardı | FEAT-23 |
-| 10 | Takım dağılımı başvuru kategorisinden | Beceri katılımcıya soruluyordu | FEAT-23: kabulde kategori beceriye yazılır |
+| 03 | Zorunlu: **genel not ortalaması** | Yoktu | FEAT-23 (bitti) |
+| 03 | Zorunlu: **kategori (programcı/tasarımcı)** | Yoktu; katılımcı becerisini kabulden sonra kendisi seçiyordu | FEAT-23 (bitti) |
+| 03 | İsteğe bağlı: portfolyo, önceki oyun deneyimi, bilinen teknolojiler, motivasyon | Portfolyo yalnızca dinamik alan; deneyim ve teknoloji yoktu; motivasyon zorunluydu | FEAT-23 (bitti) |
+| 03 | Üniversite e-postasının ve öğrenci durumunun doğrulanması (OBS yok sayılır) | Yalnızca alan adı kontrolü vardı | FEAT-23 (bitti): e-postadaki bağlantı açılınca e-posta doğrulanır; organizatör transkripti inceleyip öğrenciliği onaylar; ikisi olmadan kabul yok |
+| 03 | Fakülte/bölüm listeleri | Fakülte listesi kodda sabitti | FEAT-23 (bitti): etkinlik ayarlarından |
+| 03 | Süre içinde başvuruyu güncelleme | Yoktu | FEAT-23 (bitti): takip bağlantısından, başvuru penceresi açıkken |
+| 04 | Gerekçeli manuel seçim | Tek tek kararda gerekçe istenmiyordu | FEAT-23 (bitti) |
+| 04 | AGNO ve kategoriye göre filtre/sıralama, dışa aktarmada AGNO | Yoktu | FEAT-23 (bitti) |
+| 02 | Programcı/tasarımcı kontenjanları | Tek toplam kontenjan vardı | FEAT-23 (bitti) |
+| 10 | Takım dağılımı başvuru kategorisinden | Beceri katılımcıya soruluyordu | FEAT-23 (bitti): kabulde kategori beceriye yazılır |
 | 02 | Etkinlik konumu, iletişim bilgisi, kuralları | Alan yoktu | FEAT-24 (bitti): ayrıca vitrinde ekip listesi, bölüm görünürlük ayarları ve yayın ön izlemesi |
 | 01 | Profil düzenleme | Yoktu | FEAT-24 (bitti) |
 | 18 | Arşivde eğitim programı, ekip, sponsorlar, yarışma teması | Yalnızca oyunlar, sonuçlar, medya, istatistik vardı | FEAT-24 (bitti) |
@@ -28,4 +28,4 @@ Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanın�
 | 17 | Takım ve çalışma alanı tahsisi; organizatörler arası görev dağılımı ve görev durumu | Envanterde yalnızca sorumlu ve konum vardı | FEAT-27 (bitti) |
 | 16 | Etkinlik bazlı belge şablonları | Yalnızca imza bloğu ayarlanabiliyor | FEAT-27 (bitti) |
 | 24 | Depolama kotaları, veri saklama/silme politikası | Dosya başına boyut sınırı var; kişi başı kota ve saklama politikası belgede yok | FEAT-27 (bitti) |
-| 27 | GitHub deposu, branch/merge, sürüm notları, canlı HTTPS adres | Depo yerel, tek dal | Aşama 13 (initial-deployment), kullanıcı onayıyla |
+| 27 | GitHub deposu, branch/merge, sürüm notları, canlı HTTPS adres | Depo yerel; sürüm notları `docs/surum-notlari.md` (2026-12-15); uzak depo ve canlı HTTPS adres yok | Aşama 13 (initial-deployment), kullanıcı onayıyla |

@@ -25,5 +25,7 @@ npm run load-test -- http://localhost:3000 100
 - Tasarım ve proje dokümanı: `dino-jam-tasarim-dokumani.md`
 - Süreç durumu: `docs/pipeline-state.md`
 - SRS ve RTM: `docs/srs.md` · Mimari ve ADR'ler: `docs/architecture.md`, `docs/adr/`
+- ER diyagramı: `docs/er-diagram.md` · Yetki matrisi: `docs/auth-matrix.md` · API: `docs/api.md` · Tehdit modeli ve güvenlik: `docs/threat-model.md`
+- Canlıya alma, yedekleme ve bilinen sınırlılıklar: `docs/deployment.md` · Sürüm notları: `docs/surum-notlari.md` · Ödev uyumu: `docs/odev-uyum-denetimi.md`
 - Tasarım sistemi: `docs/design.md`, `tokens.json` · Plan: `docs/implementation-plan.md` · Test raporu: `docs/test-report.md`
 - Geliştirme skill'leri (agentic-sdlc-kit + superdesign + Dino tasarım sistemi): `.claude/skills/`
