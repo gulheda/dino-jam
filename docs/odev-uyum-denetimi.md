@@ -23,7 +23,7 @@ Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanın�
 | 02 | Etkinlik konumu, iletişim bilgisi, kuralları | Alan yoktu | FEAT-24 (bitti): ayrıca vitrinde ekip listesi, bölüm görünürlük ayarları ve yayın ön izlemesi |
 | 01 | Profil düzenleme | Yoktu | FEAT-24 (bitti) |
 | 18 | Arşivde eğitim programı, ekip, sponsorlar, yarışma teması | Yalnızca oyunlar, sonuçlar, medya, istatistik vardı | FEAT-24 (bitti) |
-| 12 | Oyun kaydı: tür, motor, teknolojiler, kapak, ekran görüntüleri, tanıtım videosu, kaynak kodu/GitHub, oynanış talimatları, üyelerin görevleri | Yalnızca ad, açıklama ve oyun dosyası vardı | FEAT-25 |
+| 12 | Oyun kaydı: tür, motor, teknolojiler, kapak, ekran görüntüleri, tanıtım videosu, kaynak kodu/GitHub, oynanış talimatları, üyelerin görevleri | Yalnızca ad, açıklama ve oyun dosyası vardı | FEAT-25 (bitti) |
 | 15 | Kişi/takım etiketleme, herkese açık / etkinliğe özel görünürlük | Yalnızca konu etiketi vardı; görünürlük seçimi yoktu | FEAT-26 |
 | 17 | Takım ve çalışma alanı tahsisi; organizatörler arası görev dağılımı ve görev durumu | Envanterde yalnızca sorumlu ve konum vardı | FEAT-27 |
 | 16 | Etkinlik bazlı belge şablonları | Yalnızca imza bloğu ayarlanabiliyor | FEAT-27 |

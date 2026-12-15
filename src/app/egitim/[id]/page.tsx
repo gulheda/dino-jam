@@ -28,7 +28,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         <div className="apply__inner apply__inner--wide session-page">
           <p className="eyebrow">SCR-08 · <Link href="/egitim">Görev listesi</Link></p>
           <div className="game-page__head">
-            <h1 className="auth__title">{x.title.toUpperCase()}</h1>
+            <h1 className="auth__title">{x.title.toLocaleUpperCase("tr-TR")}</h1>
             <span className={`badge ${STATE_LABEL[d.state][1]}`}>{STATE_LABEL[d.state][0]}</span>
           </div>
           <p className="field__help">{dayKey(x.startsAt)} · {hhmm(x.startsAt)}–{hhmm(x.endsAt)}{x.location && ` · ${x.location}`} · {d.instructors.length ? d.instructors.map((i) => i.fullName).join(", ") : "Eğitmen atanmadı"}</p>

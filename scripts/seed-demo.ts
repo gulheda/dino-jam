@@ -8,6 +8,7 @@ import { seedFormFields, seedIfEmpty } from "../src/server/db/seed";
 import { seedApplicationsDemo } from "../src/server/db/seed-applications";
 import { seedBudgetDemo } from "../src/server/db/seed-budget";
 import { seedProfilesDemo } from "../src/server/db/seed-profiles";
+import { seedGameDetailsDemo } from "../src/server/db/seed-games";
 import { seedArchiveDemo, seedDemoUsers } from "../src/server/db/seed-demo";
 import { seedMediaDemo } from "../src/server/db/seed-media";
 import { getStore } from "../src/server/storage";
@@ -23,6 +24,7 @@ const steps: [string, () => Promise<boolean>][] = [
   ["Arşiv (2025) Hall of Fame", () => seedArchiveDemo(db)],
   ["Medya duvarı", () => seedMediaDemo(db, getStore())],
   ["Sponsor ve bütçe", () => seedBudgetDemo(db)],
+  ["Oyun künyeleri, kapaklar ve ekip görevleri", () => seedGameDetailsDemo(db, getStore())],
   ["Etkinlik bilgisi ve ekip profilleri", () => seedProfilesDemo(db)],
   ["Aday başvuruları (sentetik)", () => seedApplicationsDemo(db, getStore())],
 ];

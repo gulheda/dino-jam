@@ -1,5 +1,49 @@
 # Test Raporu
 
+## FEAT-25 Oyun kaydı ayrıntıları (2026-12-14)
+
+Ödev metni madde 12 (bkz. `docs/odev-uyum-denetimi.md`).
+
+- **Birim testleri** (`tests/unit/game-details.test.ts`, 6 test):
+  - Künye ve üye görevleri kaydediliyor:
+    - başka takımdan kimliğe görev yazılmıyor;
+    - http bağlantı ve 80 karakterden uzun görev reddediliyor;
+    - boş bırakılan alan boş saklanıyor.
+  - Görsel ve video:
+    - kapak tek; eski kapak depodan da siliniyor;
+    - en çok 6 ekran görüntüsü;
+    - video yerine PNG, kapak yerine MP4 ve SVG/betik içeriği reddediliyor;
+    - kaldırma çalışıyor; denetim kaydı yazılıyor.
+  - Takım dışı kişi görsel ekleyemiyor. Son tarihten sonra ekleme yok.
+  - Erişim:
+    - yayından önce kapak oturumsuz kişiye ve yabancıya 404;
+    - yayında herkese açık, `image/png` olarak dönüyor;
+    - oyun sayfasında künye, 5 ekran görüntüsü ve video var;
+    - herkese açık sayfada soyadı kısaltılıyor ve e-posta yok; takım tam adı görüyor;
+    - listede kapak ve tür var.
+  - Yayındaki oyunun görselleri değiştirilemiyor.
+  - Türkçe harflerle soyadı kısaltma doğru.
+- **Demo tohumu testi:**
+  - 2025'in ilk üç oyununda tür, kapak, 2 ekran görüntüsü ve görevli ekip var;
+  - ikinci çağrı bir şey eklemiyor.
+- **Etkilenen testler:** AT-13, AT-23, `games.test.ts`, `media.test.ts` geçti. Medya duvarı dosya yolu ortak yardımcıya taşındı.
+- **Tarayıcı** (`next start`, demo verisi, demo katılımcıya deneme takımı):
+  - Oyun kaydında yeni alanlar ve üye görevi alanı var. Bilgi kaydedilmeden görsel formu yerine uyarı çıkıyor.
+  - http kaynak bağlantısı alan hatası verdi; https ile "Oyun bilgisi kaydedildi."
+  - Yüklemeler:
+    - kapak, ekran görüntüsü ve MP4 video eklendi;
+    - video türünde PNG "Dosya kabul edilmedi." hatası verdi;
+    - 3 küçük resim yüklendi.
+  - Takımın önizlemesinde kapak, künye (Bulmaca, Godot, GDScript), kaynak kodu ve video bağlantıları, video oynatıcı, ekran görüntüsü ve ekip ("Kaan Katılımcı: Programlama, ses") göründü.
+  - Oturumsuz kişi yayında olmayan oyunun kapağını alamadı (404).
+  - `/oyunlar` listesinde 3 arşiv oyununun kapağı yüklendi.
+  - Arşiv oyunu sayfasında "Ada Y. · Programlama, oyun döngüsü" ve "Nasıl oynanır" bölümü var. Kapak `image/png`, `nosniff` ve `public, max-age=300` başlıklarıyla geldi.
+  - Mobil (390 px) oyun ve kayıt sayfasında taşma yok. Konsol hatası yok.
+- **Düzeltmeler:**
+  - Yüklemeden sonra form yeniden kurulduğu için başarı mesajı kayboluyordu; giderildi.
+  - Oyun, jüri ve eğitim başlıkları Türkçe büyük harfe çevriliyor ("KULESİ").
+- Tam takım: 59 dosya / 299 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-24 Etkinlik bilgisi, ekip, görünürlük, ön izleme, profil (2026-12-14)
 
 Ödev metninin 01, 02 ve 18. maddelerindeki eksikler kapatıldı (bkz. `docs/odev-uyum-denetimi.md`).

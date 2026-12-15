@@ -35,7 +35,8 @@ export default async function GamesPage() {
                 {list.filter((g) => g.eventId === ev.eventId).map((g) => (
                   <li key={g.gameId}>
                     <HudCard title={g.title}>
-                      <p>{g.teamName}</p>
+                      {g.coverId && <img className="game-grid__cover" src={`/api/oyun-medya/${g.coverId}`} alt="" loading="lazy" />}
+                      <p>{g.teamName}{g.genre && ` · ${g.genre}`}</p>
                       {g.description && <p className="game-grid__desc">{g.description}</p>}
                       <Link className="pixel-btn pixel-btn--primary" href={`/oyunlar/${g.gameId}`}>Oyna</Link>
                     </HudCard>

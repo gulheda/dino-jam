@@ -1322,3 +1322,26 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .archive__facts { margin: var(--space-3) 0; }
 .archive__program { margin: var(--space-3) 0 0; padding-left: var(--space-4); display: grid; gap: var(--space-1); }
 .profile__public { margin-top: var(--space-2); }
+
+/* FEAT-25 oyun kaydı ayrıntıları (ödev 12) */
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 var(--space-3); }
+.credits-form { margin: var(--space-3) 0; padding: var(--space-3); border: var(--shape-border) dashed var(--color-line); display: grid; gap: var(--space-1); }
+.credits-form legend { padding: 0 var(--space-2); font-family: var(--font-hud); font-size: 12px; color: var(--color-accent-cyan); text-transform: uppercase; }
+.game-cover { display: block; width: 100%; max-height: 360px; object-fit: cover; margin: var(--space-3) 0; border: var(--shape-border) solid var(--color-line); background: var(--color-bg-night); image-rendering: auto; }
+.game-details { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+.game-details__links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; }
+.game-details__video { display: block; width: 100%; max-height: 70vh; background: var(--color-bg-night); }
+.game-shots { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.game-shots a { display: block; }
+.game-shots__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: var(--shape-border) solid var(--color-line); background: var(--color-bg-night); }
+.game-shots a:focus-visible .game-shots__img, .game-shots a:hover .game-shots__img { border-color: var(--color-accent-cyan); }
+.credits { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.credits__item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px dashed var(--color-line); }
+.credits__item:last-child { border-bottom: 0; padding-bottom: 0; }
+.credits__name { font-weight: 700; color: var(--color-text); }
+.credits__role { color: var(--color-text-muted); overflow-wrap: anywhere; }
+.game-grid__cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: var(--space-2); background: var(--color-bg-night); }
+.game-media-admin { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+.game-media-admin__item { display: grid; gap: var(--space-1); align-content: start; }
+.game-media-admin__thumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--color-bg-night); border: var(--shape-border) solid var(--color-line); }
+.game-media-admin__kind { font-family: var(--font-hud); font-size: 11px; color: var(--color-text-muted); text-transform: uppercase; }

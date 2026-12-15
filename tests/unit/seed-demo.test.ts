@@ -99,4 +99,23 @@ describe("demo hesaplar", () => {
     expect(arc.program).toHaveLength(4);
     expect(arc.staff.map((s) => s.roles)).toContainEqual(["Eğitmen"]);
   });
+
+  it("oyun künyesi demosu: 2025'in ilk üç oyununda tür, kapak, 2 ekran görüntüsü, görevli ekip; ikinci çağrı bir şey eklemez", async () => {
+    const { seedGameDetailsDemo } = await import("@/server/db/seed-games");
+    const { getGamePage } = await import("@/server/services/games");
+    const { listPublishedGames } = await import("@/server/services/jury");
+    const db = await freshDb();
+    await seedDemoUsers(db);
+    await seedArchiveDemo(db);
+    const store = memoryStore();
+    expect(await seedGameDetailsDemo(db, store)).toBe(true);
+    expect(await seedGameDetailsDemo(db, store)).toBe(false);
+    const withCover = (await listPublishedGames(db)).filter((g) => g.coverId);
+    expect(withCover).toHaveLength(3);
+    const page = await getGamePage(db, null, withCover[0]!.gameId);
+    expect(page.genre).toBeTruthy();
+    expect(page.screenshots).toHaveLength(2);
+    expect(page.credits.length).toBeGreaterThan(1);
+    expect(page.credits.every((c) => c.role && c.name.endsWith("."))).toBe(true);
+  });
 });

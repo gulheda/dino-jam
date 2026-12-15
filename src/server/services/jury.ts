@@ -1,10 +1,11 @@
 import { and, asc, count, eq, inArray, isNotNull } from "drizzle-orm";
 import { can, type Actor } from "../auth/can";
 import type { Db } from "../db/client";
-import { auditLogs, awards, eventRoleAssignments, events, games, gameVersions, juryScores, publicVotes, teamMembers, teams, users } from "../db/schema";
+import { auditLogs, awards, eventRoleAssignments, events, gameMedia, games, gameVersions, juryScores, publicVotes, teamMembers, teams, users } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { awardWinners, rankGames, type AwardDef } from "@/lib/results";
 import { getEventSettings } from "./event-settings";
+import { gameDetails } from "./games";
 import { awardInput, juryScoreInput, scheduleInput } from "./jury.schema";
 import { parse } from "./validation";
 
@@ -59,7 +60,8 @@ export async function getJuryDesk(db: Db, actor: Actor, gameId: string, now = ne
     ? await db.select({ kind: gameVersions.kind, entryPath: gameVersions.entryPath, externalUrl: gameVersions.externalUrl, playKey: gameVersions.playKey, number: gameVersions.number })
       .from(gameVersions).where(eq(gameVersions.id, g.finalVersionId))
     : [];
-  return { game: g, version: version ?? null, criteria: settings.jury.criteria, mine: mine ?? null, locked: revealed(e, now), judgeable: !!g.finalVersionId && g.status !== "draft" };
+  const details = await gameDetails(db, g.id, { fullNames: false });
+  return { game: g, details, version: version ?? null, criteria: settings.jury.criteria, mine: mine ?? null, locked: revealed(e, now), judgeable: !!g.finalVersionId && g.status !== "draft" };
 }
 
 export async function saveJuryScore(db: Db, actor: Actor, gameId: string, raw: unknown, now = new Date()) {
@@ -252,10 +254,15 @@ export async function myVote(db: Db, actor: Actor, eventId: string) {
 
 /** Yayındaki oyunlar listesi (/oyunlar). */
 export async function listPublishedGames(db: Db, now = new Date()) {
-  const rows = await db.select({ gameId: games.id, title: games.title, description: games.description, teamName: teams.name, eventId: events.id, eventName: events.name, eventSlug: events.slug, resultsRevealAt: events.resultsRevealAt, votingClosesAt: events.votingClosesAt, publishedAt: games.publishedAt })
+  const rows = await db.select({ gameId: games.id, title: games.title, description: games.description, genre: games.genre, teamName: teams.name, eventId: events.id, eventName: events.name, eventSlug: events.slug, resultsRevealAt: events.resultsRevealAt, votingClosesAt: events.votingClosesAt, publishedAt: games.publishedAt })
     .from(games).innerJoin(teams, eq(teams.id, games.teamId)).innerJoin(events, eq(events.id, games.eventId))
     .where(eq(games.status, "published")).orderBy(asc(events.name), asc(teams.position));
-  return rows.map(({ resultsRevealAt, votingClosesAt, ...r }) => ({ ...r, votingOpen: votingOpen({ resultsRevealAt, votingClosesAt }, now), resultsRevealed: revealed({ resultsRevealAt }, now) }));
+  const covers = rows.length
+    ? await db.select({ gameId: gameMedia.gameId, id: gameMedia.id }).from(gameMedia)
+      .where(and(inArray(gameMedia.gameId, rows.map((r) => r.gameId)), eq(gameMedia.kind, "cover")))
+    : [];
+  const coverOf = new Map(covers.map((c) => [c.gameId, c.id]));
+  return rows.map(({ resultsRevealAt, votingClosesAt, ...r }) => ({ ...r, coverId: coverOf.get(r.gameId) ?? null, votingOpen: votingOpen({ resultsRevealAt, votingClosesAt }, now), resultsRevealed: revealed({ resultsRevealAt }, now) }));
 }
 
 /** SCR-14 oy kutusu durumu. Oy sayısı açıklanmadan gösterilmez. */

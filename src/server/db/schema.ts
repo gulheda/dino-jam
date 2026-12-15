@@ -24,6 +24,7 @@ export const taskStatusEnum = pgEnum("task_status", ["todo", "doing", "done"]);
 export const ticketStatusEnum = pgEnum("ticket_status", ["open", "answered", "closed"]);
 export const gameStatusEnum = pgEnum("game_status", ["draft", "submitted", "published"]);
 export const gameBuildKindEnum = pgEnum("game_build_kind", ["html", "zip", "link"]);
+export const gameMediaKindEnum = pgEnum("game_media_kind", ["cover", "screenshot", "trailer"]);
 export const juryScoreStatusEnum = pgEnum("jury_score_status", ["draft", "submitted"]);
 export const awardKindEnum = pgEnum("award_kind", ["rank", "criterion", "special", "public"]);
 export const materialKindEnum = pgEnum("material_kind", ["file", "link"]);
@@ -454,6 +455,8 @@ export const teamMembers = pgTable("team_members", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
   joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Oyundaki görevi (ödev 12), ör. "Programlama, seviye tasarımı". */
+  gameRole: text("game_role"),
 }, (t) => [primaryKey({ columns: [t.teamId, t.userId] }), uniqueIndex("team_members_event_user").on(t.eventId, t.userId)]);
 
 /** Takım değişiklik geçmişi (FR-10.3). Takım silinse de ad metin olarak kalır. */
@@ -524,6 +527,13 @@ export const games = pgTable("games", {
   teamId: uuid("team_id").notNull().references(() => teams.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
+  // Oyun kaydı ayrıntıları (ödev 12, FEAT-25)
+  genre: text("genre"),
+  engine: text("engine"),
+  technologies: text("technologies"),
+  howToPlay: text("how_to_play").notNull().default(""),
+  sourceUrl: text("source_url"),
+  trailerUrl: text("trailer_url"),
   status: gameStatusEnum("status").notNull().default("draft"),
   finalVersionId: uuid("final_version_id").references((): AnyPgColumn => gameVersions.id, { onDelete: "set null" }),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
@@ -550,6 +560,19 @@ export const gameVersions = pgTable("game_versions", {
   uniqueIndex("game_versions_play_key").on(t.playKey),
   check("game_versions_build", sql`(${t.kind} = 'link' AND ${t.externalUrl} IS NOT NULL) OR (${t.kind} <> 'link' AND ${t.entryPath} IS NOT NULL)`),
 ]);
+
+/** Kapak, ekran görüntüleri ve tanıtım videosu (ödev 12). Dosyalar meta verisi silinmiş olarak saklanır. */
+export const gameMedia = pgTable("game_media", {
+  id: id(),
+  gameId: uuid("game_id").notNull().references(() => games.id, { onDelete: "cascade" }),
+  kind: gameMediaKindEnum("kind").notNull(),
+  storageKey: text("storage_key").notNull(),
+  contentType: text("content_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  position: integer("position").notNull().default(0),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [index("game_media_game").on(t.gameId, t.kind, t.position)]);
 
 export const gameAssets = pgTable("game_assets", {
   versionId: uuid("version_id").notNull().references(() => gameVersions.id, { onDelete: "cascade" }),

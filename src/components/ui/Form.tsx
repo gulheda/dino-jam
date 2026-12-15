@@ -129,3 +129,9 @@ export function FileField({ name, label, accept, help, required = true, disabled
     </div>
   );
 }
+
+/** Tek bir girdiye bağlı olmayan alan hatası (ör. bir grup alanın ortak hatası). */
+export function FieldError({ name }: { name: string }) {
+  const errors = useContext(Ctx).fields?.[name];
+  return errors?.length ? <p className="field__error" role="alert">{errors[0]}</p> : null;
+}

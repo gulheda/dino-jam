@@ -120,14 +120,14 @@
     },
     {
       "id": "SCR-13",
-      "title": "Oyun teslimi ve sürüm geçmişi",
+      "title": "Oyun teslimi, sürüm geçmişi, künye, görseller ve video, üye görevleri",
       "source": "code",
       "route": "/takim/oyun",
       "status": "kodlandı"
     },
     {
       "id": "SCR-14",
-      "title": "Oyun sayfası ve izole HTML5 oynatıcı",
+      "title": "Oyun sayfası ve izole HTML5 oynatıcı; kapak, künye, oynanış, ekran görüntüleri, video, ekip",
       "source": "code",
       "route": "/oyunlar/[id]",
       "status": "kodlandı"

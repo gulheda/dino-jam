@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { finalizeGameAction, saveGameInfoAction, saveVersionAction, unfinalizeGameAction } from "@/app/actions/games";
+import { addGameMediaAction, finalizeGameAction, removeGameMediaAction, saveGameInfoAction, saveVersionAction, unfinalizeGameAction } from "@/app/actions/games";
+import { gameMediaUrl } from "@/components/games/GameDetails";
 import { TopBar } from "@/components/TopBar";
 import { Countdown } from "@/components/ui/Countdown";
 import { Dino } from "@/components/ui/Dino";
-import { ActionForm, Alert, Field, FileField, SubmitButton, TextAreaField } from "@/components/ui/Form";
+import { ActionForm, Alert, Field, FieldError, FileField, SelectField, SubmitButton, TextAreaField } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { BUILD_LABEL, formatBytes, GAME_STATUS_BADGE, GAME_STATUS_LABEL, slotName } from "@/lib/games";
 import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { getTeamGame } from "@/server/services/games";
+import { GAME_ROLE_MAX, MAX_SCREENSHOTS } from "@/server/services/games.schema";
 import { myTeam } from "@/server/services/teams";
 import { teamFeedback } from "@/server/services/jury";
 
 export const metadata: Metadata = { title: "Oyun kaydı" };
 export const dynamic = "force-dynamic";
+
+const MEDIA_KIND_LABEL = { cover: "Kapak", screenshot: "Ekran görüntüsü", trailer: "Video" } as const;
 
 const fmt = (d: Date) => d.toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Istanbul" });
 
@@ -58,7 +62,22 @@ export default async function GameSubmitPage() {
                 <HudCard active title="Oyun" badge={<span className={`badge ${GAME_STATUS_BADGE[g.game?.status ?? "draft"]}`}>{GAME_STATUS_LABEL[g.game?.status ?? "draft"]}</span>}>
                   <ActionForm action={saveGameInfoAction} hidden={{ teamId: g.team.id }} disabled={g.locked || g.game?.status === "published"}>
                     <Field name="title" label="Oyun adı" maxLength={80} defaultValue={g.game?.title ?? g.team.name} autoComplete="off" />
-                    <TextAreaField name="description" label="Kısa açıklama" required={false} maxLength={2000} defaultValue={g.game?.description ?? ""} help="Nasıl oynanır, kontroller, temayı nasıl yorumladınız." />
+                    <TextAreaField name="description" label="Kısa açıklama" required={false} maxLength={2000} defaultValue={g.game?.description ?? ""} help="Oyunun fikri ve temayı nasıl yorumladınız." />
+                    <div className="form-row">
+                      <Field name="genre" label="Tür" required={false} maxLength={40} defaultValue={g.game?.genre ?? ""} help="Ör. Platform, bulmaca" autoComplete="off" />
+                      <Field name="engine" label="Oyun motoru" required={false} maxLength={40} defaultValue={g.game?.engine ?? ""} help="Ör. Unity, Godot, Phaser" autoComplete="off" />
+                    </div>
+                    <Field name="technologies" label="Kullanılan teknolojiler" required={false} maxLength={300} defaultValue={g.game?.technologies ?? ""} help="Dil, kütüphane, çizim ve ses araçları" autoComplete="off" />
+                    <TextAreaField name="howToPlay" label="Oynanış talimatları" required={false} maxLength={2000} defaultValue={g.game?.howToPlay ?? ""} help="Kontroller ve amaç. Oyun sayfasında ayrı kutuda görünür." />
+                    <Field name="sourceUrl" label="Kaynak kodu / GitHub" type="url" inputMode="url" required={false} maxLength={300} defaultValue={g.game?.sourceUrl ?? ""} help="Yalnızca https." />
+                    <Field name="trailerUrl" label="Tanıtım videosu bağlantısı" type="url" inputMode="url" required={false} maxLength={300} defaultValue={g.game?.trailerUrl ?? ""} help="YouTube vb. Dosya olarak yüklemek için aşağıdaki Görseller kartını kullan." />
+                    <fieldset className="credits-form">
+                      <legend>Üyelerin görevleri</legend>
+                      {g.members.map((m) => (
+                        <Field key={m.userId} name={`role:${m.userId}`} label={m.fullName} required={false} maxLength={GAME_ROLE_MAX} defaultValue={m.gameRole ?? ""} help="Ör. Programlama, seviye tasarımı" autoComplete="off" />
+                      ))}
+                      <FieldError name="roles" />
+                    </fieldset>
                     <SubmitButton pendingText="Kaydediliyor…" variant="secondary">Bilgiyi kaydet</SubmitButton>
                   </ActionForm>
                   {g.game?.status === "submitted" && !g.locked && (
@@ -81,6 +100,38 @@ export default async function GameSubmitPage() {
                   </HudCard>
                 )}
               </div>
+
+              <HudCard title="Görseller ve video" badge={<span className="badge badge--cyan">{g.media.filter((m) => m.kind === "screenshot").length}/{MAX_SCREENSHOTS}</span>}>
+                {g.media.length === 0 ? (
+                  <p>Henüz görsel yok. Bir kapak ve birkaç ekran görüntüsü oyununuzu listede öne çıkarır.</p>
+                ) : (
+                  <ul className="game-media-admin">
+                    {g.media.map((m) => (
+                      <li key={m.id} className="game-media-admin__item">
+                        {m.kind === "trailer"
+                          ? <video className="game-media-admin__thumb" src={gameMediaUrl(m.id)} preload="metadata" muted aria-label="Tanıtım videosu" />
+                          : <img className="game-media-admin__thumb" src={gameMediaUrl(m.id)} alt={m.kind === "cover" ? "Kapak" : "Ekran görüntüsü"} loading="lazy" />}
+                        <span className="game-media-admin__kind">{MEDIA_KIND_LABEL[m.kind]} · {formatBytes(m.sizeBytes)}</span>
+                        {!g.locked && g.game?.status !== "published" && (
+                          <ActionForm action={removeGameMediaAction} hidden={{ teamId: g.team.id, mediaId: m.id }} className="inline-form">
+                            <SubmitButton pendingText="…" variant="danger">Kaldır</SubmitButton>
+                          </ActionForm>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!g.game ? (
+                  <p className="field__help">Görsel eklemek için önce oyun bilgisini kaydet.</p>
+                ) : !g.locked && g.game.status !== "published" && (
+                  <ActionForm action={addGameMediaAction} hidden={{ teamId: g.team.id }}>
+                    <SelectField name="kind" label="Tür" defaultValue="screenshot" options={[["cover", "Kapak (yenisi eskisinin yerine geçer)"], ["screenshot", "Ekran görüntüsü"], ["trailer", "Tanıtım videosu (MP4/MOV, tek)"]]} />
+                    <FileField name="file" label="Dosya" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov"
+                      help="Görsel en çok 10 MB, video en çok 50 MB. Konum ve cihaz bilgisi yüklemede silinir." />
+                    <SubmitButton pendingText="Yükleniyor…" variant="secondary">Ekle</SubmitButton>
+                  </ActionForm>
+                )}
+              </HudCard>
 
               {feedback && (
                 <HudCard active title="Jüri geri bildirimi" badge={<span className="badge badge--neon">{feedback.length}</span>}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
+import { GameDetails, gameMediaUrl } from "@/components/games/GameDetails";
 import { GamePlayer } from "@/components/games/GamePlayer";
 import { HudCard } from "@/components/ui/HudCard";
 import { slotName } from "@/lib/games";
@@ -32,10 +33,11 @@ export default async function GamePage({ params, searchParams }: { params: Promi
         <div className="apply__inner apply__inner--wide game-page">
           <p className="eyebrow">SCR-14 · {g.eventName}</p>
           <div className="game-page__head">
-            <h1 className="auth__title">{g.title.toUpperCase()}</h1>
+            <h1 className="auth__title">{g.title.toLocaleUpperCase("tr-TR")}</h1>
             {g.preview && <span className="badge badge--brick">ÖNİZLEME{v ? ` · ${slotName(v.number)}` : ""} · yayında değil</span>}
           </div>
-          <p className="field__help">{g.teamName}{g.owner && <> · <Link href="/takim/oyun">Oyun kaydı</Link></>}</p>
+          <p className="field__help">{g.teamName}{g.genre && ` · ${g.genre}`}{g.owner && <> · <Link href="/takim/oyun">Oyun kaydı</Link></>}</p>
+          {g.cover && <img className="game-cover" src={gameMediaUrl(g.cover.id)} alt={`${g.title} kapak görseli`} />}
           {!v ? (
             <HudCard title="Oyun"><p>Bu oyunun henüz kayıtlı bir sürümü yok.</p></HudCard>
           ) : v.kind === "link" ? (
@@ -67,6 +69,7 @@ export default async function GamePage({ params, searchParams }: { params: Promi
               <p className="game-page__desc">{g.description}</p>
             </HudCard>
           )}
+          <GameDetails d={g} title={g.title} />
         </div>
       </main>
     </>
