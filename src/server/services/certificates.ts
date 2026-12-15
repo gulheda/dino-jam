@@ -5,7 +5,7 @@ import type { Db } from "../db/client";
 import { auditLogs, certificates, eventRoleAssignments, events, games, juryScores, sessionInstructors, teamMembers, trainingSessions, users } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { buildCertificatePdf } from "../files/certificate-pdf";
-import { CERTIFICATE_TITLE, CODE_ALPHABET, normalizeCode, verifyPath, type CertificateKind } from "@/lib/certificates";
+import { CERTIFICATE_KINDS, CERTIFICATE_TITLE, CODE_ALPHABET, normalizeCode, renderTemplate, verifyPath, type CertificateKind } from "@/lib/certificates";
 import { participantRates } from "./attendance";
 import { getEventSettings } from "./event-settings";
 import { computeResults } from "./jury";
@@ -89,6 +89,15 @@ async function pending(db: Db, eventId: string, now: Date) {
   return all.filter((c) => !had.has(key(c)));
 }
 
+type CertRule = Awaited<ReturnType<typeof getEventSettings>>["certificates"];
+
+/** Etkinliğin şablonu: boş alan varsayılan başlık ve cümleyi kullanır. */
+function applyTemplate(rule: CertRule, kind: CertificateKind, eventName: string, detail: string) {
+  const title = rule[`${kind}Title`] || CERTIFICATE_TITLE[kind];
+  const tpl = rule[`${kind}Text`];
+  return { title, body: tpl ? renderTemplate(tpl, { eventName, detail }) : null };
+}
+
 async function insertCertificates(db: Db, eventId: string, list: Candidate[], issuedBy: string | null, now: Date) {
   if (!list.length) return [];
   const e = await eventOf(db, eventId);
@@ -96,7 +105,7 @@ async function insertCertificates(db: Db, eventId: string, list: Candidate[], is
   // Kısmi benzersiz indeks eş zamanlı iki tanımlamada çift kaydı engeller.
   return db.insert(certificates).values(list.map((c) => ({
     eventId, userId: c.userId, kind: c.kind, scope: c.scope, awardId: c.awardId, code: newCode(e.year),
-    holderName: c.fullName, eventName: e.name, title: CERTIFICATE_TITLE[c.kind], detail: c.detail,
+    holderName: c.fullName, eventName: e.name, ...applyTemplate(rule, c.kind, e.name, c.detail), detail: c.detail,
     signerName: rule.signerName, signerTitle: rule.signerTitle, issuedAt: now, issuedBy,
   }))).onConflictDoNothing().returning({ id: certificates.id, code: certificates.code, kind: certificates.kind });
 }
@@ -175,7 +184,7 @@ export async function myCertificates(db: Db, actor: Actor) {
 
 export type VerifyResult =
   | { status: "not_found"; code: string | null }
-  | { status: "valid" | "revoked"; code: string; certificate: { code: string; kind: CertificateKind; title: string; detail: string; holderName: string; eventName: string; signerName: string; signerTitle: string; issuedAt: Date; revokedAt: Date | null } };
+  | { status: "valid" | "revoked"; code: string; certificate: { code: string; kind: CertificateKind; title: string; detail: string; body: string | null; holderName: string; eventName: string; signerName: string; signerTitle: string; issuedAt: Date; revokedAt: Date | null } };
 
 /**
  * Bilinçli olarak can() yok: belge numarası taşıyıcı anahtardır ve doğrulama herkese açıktır (FR-16.1).
@@ -185,7 +194,7 @@ export async function verifyCertificate(db: Db, rawCode: string): Promise<Verify
   const code = normalizeCode(rawCode);
   if (!code) return { status: "not_found", code: null };
   const [c] = await db.select({
-    code: certificates.code, kind: certificates.kind, title: certificates.title, detail: certificates.detail, holderName: certificates.holderName, eventName: certificates.eventName,
+    code: certificates.code, kind: certificates.kind, title: certificates.title, detail: certificates.detail, body: certificates.body, holderName: certificates.holderName, eventName: certificates.eventName,
     signerName: certificates.signerName, signerTitle: certificates.signerTitle, issuedAt: certificates.issuedAt, revokedAt: certificates.revokedAt,
   }).from(certificates).where(eq(certificates.code, code));
   if (!c) return { status: "not_found", code };
@@ -199,6 +208,19 @@ export async function certificatePdf(db: Db, rawCode: string, origin: string) {
   if (v.status === "revoked") throw new ConflictError("Bu belge iptal edildi; PDF indirilemez.");
   const c = v.certificate;
   return { code: c.code, bytes: buildCertificatePdf({ ...c, verifyUrl: `${origin.replace(/\/$/, "")}${verifyPath(c.code)}` }) };
+}
+
+/** Şablon ön izlemesi (ödev 16): kayıtlı ayarlarla örnek adlı, numarasız PDF. Yalnızca etkinliği yöneten. */
+export async function certificatePreviewPdf(db: Db, actor: Actor, eventId: string, rawKind: string, origin: string) {
+  if (!can(actor, "event.manage", { eventId })) throw new ForbiddenError();
+  const kind = (CERTIFICATE_KINDS as string[]).includes(rawKind) ? (rawKind as CertificateKind) : "participation";
+  const e = await eventOf(db, eventId);
+  const { certificates: rule } = await getEventSettings(db, eventId);
+  const detail = { participation: "", award: "Birincilik · Örnek Oyun", instructor: "Eğitmen", jury: "Jüri üyesi" }[kind];
+  return buildCertificatePdf({
+    kind, code: "ÖRNEK", holderName: "Ad Soyad (örnek)", eventName: e.name, detail, ...applyTemplate(rule, kind, e.name, detail),
+    signerName: rule.signerName, signerTitle: rule.signerTitle, issuedAt: new Date(), verifyUrl: `${origin.replace(/\/$/, "")}/sertifika`,
+  });
 }
 
 // ── Zamanlayıcı ────────────────────────────────────────────

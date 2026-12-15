@@ -442,11 +442,23 @@ export const participantSkills = pgTable("participant_skills", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [primaryKey({ columns: [t.eventId, t.userId] })]);
 
+/** Salon, laboratuvar ya da masa grubu (ödev 17). Kapasite takım sayısıdır; boşsa sınırsız. */
+export const workspaces = pgTable("workspaces", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  capacity: integer("capacity"),
+  note: text("note").notNull().default(""),
+  position: integer("position").notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("workspaces_event_name").on(t.eventId, t.name), check("workspaces_capacity", sql`${t.capacity} IS NULL OR ${t.capacity} > 0`)]);
+
 export const teams = pgTable("teams", {
   id: id(),
   eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   position: integer("position").notNull(),
+  workspaceId: uuid("workspace_id").references((): AnyPgColumn => workspaces.id, { onDelete: "set null" }),
   createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("teams_event_name").on(t.eventId, t.name)]);
@@ -705,6 +717,8 @@ export const certificates = pgTable("certificates", {
   eventName: text("event_name").notNull(),
   title: text("title").notNull(),
   detail: text("detail").notNull().default(""),
+  /** Etkinlik şablonundan üretilen gövde metni (ödev 16); boşsa varsayılan cümle. Tanımlanınca dondurulur. */
+  body: text("body"),
   signerName: text("signer_name").notNull(),
   signerTitle: text("signer_title").notNull(),
   issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
@@ -806,6 +820,20 @@ export const budgetEntries = pgTable("budget_entries", {
   createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
   createdAt: createdAt(),
 }, (t) => [index("budget_entries_event").on(t.eventId, t.occurredOn), check("budget_entries_amount", sql`${t.amountKurus} > 0`)]);
+
+/** Organizatörler arası görev dağılımı (ödev 17). Atanan kişi etkinlikte ekip rolü taşır. */
+export const staffTasks = pgTable("staff_tasks", {
+  id: id(),
+  eventId: uuid("event_id").notNull().references(() => events.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  note: text("note").notNull().default(""),
+  assigneeId: uuid("assignee_id").references(() => users.id, { onDelete: "set null" }),
+  status: taskStatusEnum("status").notNull().default("todo"),
+  dueAt: timestamp("due_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("staff_tasks_event").on(t.eventId, t.status), index("staff_tasks_assignee").on(t.assigneeId, t.status)]);
 
 export const inventoryItems = pgTable("inventory_items", {
   id: id(),

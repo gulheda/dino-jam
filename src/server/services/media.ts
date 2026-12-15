@@ -7,6 +7,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from ".
 import { prepareMedia } from "../files/media";
 import type { BlobStore } from "../storage";
 import { commentInput, mediaInput, moderationInput, reportInput, visibilityInput } from "./media.schema";
+import { assertMediaQuota } from "./operations";
 import { parse } from "./validation";
 
 /** Kişi başı 24 saatte en çok bu kadar yükleme. */
@@ -105,6 +106,8 @@ export async function uploadMedia(db: Db, actor: Actor, eventId: string, raw: un
     const ok = await db.select({ id: teams.id }).from(teams).where(and(eq(teams.eventId, eventId), inArray(teams.id, teamIds)));
     if (ok.length !== teamIds.length) throw new ValidationError("Etiket kabul edilmedi.", { teams: ["Yalnızca bu etkinliğin takımlarını etiketleyebilirsin."] });
   }
+
+  await assertMediaQuota(db, eventId, actor.userId, prepared.bytes.byteLength);
 
   const [recent] = await db.select({ n: count() }).from(mediaItems)
     .where(and(eq(mediaItems.userId, actor.userId), gte(mediaItems.createdAt, new Date(now.getTime() - 24 * 3600_000))));

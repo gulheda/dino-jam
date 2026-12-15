@@ -106,7 +106,7 @@
     },
     {
       "id": "SCR-29",
-      "title": "Yapılandırma merkezi",
+      "title": "Yapılandırma merkezi (belge şablonu ve PDF ön izleme, depolama kotası ve saklama süreleri dahil)",
       "source": "code",
       "route": "/yonetim/etkinlikler/[id]/ayarlar",
       "status": "kodlandı"
@@ -155,9 +155,9 @@
     },
     {
       "id": "SCR-28",
-      "title": "Sponsor, bütçe ve envanter: özet, maliyet kalemleri, sponsorlar, gelir/gider, envanter ve görev dağılımı, ikram planı; vitrin sponsor şeridi",
+      "title": "Sponsor, bütçe ve envanter: özet, maliyet kalemleri, sponsorlar, gelir/gider, envanter ve görev dağılımı, ikram planı; vitrin sponsor şeridi; Operasyon: çalışma alanı tahsisi, ekip görevleri, depolama kullanımı ve saklama politikası (/veri-politikasi)",
       "source": "code",
-      "route": "/yonetim/etkinlikler/[id]/butce",
+      "route": "/yonetim/etkinlikler/[id]/butce, /yonetim/etkinlikler/[id]/operasyon, /veri-politikasi",
       "status": "kodlandı"
     },
     {

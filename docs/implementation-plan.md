@@ -31,7 +31,7 @@ Sürüm 0.1 · 8 Aralık 2026 · Sıra: P1 çekirdek akış (başvurudan jüriye
 | FEAT-24 | Etkinlik konumu/iletişim/kurallar, ekip listesi, görünürlük, yayın ön izlemesi, profil düzenleme, arşiv bölümleri | 01, 02, 18 | SCR-01, 04, 19, 29 | — | P1 | bitti (2026-12-14) |
 | FEAT-25 | Oyun kaydı ayrıntıları: tür, motor, teknolojiler, kapak, ekran görüntüleri, video, kaynak kodu, talimatlar, üye görevleri | 12 | SCR-13, 14, 15 | — | P1 | bitti (2026-12-14) |
 | FEAT-26 | Medyada kişi/takım etiketleme ve görünürlük | 15 | SCR-17 | — | P2 | bitti (2026-12-15) |
-| FEAT-27 | Çalışma alanı tahsisi, organizatör görevleri, belge şablonları, depolama kotası ve saklama politikası | 16, 17, 24 | SCR-28 | — | P2 | sırada |
+| FEAT-27 | Çalışma alanı tahsisi, organizatör görevleri, belge şablonları, depolama kotası ve saklama politikası | 16, 17, 24 | SCR-28 | — | P2 | bitti (2026-12-15) |
 
 ## Walking skeleton (FEAT-00) tanımı
 

@@ -165,7 +165,7 @@ describe("sertifika servisleri (FR-16.1, FR-16.2)", () => {
     const [c] = await db.select().from(certificates).where(eq(certificates.userId, egitmen.userId));
     const v = await verifyCertificate(db, c!.code.toLowerCase());
     expect(v.status).toBe("valid");
-    expect(Object.keys(v.status === "valid" ? v.certificate : {}).sort()).toEqual(["code", "detail", "eventName", "holderName", "issuedAt", "kind", "revokedAt", "signerName", "signerTitle", "title"]);
+    expect(Object.keys(v.status === "valid" ? v.certificate : {}).sort()).toEqual(["body", "code", "detail", "eventName", "holderName", "issuedAt", "kind", "revokedAt", "signerName", "signerTitle", "title"]);
     expect((await verifyCertificate(db, "DJ27-0000-0000")).status).toBe("not_found");
     expect((await verifyCertificate(db, "çöp")).status).toBe("not_found");
     const pdf = await certificatePdf(db, c!.code, ORIGIN);

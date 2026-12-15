@@ -8,6 +8,7 @@ import type { BlobStore } from "../storage";
 import { parseGamePackage, safeAssetPath, safeExternalUrl } from "@/lib/game-package";
 import { prepareMedia } from "../files/media";
 import { finalizeInput, gameInfoInput, gameMediaInput, MAX_SCREENSHOTS, versionInput, type GameMediaKind } from "./games.schema";
+import { assertGameQuota } from "./operations";
 import { parse } from "./validation";
 
 const isUuid = (s: string) => /^[0-9a-f-]{36}$/i.test(s);
@@ -138,6 +139,7 @@ export async function saveVersion(db: Db, actor: Actor, teamId: string, raw: unk
     throw new ValidationError("Bir .html/.zip dosyası ya da https bağlantısı ekle.", { file: ["Dosya seç ya da aşağıya bağlantı gir."] });
   }
 
+  if (build.kind !== "link") await assertGameQuota(db, t.eventId, t.id, build.totalBytes);
   const written: string[] = [];
   try {
     if (build.kind !== "link") {
@@ -221,6 +223,7 @@ export async function addGameMedia(db: Db, actor: Actor, teamId: string, raw: un
   if (kind === "trailer" ? prepared.kind !== "video" : prepared.kind !== "photo") {
     throw new ValidationError("Dosya kabul edilmedi.", { file: [kind === "trailer" ? "Tanıtım videosu MP4 ya da MOV olmalı." : `${MEDIA_LABEL[kind]} için JPG, PNG, WebP ya da GIF yükle.`] });
   }
+  await assertGameQuota(db, t.eventId, t.id, prepared.bytes.byteLength);
   const key = `game-media/${randomToken()}`;
   await store.put(key, prepared.bytes);
   try {

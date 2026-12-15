@@ -26,6 +26,20 @@ export function certificateSentence(kind: CertificateKind, eventName: string, de
   }
 }
 
+/** Şablon yer tutucuları (ödev 16): {etkinlik} etkinlik adı, {detay} ödül ya da görev. Başka süslü parantez kabul edilmez. */
+export const TEMPLATE_PLACEHOLDERS = ["etkinlik", "detay"] as const;
+export const CERTIFICATE_KINDS: CertificateKind[] = ["participation", "award", "instructor", "jury"];
+
+/** Şablonda bilinmeyen yer tutucu varsa onu döndürür, yoksa null. */
+export function unknownPlaceholder(tpl: string): string | null {
+  for (const m of tpl.matchAll(/\{([^{}]*)\}/g)) if (!(TEMPLATE_PLACEHOLDERS as readonly string[]).includes(m[1]!)) return m[0];
+  return /[{}]/.test(tpl.replace(/\{(etkinlik|detay)\}/g, "")) ? "{" : null;
+}
+
+export function renderTemplate(tpl: string, v: { eventName: string; detail: string }) {
+  return tpl.replace(/\{etkinlik\}/g, v.eventName).replace(/\{detay\}/g, v.detail).replace(/\s+/g, " ").trim();
+}
+
 /** Karışan harfler (0/O, 1/I/L) yok: 32 karakter. */
 export const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const CODE_RE = /^DJ\d{2}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;

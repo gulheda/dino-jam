@@ -25,7 +25,7 @@ Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanın�
 | 18 | Arşivde eğitim programı, ekip, sponsorlar, yarışma teması | Yalnızca oyunlar, sonuçlar, medya, istatistik vardı | FEAT-24 (bitti) |
 | 12 | Oyun kaydı: tür, motor, teknolojiler, kapak, ekran görüntüleri, tanıtım videosu, kaynak kodu/GitHub, oynanış talimatları, üyelerin görevleri | Yalnızca ad, açıklama ve oyun dosyası vardı | FEAT-25 (bitti) |
 | 15 | Kişi/takım etiketleme, herkese açık / etkinliğe özel görünürlük | Yalnızca konu etiketi vardı; görünürlük seçimi yoktu | FEAT-26 (bitti) |
-| 17 | Takım ve çalışma alanı tahsisi; organizatörler arası görev dağılımı ve görev durumu | Envanterde yalnızca sorumlu ve konum vardı | FEAT-27 |
-| 16 | Etkinlik bazlı belge şablonları | Yalnızca imza bloğu ayarlanabiliyor | FEAT-27 |
-| 24 | Depolama kotaları, veri saklama/silme politikası | Dosya başına boyut sınırı var; kişi başı kota ve saklama politikası belgede yok | FEAT-27 |
+| 17 | Takım ve çalışma alanı tahsisi; organizatörler arası görev dağılımı ve görev durumu | Envanterde yalnızca sorumlu ve konum vardı | FEAT-27 (bitti) |
+| 16 | Etkinlik bazlı belge şablonları | Yalnızca imza bloğu ayarlanabiliyor | FEAT-27 (bitti) |
+| 24 | Depolama kotaları, veri saklama/silme politikası | Dosya başına boyut sınırı var; kişi başı kota ve saklama politikası belgede yok | FEAT-27 (bitti) |
 | 27 | GitHub deposu, branch/merge, sürüm notları, canlı HTTPS adres | Depo yerel, tek dal | Aşama 13 (initial-deployment), kullanıcı onayıyla |

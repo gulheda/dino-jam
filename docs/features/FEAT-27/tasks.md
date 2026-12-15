@@ -1,0 +1,24 @@
+# FEAT-27 Görevler
+
+- [x] T1: şema ve migrasyon 0022:
+  - `certificates.body`;
+  - `workspaces`, `teams.workspace_id`;
+  - `staff_tasks`
+- [x] T2: belge şablonu:
+  - ayar alanları ve yer tutucu doğrulaması;
+  - tanımlama anında dondurma;
+  - PDF'te gövde metni;
+  - ön izleme route'u
+- [x] T3: operasyon servisi:
+  - çalışma alanı ekleme, atama, kapasite, otomatik yerleştirme;
+  - ekip görevleri;
+  - panelde "Görevlerim", takım üssünde çalışma alanı
+- [x] T4: kota ve saklama:
+  - medya ve oyun kotası kontrolleri;
+  - kullanım özeti;
+  - `purgeExpiredData`, arka plan işine bağlandı;
+  - `/veri-politikasi` sayfası
+- [x] T5: testler: `tests/unit/operations.test.ts` (5 test)
+- [x] T6: ekranlar:
+  - Operasyon sekmesi;
+  - ayarlarda sertifika şablonu ve depolama sekmeleri

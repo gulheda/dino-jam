@@ -12,6 +12,7 @@ import { teamBoard } from "@/server/services/jam";
 import { teamChest } from "@/server/services/creative";
 import { ChestItems } from "@/components/creative/ChestItems";
 import { Countdown } from "@/components/ui/Countdown";
+import { teamWorkspace } from "@/server/services/operations";
 import { getTeamSpace, myTeam } from "@/server/services/teams";
 
 export const metadata: Metadata = { title: "Takım üssü" };
@@ -26,6 +27,7 @@ export default async function TeamBasePage({ searchParams }: { searchParams: Pro
   const teamId = id ?? (role?.eventId ? (await myTeam(db, s.actor, role.eventId))?.id : undefined);
   const space = teamId ? await orNotFound(getTeamSpace(db, s.actor, teamId)) : null;
   const now = new Date();
+  const ws = space ? await teamWorkspace(db, space.id) : null;
   const [board, chest] = space ? await Promise.all([teamBoard(db, s.actor, space.id), teamChest(db, s.actor, space.id, now)]) : [null, null];
   return (
     <>
@@ -37,6 +39,7 @@ export default async function TeamBasePage({ searchParams }: { searchParams: Pro
             <>
               <h1 className="auth__title">{space.name.toUpperCase()}</h1>
               <p className="field__help">{space.eventName} · {space.members.length} kişi · <Link href="/jam">Jam arenası</Link> · <Link href="/takim/oyun">Oyun kaydı</Link></p>
+              <p className="field__help">Çalışma alanı: <strong>{ws ? ws.name : "henüz atanmadı"}</strong>{ws?.note && ` · ${ws.note}`}</p>
               <HudCard active title="Takım üyeleri">
                 <ul className="team-members">
                   {space.members.map((m) => <li key={m.userId}><span>{m.fullName}{m.userId === s.user.id && <span className="field__help"> (sen)</span>}</span><SkillBadge skill={m.skill} /></li>)}

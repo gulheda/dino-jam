@@ -1353,3 +1353,22 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .tag-picker__list .check { font-size: 14px; }
 .chip--static:hover { border-color: var(--color-line); }
 .media-detail__visibility { margin-top: var(--space-3); }
+
+/* FEAT-27 belge şablonları, çalışma alanları, ekip görevleri, depolama (ödev 16, 17, 24) */
+.section-title--sm { font-size: 18px; margin: var(--space-4) 0 var(--space-2); }
+.cert-template { margin: 0 0 var(--space-3); padding: var(--space-3); border: var(--shape-border) dashed var(--color-line); }
+.cert-template legend { padding: 0 var(--space-2); font-family: var(--font-hud); font-size: 12px; color: var(--color-accent-cyan); text-transform: uppercase; }
+.cert-template legend a { margin-left: var(--space-2); text-transform: none; }
+.ops-ws, .ops-tasks, .ops-policy { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); }
+.ops-ws__item, .ops-tasks__item { padding-bottom: var(--space-3); border-bottom: 1px dashed var(--color-line); display: grid; gap: var(--space-1); }
+.ops-ws__item:last-child, .ops-tasks__item:last-child { border-bottom: 0; padding-bottom: 0; }
+.ops-ws__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); align-items: center; }
+.ops-ws__teams { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.ops-tasks__item.is-done strong { text-decoration: line-through; color: var(--color-text-muted); }
+.ops-tasks__note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ops-assign { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
+.ops-assign .field { margin: 0; min-width: 180px; }
+.ops-assign .field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ops-policy { gap: var(--space-1); padding-left: var(--space-4); list-style: square; }
+.policy { display: grid; gap: var(--space-3); }
+.policy h2 { margin-top: var(--space-4); }

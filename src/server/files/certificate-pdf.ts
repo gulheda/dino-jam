@@ -9,7 +9,7 @@ import { certificateSentence, type CertificateKind } from "@/lib/certificates";
  * Etkin içerik (betik, bağlantı eylemi, ek dosya) yoktur; renkler tokens.json'dan gelir.
  */
 export type CertificatePdfInput = {
-  kind: CertificateKind; code: string; holderName: string; eventName: string; title: string; detail: string;
+  kind: CertificateKind; code: string; holderName: string; eventName: string; title: string; detail: string; body?: string | null;
   signerName: string; signerTitle: string; issuedAt: Date; verifyUrl: string;
 };
 
@@ -160,7 +160,7 @@ export function buildCertificatePdf(d: CertificatePdfInput): Uint8Array {
   c.text("Bu belge,", cx, H - 205, 14, { align: "center", color: COL.muted });
   c.text(d.holderName, cx, H - 250, fit(d.holderName, 36, inner, true), { bold: true, align: "center", color: COL.ink });
   let y = H - 290;
-  for (const line of wrap(certificateSentence(d.kind, d.eventName, d.detail), 14, inner - 80)) { c.text(line, cx, y, 14, { align: "center" }); y -= 20; }
+  for (const line of wrap(d.body || certificateSentence(d.kind, d.eventName, d.detail), 14, inner - 80)) { c.text(line, cx, y, 14, { align: "center" }); y -= 20; }
   if (d.detail && d.kind === "award") {
     c.text(d.detail, cx, y - 6, fit(d.detail, 18, inner, true), { bold: true, align: "center", color: COL.cyanStrong });
   }

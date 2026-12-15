@@ -155,6 +155,13 @@
       "when": 1797316350370,
       "tag": "0021_media_visibility_people",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797319017548,
+      "tag": "0022_operations_templates_storage",
+      "breakpoints": true
     }
   ]
 }

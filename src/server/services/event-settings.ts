@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { unknownPlaceholder } from "@/lib/certificates";
 import { can, type Actor } from "../auth/can";
 import type { Db } from "../db/client";
 import { auditLogs, eventSettings, events } from "../db/schema";
@@ -8,6 +9,11 @@ import { validateCriteriaWeights } from "./jury-criteria";
 import { parse } from "./validation";
 
 const int = (min: number, max: number) => z.coerce.number().int("Tam sayı olmalı.").min(min, `En az ${min}.`).max(max, `En fazla ${max}.`);
+
+/** Belge şablonu alanları (ödev 16). */
+const tplTitle = z.string().trim().max(60, "Başlık en çok 60 karakter.").default("");
+const tplText = z.string().trim().max(400, "Metin en çok 400 karakter.").default("")
+  .refine((v) => !unknownPlaceholder(v), "Yalnızca {etkinlik} ve {detay} yer tutucuları kullanılabilir.");
 
 /** Etkinlik bazlı ayarlar (FR-20.1). Sonraki modüller sabit değer yerine buradan okur. */
 export const SETTINGS_SCHEMA = {
@@ -35,9 +41,19 @@ export const SETTINGS_SCHEMA = {
     /** Belgede imza bloğu (FR-16.1); eski kayıtlarda yoksa varsayılan. */
     signerName: z.string().trim().min(3, "En az 3 karakter.").max(80, "En çok 80 karakter.").default("DINO JAM Organizasyon Kurulu"),
     signerTitle: z.string().trim().min(3, "En az 3 karakter.").max(80, "En çok 80 karakter.").default("Balıkesir Üniversitesi"),
+    // Etkinliğe özel belge şablonu (ödev 16). Boş bırakılan alan varsayılan metni kullanır.
+    participationTitle: tplTitle, participationText: tplText,
+    awardTitle: tplTitle, awardText: tplText,
+    instructorTitle: tplTitle, instructorText: tplText,
+    juryTitle: tplTitle, juryText: tplText,
   }),
   /** Son tarihten kaç saat önce hatırlatma e-postası gider; 0 kapalı (FR-14.2). */
   reminders: z.object({ confirmHours: int(0, 168), inputsHours: int(0, 168), submissionHours: int(0, 168) }),
+  /** Depolama kotası ve saklama süreleri (ödev 24). Kota MB, süre gün. */
+  storage: z.object({
+    mediaQuotaMb: int(10, 5000), gameQuotaMb: int(10, 5000),
+    transcriptRetentionDays: int(30, 1825), mediaRetentionDays: int(1, 365),
+  }),
 } as const;
 
 const DEFAULT_FACULTIES = [
@@ -66,8 +82,12 @@ export const DEFAULT_SETTINGS: EventSettings = {
   payouts: { instructorHourly: 750, assistantHourly: 400 },
   review: { criteria: [{ name: "Motivasyon", weight: 40 }, { name: "Deneyim ve portfolyo", weight: 30 }, { name: "Akademik durum", weight: 30 }] },
   jury: { criteria: [{ name: "Eğlence", weight: 30 }, { name: "Tema uyumu", weight: 25 }, { name: "Görsel ve ses", weight: 20 }, { name: "Teknik", weight: 25 }], tieBreak: "criteria" },
-  certificates: { minAttendancePercent: 70, requireSubmission: true, signerName: "DINO JAM Organizasyon Kurulu", signerTitle: "Balıkesir Üniversitesi" },
+  certificates: {
+    minAttendancePercent: 70, requireSubmission: true, signerName: "DINO JAM Organizasyon Kurulu", signerTitle: "Balıkesir Üniversitesi",
+    participationTitle: "", participationText: "", awardTitle: "", awardText: "", instructorTitle: "", instructorText: "", juryTitle: "", juryText: "",
+  },
   reminders: { confirmHours: 24, inputsHours: 24, submissionHours: 3 },
+  storage: { mediaQuotaMb: 200, gameQuotaMb: 300, transcriptRetentionDays: 365, mediaRetentionDays: 30 },
 };
 
 /** Kayıtlı değerler varsayılanlarla birleştirilir; bozuk bölüm varsayılana düşer (şema evrimi migrasyonsuz). */

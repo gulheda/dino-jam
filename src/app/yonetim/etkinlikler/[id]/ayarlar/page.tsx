@@ -5,6 +5,7 @@ import { JuryCriteriaEditor } from "@/components/admin/JuryTotal";
 import { ListEditor } from "@/components/admin/ListEditor";
 import { ActionForm, CheckField, Field, SelectField, SubmitButton, TextAreaField } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
+import { CERTIFICATE_KIND_LABEL, CERTIFICATE_KINDS, CERTIFICATE_TITLE, certificateSentence } from "@/lib/certificates";
 import { requireUser } from "@/server/auth/current";
 import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
@@ -26,6 +27,7 @@ const TABS = [
   ["sertifika", "Sertifika", "FEAT-15 belge koşulu ve imza bloğu. Değişiklik yalnızca bundan sonra tanımlanan belgelere yansır; düzenlenmiş belgenin metni dondurulur."],
   ["form", "Başvuru formu", "SCR-05 başvuru formunun etkinliğe özel alanları."],
   ["gorunurluk", "Vitrin görünürlüğü", "Açılış sayfasında hangi bölümlerin görüneceği. Kapalı bölümün verisi ziyaretçiye hiç gönderilmez. Sonucu Etkinlik → Durum'daki ön izlemeyle gör."],
+  ["depolama", "Depolama", "Kişi başı medya ve takım başı oyun kotası; transkript ve reddedilen medyanın saklama süresi. Süresi dolan veri zamanlayıcıyla silinir."],
   ["okul", "Fakülte ve bölüm", "Başvuru formundaki fakülte/bölüm listesi. Her satır bir fakülte: \"Fakülte: Bölüm, Bölüm\". Bölüm yazmazsan aday bölümünü serbest yazar; liste boşsa fakülte de serbesttir."],
 ] as const;
 
@@ -114,6 +116,15 @@ export default async function SettingsPage({ params, searchParams }: { params: P
             {save}
           </ActionForm>
         )}
+        {tab[0] === "depolama" && (
+          <ActionForm action={updateSettingsAction} hidden={hid("storage")} disabled={readOnly} className="form form--row">
+            {num("mediaQuotaMb", "Kişi başı medya kotası", st.storage.mediaQuotaMb, 10, 5000, "MB")}
+            {num("gameQuotaMb", "Takım başı oyun kotası", st.storage.gameQuotaMb, 10, 5000, "MB, sürümler ve görseller")}
+            {num("transcriptRetentionDays", "Transkript saklama", st.storage.transcriptRetentionDays, 30, 1825, "Gün, jam bitiminden sonra")}
+            {num("mediaRetentionDays", "Reddedilen medya saklama", st.storage.mediaRetentionDays, 1, 365, "Gün, karardan sonra")}
+            {save}
+          </ActionForm>
+        )}
         {tab[0] === "hatirlatma" && (
           <ActionForm action={updateSettingsAction} hidden={hid("reminders")} disabled={readOnly} className="form form--row">
             {num("confirmHours", "Katılım onayı", st.reminders.confirmHours, 0, 168, "Saat önce")}
@@ -144,6 +155,17 @@ export default async function SettingsPage({ params, searchParams }: { params: P
               <Field name="signerName" label="İmzacı" maxLength={80} defaultValue={st.certificates.signerName} help="Belgede imza çizgisinin altında." />
               <Field name="signerTitle" label="Unvan / kurum" maxLength={80} defaultValue={st.certificates.signerTitle} />
             </div>
+            <h3 className="section-title section-title--sm">Belge şablonları</h3>
+            <p className="field__help">Her belge türü için başlık ve gövde metni. Boş bırakılırsa varsayılan metin kullanılır. Yer tutucular: <code>{"{etkinlik}"}</code> etkinlik adı, <code>{"{detay}"}</code> ödül ya da görev. Ad soyad metnin üstünde yazar.</p>
+            {CERTIFICATE_KINDS.map((k) => (
+              <fieldset key={k} className="cert-template">
+                <legend>{CERTIFICATE_KIND_LABEL[k]} <a href={`/yonetim/etkinlikler/${id}/sertifika-onizleme?tur=${k}`} target="_blank" rel="noopener">Ön izle ↗</a></legend>
+                <Field name={`${k}Title`} label="Başlık" required={false} maxLength={60} defaultValue={st.certificates[`${k}Title`]} help={`Varsayılan: ${CERTIFICATE_TITLE[k]}`} />
+                <TextAreaField name={`${k}Text`} label="Gövde metni" required={false} maxLength={400} defaultValue={st.certificates[`${k}Text`]}
+                  help={`Varsayılan: ${certificateSentence(k, "{etkinlik}", "{detay}")}`} />
+              </fieldset>
+            ))}
+            <p className="field__help">Ön izleme kayıtlı ayarları kullanır; değişikliği görmek için önce kaydet.</p>
             {save}
           </ActionForm>
         )}

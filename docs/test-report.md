@@ -1,5 +1,51 @@
 # Test Raporu
 
+## FEAT-27 Belge şablonu, çalışma alanı ve ekip görevleri, depolama kotası ve saklama süresi (2026-12-15)
+
+Ödev metni madde 16, 17 ve 24 (bkz. `docs/odev-uyum-denetimi.md`).
+
+- **Birim testleri** (`tests/unit/operations.test.ts`, 5 test):
+  - Belge şablonu:
+    - bilinmeyen yer tutucu reddediliyor;
+    - şablon metni tanımlama anında belgeye yazılıyor; şablon sonradan değişse de belge değişmiyor;
+    - ön izleme PDF üretiyor ve yalnızca yöneticiye açık.
+  - Çalışma alanı:
+    - katılımcı alan ekleyemiyor; kapasite 0 ve aynı ad reddediliyor; kapasite boş bırakılabiliyor;
+    - dolu alana atama reddediliyor ("Lab 1 dolu");
+    - otomatik yerleştirme boş kapasiteye dağıtıyor ve yer kalmayan takım sayısını dönüyor;
+    - alan silinince takımlar boşa çıkıyor.
+  - Ekip görevi:
+    - katılımcıya atanamıyor; eğitmen görev ekleyemiyor;
+    - son tarih Türkiye saatiyle okunuyor;
+    - durumu yalnızca atanan kişi ya da organizatör değiştiriyor;
+    - "Görevlerim" yalnızca atanan kişiye görünüyor; pano yalnızca yöneticiye açık.
+  - Kota:
+    - 10 MB altı kota reddediliyor;
+    - kişi başı medya kotası dolunca yükleme reddediliyor, başka kişi etkilenmiyor;
+    - takım oyun kotası dolunca görsel yükleme reddediliyor.
+  - Saklama süresi:
+    - süre dolmadan bir şey silinmiyor;
+    - süre dolunca transkript bağlantısı, dosya satırı ve dosyanın kendisi, reddedilen medya siliniyor;
+    - denetim kaydında yalnızca `{transcripts, media}` sayıları var, ad yok;
+    - ikinci çalıştırma bir şey silmiyor.
+- Ayrıca `tests/unit/certificates.test.ts` içinde doğrulama yanıtı alan listesine `body` eklendi; bu metin zaten belgenin üzerinde yazıyor.
+- **Bulunan hata:** boş gönderilen kapasite alanı İngilizce bir doğrulama hatası veriyordu. İsteğe bağlı sayı alanları düzeltildi.
+- **Tarayıcı** (`next start`, demo verisi):
+  - Operasyon sekmesi:
+    - ilk açılışta boş durum gösteriliyor;
+    - alan eklendi, takım yerleştirildi ("1/1"), jüri üyesine görev eklendi;
+    - atanacak kişi listesinde yalnızca ekip var;
+    - depolama kullanımı ve politika kartı görünüyor; `/veri-politikasi` bağlantısı var.
+  - Ayarlar:
+    - `{ad}` yer tutucusu alan hatasıyla reddedildi; geçerli şablon kaydedildi;
+    - ön izleme 200 `application/pdf` döndü; anonim kullanıcıya 401;
+    - depolama sekmesinde 5 MB "En az 10." hatası verdi.
+  - Jüri panelinde "Görevlerim" kartı çıktı; "Sürüyor" düğmesi durumu güncelledi.
+  - Katılımcının takım üssünde "Çalışma alanı: Lab E2E · 2. kat" yazıyor.
+  - `/veri-politikasi` anonim kullanıcıya açık.
+  - Masaüstü ve mobilde (390 px) taşma yok; konsol hatası yok.
+- **Tam takım:** 61 dosya / 310 test geçti. `npm run typecheck` temiz. `next build` başarılı.
+
 ## FEAT-26 Medya görünürlüğü, kişi ve takım etiketleri (2026-12-15)
 
 Ödev metni madde 15 (bkz. `docs/odev-uyum-denetimi.md`).

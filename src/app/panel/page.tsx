@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PanelBar } from "@/components/auth/PanelBar";
 import { TopBar } from "@/components/TopBar";
 import { Dino } from "@/components/ui/Dino";
-import { Alert } from "@/components/ui/Form";
+import { ActionForm, Alert, SubmitButton } from "@/components/ui/Form";
 import { HudCard } from "@/components/ui/HudCard";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -22,6 +22,9 @@ import { nextSession } from "@/server/services/training";
 import { inputsProgress } from "@/server/services/creative";
 import { myCertificates } from "@/server/services/certificates";
 import { playerDashboard } from "@/server/services/player";
+import { myStaffTasks } from "@/server/services/operations";
+import { setStaffTaskStatusAction } from "@/app/actions/operations";
+import { STAFF_TASK_STATUS_BADGE, STAFF_TASK_STATUS_LABEL } from "@/lib/operations";
 import { PlayerHome } from "@/components/player/PlayerHome";
 import { hhmm, dayKey } from "@/lib/training";
 import { GAME_STATUS_LABEL } from "@/lib/games";
@@ -61,6 +64,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
   const jam = mine && active?.eventId ? await getJamState(db, s.actor, active.eventId, now).catch(() => null) : null;
   const support = active?.eventId && can(s.actor, "jam.support", { eventId: active.eventId }) && active.role !== "participant" ? await openTicketCount(db, s.actor, active.eventId) : null;
   const player = active?.role === "participant" && active.eventId ? await playerDashboard(db, s.actor, active.eventId, now) : null;
+  const tasks = active && active.role !== "participant" ? await myStaffTasks(db, s.actor) : [];
   const certs = await myCertificates(db, s.actor);
   const validCerts = certs.filter((c) => !c.revokedAt).length;
   const time = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
@@ -197,6 +201,29 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
             </HudCard>
           )}
           {!player && jamCard}
+          {tasks.length > 0 && (
+            <HudCard title="Görevlerim" badge={<span className="badge badge--cyan">{tasks.filter((t) => t.status !== "done").length} AÇIK</span>}>
+              <ul className="ops-tasks">
+                {tasks.map((t) => (
+                  <li key={t.id} className={`ops-tasks__item${t.status === "done" ? " is-done" : ""}`}>
+                    <div className="ops-ws__head">
+                      <strong>{t.title}</strong>
+                      <span className={`badge ${STAFF_TASK_STATUS_BADGE[t.status]}`}>{STAFF_TASK_STATUS_LABEL[t.status]}</span>
+                    </div>
+                    <p className="field__help">{t.eventName}{t.dueAt && ` · son: ${shortDate(t.dueAt)} ${time(t.dueAt)}`}</p>
+                    {t.note && <p className="ops-tasks__note">{t.note}</p>}
+                    <div className="slot__actions">
+                      {(["todo", "doing", "done"] as const).filter((x) => x !== t.status).map((x) => (
+                        <ActionForm key={x} action={setStaffTaskStatusAction} hidden={{ taskId: t.id, status: x }} className="inline-form">
+                          <SubmitButton variant="secondary" pendingText="…">{STAFF_TASK_STATUS_LABEL[x]}</SubmitButton>
+                        </ActionForm>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </HudCard>
+          )}
           {support !== null && (
             <HudCard title="Jam desteği" badge={support > 0 ? <span className="badge badge--brick">{support} AÇIK</span> : undefined}>
               <p>{support > 0 ? `${support} takım yardım bekliyor.` : "Açık destek talebi yok."}</p>
