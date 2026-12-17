@@ -37,7 +37,7 @@ export function Splash({ title }: { title: string }) {
       detach();
       // 3B açılıştan sonra piksel sahne yeniden kurulur (katmanlar + Dino'nun düşüşü)
       if (invite()) {
-        root.dataset.reveal = "on"; // davetiyeden sonra piksel sahne katman katman kurulur, Dino düşer
+        root.dataset.reveal = "soft"; // kartın penceresi ana ekranla aynı: katmanlar yerinde, yalnızca Dino düşer
         setTimeout(() => { delete root.dataset.reveal; }, 3200);
       }
       root.dataset.intro = "done";
