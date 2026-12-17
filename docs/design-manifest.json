@@ -7,7 +7,7 @@
   "screens": [
     {
       "id": "SCR-01",
-      "title": "Açılış (3B piksel küp logo açılışı, 3B derinlikli piksel diorama (yanıp sönen pencereler, bayrak, ateş böcekleri), yaşayan Dino, kaydırınca gezen Dino, hero HUD, bölüm haritası, geri sayım, etkinlik bilgisi ve kurallar, ekip listesi, görünürlük ayarları, yayın ön izlemesi)",
+      "title": "Açılış (3B davetiye açılışı: neon devre zarf, piksel Dino kilit rozeti, holografik oyuncu kartı; 3B derinlikli piksel diorama (yanıp sönen pencereler, bayrak, ateş böcekleri), yaşayan Dino, kaydırınca gezen Dino, hero HUD, bölüm haritası, geri sayım, etkinlik bilgisi ve kurallar, ekip listesi, görünürlük ayarları, yayın ön izlemesi)",
       "source": "code",
       "route": "/",
       "status": "kodlandı",

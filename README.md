@@ -3,10 +3,17 @@
   <h1>🦖 DINO JAM</h1>
   <p><strong>Balıkesir Üniversitesi Oyun Geliştirme Kampı ve Game Jam Platformu</strong></p>
   <p>Next.js 16 · React 19 · TypeScript · PostgreSQL / PGlite</p>
+  <p><strong>Canlı:</strong> <a href="https://dino-jam.onrender.com">dino-jam.onrender.com</a></p>
   <p><a href="#hızlı-başlangıç">Hızlı başlangıç</a> · <a href="#demo-hesapları">Demo hesapları</a> · <a href="#belgeler">Belgeler</a></p>
 </div>
 
 DINO JAM, öğrencilerin kamp başvurusu yapıp ekipleriyle oyun geliştirebildiği, organizatörlerin ise kabul, eğitim, değerlendirme ve etkinlik operasyonlarını yönetebildiği bir web platformu. Ziyaretçiler piksel kampüs haritasından etkinliği keşfedebilir, yayımlanan oyunları tarayıcıda oynayabilir ve halkın favorisi için oy verebilir.
+
+## Canlı sürüm
+
+**https://dino-jam.onrender.com** adresinde yayında (Render, ücretsiz plan). Giriş için [demo hesaplarından](#demo-hesapları) birini kullanabilirsin.
+
+> Site 15 dakika boşta kalınca uyur; ilk açılış yaklaşık 1 dakika sürebilir. Kurulum ayrıntıları: `docs/deployment.md` bölüm 9.
 
 ## Öne çıkan özellikler
 

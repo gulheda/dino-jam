@@ -28,4 +28,4 @@ Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanın�
 | 17 | Takım ve çalışma alanı tahsisi; organizatörler arası görev dağılımı ve görev durumu | Envanterde yalnızca sorumlu ve konum vardı | FEAT-27 (bitti) |
 | 16 | Etkinlik bazlı belge şablonları | Yalnızca imza bloğu ayarlanabiliyor | FEAT-27 (bitti) |
 | 24 | Depolama kotaları, veri saklama/silme politikası | Dosya başına boyut sınırı var; kişi başı kota ve saklama politikası belgede yok | FEAT-27 (bitti) |
-| 27 | GitHub deposu, branch/merge, sürüm notları, canlı HTTPS adres | Depo yerel; sürüm notları `docs/surum-notlari.md` (2026-12-15); uzak depo ve canlı HTTPS adres yok | Aşama 13 (initial-deployment), kullanıcı onayıyla |
+| 27 | GitHub deposu, branch/merge, sürüm notları, canlı HTTPS adres | Depo: github.com/gulheda/dino-jam; sürüm notları `docs/surum-notlari.md`; canlı adres https://dino-jam.onrender.com | Aşama 13 (bitti, 2026-12-17) |

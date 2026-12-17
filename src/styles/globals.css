@@ -913,7 +913,7 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 .tpl-preview__body, .mail-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 14px; }
 @media (max-width: 900px) { .tpl-layout, .tpl-editor { grid-template-columns: 1fr; } }
 
-/* ── SCR-01 3B açılış: piksel küp logo (LogoIntro) ─── */
+/* ── SCR-01 3B açılış: davetiye (InviteIntro) ─── */
 .intro3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .intro3d__hint { display: none; }
 .splash[data-intro3d="on"] .intro3d { display: block; }
@@ -923,8 +923,6 @@ textarea.field__input { resize: vertical; min-height: 120px; }
 [data-intro="play"][data-intro3d="on"] .parallax, [data-intro="play"][data-intro3d="on"] .layer, [data-intro="play"][data-intro3d="on"] .layer img,
 [data-intro="play"][data-intro3d="on"] .layer .stars { animation: none !important; }
 [data-motion="on"][data-reveal="soft"] .layer--floor { animation: floor-hit 320ms ease-out 1880ms; }
-/* 3B küp başlık gerçek başlığın yerine oturdu: başlık beklemeden görünür, diğer HUD öğeleri sırayla gelir */
-:root[data-motion="on"][data-reveal="soft"] .hero__hud > .hero__title { animation-delay: -2s; }
 
 /* ── SCR-01 hero HUD: yazılar üst ortada, geri sayım ve kısa bilgiler altta; Dino ve kampüs ortada ── */
 .hero__shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
