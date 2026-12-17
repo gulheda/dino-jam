@@ -2,8 +2,8 @@
 
 ## SCR-01 Davetiyeli açılışa dönüş ve canlı adres (2026-12-17)
 
-- Açılış yeniden neon devre zarflı davetiye ve holografik oyuncu kartı (`InviteIntro`); piksel küp logo açılışı kaldırıldı. Tek açılış oynar; ana sayfa her yüklendiğinde bir kez, site içi gezinmede tekrar etmez.
-- Tarayıcı (`next start`, 1440×900): zarf açılıyor, kart öne geliyor, yaklaşık 9 saniyede ana ekrana geçiyor; gezinip dönünce tekrar oynamıyor; konsol hatası yok.
+- Açılış yeniden mum mühürlü zarf ve varaklı davetiye kartı (`InviteIntro`, `219861a` sürümü); açılınca piksel sahne katman katman kurulur. Neon zarf ve piksel küp logo açılışları kaldırıldı. Tek açılış oynar; ana sayfa her yüklendiğinde bir kez, site içi gezinmede tekrar etmez.
+- Tarayıcı (`next start`, 1440×900): mühür kırılıp zarf açılıyor, kart öne geliyor, yaklaşık 9 saniyede ana ekrana geçiyor; gezinip dönünce tekrar oynamıyor; konsol hatası yok.
 - Canlı: https://dino-jam.onrender.com, `/api/health` 200.
 
 ## FEAT-27 Belge şablonu, çalışma alanı ve ekip görevleri, depolama kotası ve saklama süresi (2026-12-15)
