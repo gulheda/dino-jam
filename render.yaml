@@ -1,0 +1,38 @@
+# Render Blueprint (aşama 13, ücretsiz plan). Render panelinde: New → Blueprint → bu depo.
+# Ücretsiz web servisinin diski kalıcı değildir: dosyalar Postgres'te tutulur (FILE_STORE=db).
+# Ayrıntı ve sınırlılıklar: docs/deployment.md bölüm 9.
+databases:
+  - name: dinojam-db
+    plan: free
+    region: frankfurt
+    databaseName: dinojam
+    user: dinojam
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: dino-jam
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    # Migrasyonlar açılışta uygulanır; demo verisi idempotenttir (var olanı atlar).
+    startCommand: npm run db:demo -- --yes && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dinojam-db
+          property: connectionString
+      - key: FILE_STORE
+        value: db
+      - key: ALLOW_DEMO
+        value: "1"
+      # APP_ORIGIN boşsa Render'ın verdiği adres (RENDER_EXTERNAL_URL) kullanılır.
+      # Ayrı oyun alan adı (PLAY_ORIGIN) ücretsiz planda yok: oyunlar aynı origin'den CSP sandbox ile sunulur.

@@ -12,7 +12,7 @@ Son güncelleme: 2026-12-15
 | 6 | İskelet | project-scaffolding | bitti (2026-12-08) | FEAT-00: Next.js + Drizzle/PGlite, tokenlar, SCR-01, CI |
 | 7–11 | Özellik döngüsü | detailed-design → ui-design → feature-implementation → acceptance-verification | FEAT-01–12 bitti (2026-12-10); P1 tamam; P2 tamam: FEAT-12–19 bitti (FEAT-19 2026-12-13); P3: FEAT-20 Medya ve sosyal, FEAT-21 Sponsor, bütçe, envanter bitti (2026-12-13); FEAT-22 canlıya alma hazırlığı bitti (2026-12-13; canlı adres aşama 13'te). 2026-12-14 ödev metni denetimi (`docs/odev-uyum-denetimi.md`) yeni eksikler buldu: FEAT-23 başvuru uyumu ve FEAT-24 etkinlik bilgisi/profil ve FEAT-25 oyun kaydı ayrıntıları ve FEAT-26 medya görünürlüğü/etiketleri ve FEAT-27 belge şablonu, çalışma alanı/görev, depolama kotası ve saklama bitti (2026-12-15); ödev denetimindeki tüm maddeler kapandı | docs/features/ |
 | 12 | Tutarlılık | pipeline-verify | bitti (2026-12-15) | Durum panosu; docs/er-diagram.md, docs/auth-matrix.md, docs/api.md, docs/threat-model.md, docs/surum-notlari.md |
-| 13 | Canlıya alma | initial-deployment | sırada: barındırma seçimi ve kullanıcı onayı bekleniyor | — |
+| 13 | Canlıya alma | initial-deployment | sürüyor (2026-12-17): Render ücretsiz plan seçildi; `render.yaml` ve veritabanı dosya deposu hazır, üretim ayarlarıyla Postgres protokolünde denendi; Render panelinde Blueprint bağlantısı kullanıcıda | render.yaml, docs/deployment.md bölüm 9 |
 
 ## Durum panosu
 
@@ -48,6 +48,6 @@ Son güncelleme: 2026-12-15
 | Tasarım dokümanı ve superdesign dosyaları | tasarım dokümanı var; superdesign oturumu yapılmadı, ekranlar `source: code` |
 
 Eksikler:
-- canlı ortam ve uzak GitHub deposu (aşama 13, barındırma seçimi ve onay gerekli);
+- canlı adres: Render panelinde Blueprint'in bağlanması (aşama 13); uzak depo `gulheda/dino-jam` hazır;
 - AT-02 ve AT-24'ün Postgres'te tekrarı;
 - superdesign varyant oturumu (isteğe bağlı).

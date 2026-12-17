@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  customType,
   type AnyPgColumn, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
@@ -876,5 +877,15 @@ export const auditLogs = pgTable("audit_logs", {
   entity: text("entity").notNull(),
   entityId: text("entity_id"),
   data: jsonb("data"),
+  createdAt: createdAt(),
+});
+
+// ── Dosya içerikleri (FILE_STORE=db) ──────────────────────
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({ dataType: () => "bytea" });
+
+/** Kalıcı diski olmayan barındırmada (Render ücretsiz) dosyalar Postgres'te tutulur. Anahtarlar sunucuda üretilir. */
+export const blobs = pgTable("blobs", {
+  key: text("key").primaryKey(),
+  bytes: bytea("bytes").notNull(),
   createdAt: createdAt(),
 });

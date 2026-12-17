@@ -1,4 +1,5 @@
 import type { Db } from "./db/client";
+import { appOriginEnv } from "@/lib/app-origin";
 import { resolvePlayAsset } from "./services/games";
 import type { BlobStore } from "./storage";
 
@@ -9,7 +10,7 @@ export type PlayEnv = { playOrigin: string; appOrigin: string };
  * yerelde ana site localhost iken 127.0.0.1 kullanılır: farklı origin, çerez paylaşılmaz.
  */
 export function playEnv(): PlayEnv {
-  return { playOrigin: (process.env.PLAY_ORIGIN ?? "").replace(/\/$/, ""), appOrigin: (process.env.APP_ORIGIN ?? "").replace(/\/$/, "") };
+  return { playOrigin: (process.env.PLAY_ORIGIN ?? "").replace(/\/$/, ""), appOrigin: appOriginEnv() };
 }
 
 export function playUrl(env: PlayEnv, key: string, entry: string) {

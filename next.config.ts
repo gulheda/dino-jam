@@ -7,7 +7,7 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // HTTPS canlı ortamda tarayıcı bundan sonra yalnızca HTTPS kullanır (NFR-OPS.2); http'de tarayıcılar yok sayar.
-  ...(process.env.APP_ORIGIN?.startsWith("https://") ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
+  ...((process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL || "").startsWith("https://") ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
 ];
 
 const config: NextConfig = {

@@ -16,6 +16,7 @@ FEAT-22 kapsamında yazıldı. Bu belge NFR-OPS.1, NFR-OPS.2, NFR-SEC.5 ve NFR-P
 | `DATABASE_URL` | canlıda evet | PostgreSQL bağlantısı. Boşsa PGlite kullanılır (`PGLITE_DATA_DIR`). |
 | `APP_ORIGIN` | canlıda evet | Örn. `https://dinojam.example`. QR ve sertifika adresleri bununla üretilir. `https://` ile başlarsa HSTS ve `upgrade-insecure-requests` açılır. |
 | `PLAY_ORIGIN` | canlıda evet | Örn. `https://play.dinojam.example`. Oyun dosyaları yalnızca bu alan adından sunulur. CSP `frame-src` buna izin verir. |
+| `FILE_STORE` | hayır | `db` ise dosyalar Postgres'te (`blobs`) tutulur; kalıcı diski olmayan barındırma için (bölüm 9). |
 | `FILES_DIR` | evet | Transkript, materyal, oyun ve medya dosyaları. Web'den doğrudan sunulmaz; kalıcı diskte olmalı. |
 | `JOB_TICKER` / `JOB_TICKER_MS` | hayır | Dakikalık iş saati (e-posta kuyruğu, hatırlatmalar). Tek örnekte açık bırakılır. |
 | `ALLOW_DEMO` | hayır | `1` ise `npm run db:demo` üretimde de çalışır (yalnızca tanıtım kurulumu). |
@@ -97,7 +98,7 @@ Diğer önlemler:
 
 ## 8. Bilinen sınırlılıklar
 
-- **Canlı ortam:** henüz kurulmadı. HTTPS, ayrı oyun alan adı (`PLAY_ORIGIN`) ve zamanlanmış yedek canlıya alma aşamasında doğrulanacak.
+- **Canlı ortam:** Render ücretsiz planına göre hazırlandı (bölüm 9). Ayrı oyun alan adı ve zamanlanmış yedek ücretsiz planda yok.
 - **Testlerin veritabanı:** testler bellek içi PGlite'ta koşuyor. Kontenjan kilidi (AT-02) ve eş zamanlı halk oyu (AT-24) gerçek Postgres'te yeniden koşulmalı.
 - **E-posta:** geliştirmede e-postalar konsola yazılır. Üretimde SMTP sağlayıcısı ile SPF/DKIM gerekir.
 - **GitHub puanlaması:** GitHub API'sinin anonim hız sınırına bağlıdır. Belirteç verilmezse yenileme işleri kuyrukta bekler.
@@ -106,3 +107,31 @@ Diğer önlemler:
 - **Yedekler:** kişisel veri içerir. Şifreli diskte ve erişimi kısıtlı tutulmalıdır.
 - **Tasarım:** çapa ekranların superdesign varyant oturumu yapılmadı; ekranlar doğrudan kodda tasarlandı.
 - **Hata sayfaları:** kök `loading.tsx` akış başlattığı için bulunamayan sayfalar 404 içeriğiyle ama HTTP 200 koduyla döner. Erişim engeli etkilenmez: içerik gösterilmez.
+
+## 9. Render'a kurulum (ücretsiz plan)
+
+Depodaki `render.yaml` bir Render Blueprint'tir. Şunları kurar:
+- **`dinojam-db`:** ücretsiz PostgreSQL 16, Frankfurt.
+- **`dino-jam`:** ücretsiz Node web servisi, Frankfurt.
+  - `main` dalına her push'ta yeniden yayımlanır.
+  - Sağlık denetimi: `/api/health`.
+
+**Adımlar**
+1. https://dashboard.render.com adresinde GitHub hesabıyla giriş yapın.
+2. **New → Blueprint** seçin ve `gulheda/dino-jam` deposunu seçin.
+3. **Apply** deyin. İlk derleme birkaç dakika sürer.
+4. Adres `https://dino-jam.onrender.com` biçimindedir. Ad doluysa Render sona bir ek koyar.
+   - `APP_ORIGIN` boş bırakılabilir: uygulama Render'ın verdiği `RENDER_EXTERNAL_URL` adresini kullanır (QR, sertifika bağlantısı, HSTS).
+   - Kendi alan adınızı bağlarsanız `APP_ORIGIN` değerini o adrese ayarlayın.
+
+**Açılışta ne olur**
+- `npm run db:demo -- --yes` çalışır (`ALLOW_DEMO=1`): migrasyonları uygular, demo hesapları ve 3 örnek etkinliği ekler. Var olanı atlar.
+- Ardından `npm start` çalışır.
+- Demo hesapları ve parolası bölüm 4'te.
+
+**Ücretsiz planın farkları**
+- **Dosyalar:** ücretsiz web servisinin diski kalıcı değildir. `FILE_STORE=db` ile transkript, medya, oyun ve materyal dosyaları Postgres'teki `blobs` tablosunda tutulur (migrasyon 0023, `dbStore`). Ücretli planda kalıcı disk eklenirse bu ayar kaldırılıp `FILES_DIR` diske yöneltilebilir.
+- **Uyku:** servis 15 dakika boşta kalınca uyur; sonraki ilk istek yaklaşık 1 dakika sürer. Uyurken arka plan işleri (hatırlatma, saklama silmesi) çalışmaz.
+- **Veritabanı süresi:** ücretsiz Postgres 30 gün sonra sona erer ve 1 GB ile sınırlıdır. Kalıcı kullanım için ücretli plana geçilmeli; geçmeden önce `npm run backup` ile yedek alınmalı.
+- **Oyun origin'i:** ayrı oyun alan adı (`PLAY_ORIGIN`) yoktur. Oyunlar aynı alan adından, `sandbox allow-scripts` CSP'siyle (`allow-same-origin` olmadan) opak bir origin'de çalışır; ana sitenin çerezlerine ve depolamasına erişemez. Tam ayrım için ikinci bir alan adı bağlanıp `PLAY_ORIGIN` ayarlanmalı.
+- **E-posta:** SMTP adaptörü yok. E-postalar kuyrukta bekler, gönderilmez. Demo hesaplar etkin geldiği için giriş için e-posta gerekmez.

@@ -1,5 +1,8 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { eq } from "drizzle-orm";
+import type { Db } from "../db/client";
+import { blobs } from "../db/schema";
 
 /** Dosya deposu (ADR-0005). Anahtarlar sunucuda üretilir; kullanıcı girdisi içermez. */
 export interface BlobStore {
@@ -40,8 +43,32 @@ export function localStore(root: string): BlobStore {
   };
 }
 
+/**
+ * Veritabanı deposu: kalıcı diski olmayan barındırma için (FILE_STORE=db). İçerik `blobs` tablosunda;
+ * yerel depodaki gibi aynı anahtara ikinci yazım reddedilir.
+ */
+export function dbStore(getDb: () => Promise<Db>): BlobStore {
+  return {
+    async put(key, bytes) {
+      assertKey(key);
+      await (await getDb()).insert(blobs).values({ key, bytes });
+    },
+    async get(key) {
+      assertKey(key);
+      const [r] = await (await getDb()).select({ bytes: blobs.bytes }).from(blobs).where(eq(blobs.key, key));
+      return r ? new Uint8Array(r.bytes) : null;
+    },
+    async delete(key) {
+      assertKey(key);
+      await (await getDb()).delete(blobs).where(eq(blobs.key, key));
+    },
+  };
+}
+
 const g = globalThis as unknown as { __dinoStore?: BlobStore };
 export function getStore(): BlobStore {
-  g.__dinoStore ??= localStore(process.env.FILES_DIR ?? path.join(process.cwd(), ".data", "files"));
+  g.__dinoStore ??= process.env.FILE_STORE === "db"
+    ? dbStore(async () => (await import("../db/client")).getDb())
+    : localStore(process.env.FILES_DIR ?? path.join(process.cwd(), ".data", "files"));
   return g.__dinoStore;
 }

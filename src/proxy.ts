@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { appOriginEnv } from "@/lib/app-origin";
 import { buildCsp } from "@/lib/csp";
 
 /** Her sayfa isteğine yeni nonce + CSP (NFR-SEC.5). API ve oyun dosyaları kendi başlıklarını verir. */
@@ -8,7 +9,7 @@ export function proxy(request: NextRequest) {
     nonce,
     dev: process.env.NODE_ENV === "development",
     playOrigin: process.env.PLAY_ORIGIN,
-    https: (process.env.APP_ORIGIN ?? "").startsWith("https://"),
+    https: appOriginEnv().startsWith("https://"),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
