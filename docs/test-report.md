@@ -1,5 +1,12 @@
 # Test Raporu
 
+## Canlı ortamda rol kontrolü (2026-12-26)
+
+- https://dino-jam.onrender.com üzerinde beş demo hesabın (katılımcı, eğitmen, jüri, organizatör, admin) hepsiyle giriş yapıldı; her panel ve panelden açılan tüm sayfalar gezildi. Yalnızca okuma yapıldı, form gönderilmedi.
+- Organizatör: 2027 etkinliğinin 18 yönetim sekmesi ve 11 ayar sekmesi. Admin: kullanıcılar, raporlar ve üç etkinliğin (yayında, taslak, arşiv) 18'er sekmesi, toplam 57 sayfa.
+- Sonuç: hata sayfası, 404, kırık görsel ve konsol hatası yok.
+- Düzeltilen: giriş yapılmışken üst menüde "Giriş" görünüyordu; artık "Panel" görünüyor.
+
 ## SCR-01 Davetiyeli açılışa dönüş ve canlı adres (2026-12-17)
 
 - Açılış yeniden mum mühürlü zarf ve varaklı davetiye kartı (`InviteIntro`, `219861a` sürümü); açılınca piksel sahne katman katman kurulur. Neon zarf ve piksel küp logo açılışları kaldırıldı. Tek açılış oynar; ana sayfa her yüklendiğinde bir kez, site içi gezinmede tekrar etmez.
