@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { DINO_BODY, DINO_LEGS } from "../ui/Dino";
 
-/** Toplam süre (ms): rozet kırılır → kapak açılır → kart yükselir → kamera kartın penceresine dalar. */
-export const INVITE_MS = 7450;
+/** Toplam süre (ms): mühür çatlar → kapak açılır → kart yükselir → kamera kartın içine dalar. */
+export const INVITE_MS = 7200;
 
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const easeOut = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3);
@@ -23,6 +23,31 @@ function rng(seed: number) {
   };
 }
 
+/** Kâğıt / keten lifi: açık-koyu gri gürültü; renk malzemeden gelir (map ile çarpılır). */
+function fiberCanvas(size: number, seed: number, strands: number, base = 228) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  const r = rng(seed);
+  const img = g.createImageData(size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = base + (r() - 0.5) * 22;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  for (let i = 0; i < strands; i++) {
+    const x = r() * size, y = r() * size, a = r() * Math.PI, l = 6 + r() * 26;
+    g.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.14)";
+    g.lineWidth = 0.6 + r();
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+    g.stroke();
+  }
+  return c;
+}
+
 /** Dino sprite satırları (gövde + ayakta bacaklar), piksel kutusu olarak. */
 const DINO_ROWS = [...DINO_BODY, ...DINO_LEGS.stand];
 function drawDino(g: CanvasRenderingContext2D, x: number, y: number, px: number, color: string, eye: string | null) {
@@ -36,179 +61,109 @@ function drawDino(g: CanvasRenderingContext2D, x: number, y: number, px: number,
   });
 }
 
-/** Kesik köşeli dikdörtgen yolu (HUD kartları gibi). */
-function chamfer(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, c: number) {
-  g.beginPath();
-  g.moveTo(x + c, y); g.lineTo(x + w - c, y); g.lineTo(x + w, y + c); g.lineTo(x + w, y + h - c);
-  g.lineTo(x + w - c, y + h); g.lineTo(x + c, y + h); g.lineTo(x, y + h - c); g.lineTo(x, y + c); g.closePath();
-}
-
-type Tok = (k: string) => string;
-type Font = (k: string) => string;
+type Palette = { ink: string; paper: string; gold: string; muted: string; display: string; hud: string; body: string };
 
 /**
- * Ana ekranın ilk görüntüsünü (gökyüzü + piksel katmanlar) bir tuvale çizer: katmanların ekrandaki
- * gerçek konumları okunur, böylece kartın penceresi ana ekranla birebir aynı olur ve geçiş fark edilmez.
+ * Davetiye kartı. mode "color": renkli yüz; "metal": varak (altın) maskesi, beyaz = metal.
+ * 3:2 oranlı; tüm ölçüler W'ye göre.
  */
-function drawHeroShot(tok: Tok, w: number, h: number) {
-  const scale = 1600 / w;
-  const c = document.createElement("canvas");
-  c.width = Math.round(w * scale); c.height = Math.round(h * scale);
-  const g = c.getContext("2d")!;
-  g.imageSmoothingEnabled = false;
-  g.fillStyle = tok("bg-night");
-  g.fillRect(0, 0, c.width, c.height);
-  const box = (el: Element | null) => { const r = el?.getBoundingClientRect(); return r ? { x: r.left * scale, y: r.top * scale, w: r.width * scale, h: r.height * scale } : null; };
-  const sky = box(document.querySelector(".hero .layer--sky"));
-  if (sky) {
-    const grd = g.createLinearGradient(0, sky.y, 0, sky.y + sky.h);
-    grd.addColorStop(0, tok("bg-night")); grd.addColorStop(0.6, tok("bg-sky")); grd.addColorStop(1, tok("bg-sky-light"));
-    g.fillStyle = grd;
-    g.fillRect(sky.x, sky.y, sky.w, sky.h);
+function drawCard(g: CanvasRenderingContext2D, W: number, H: number, p: Palette, title: string, mode: "color" | "metal") {
+  const metal = mode === "metal";
+  const gold = metal ? "#fff" : p.gold;
+  if (metal) {
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, W, H);
+  } else {
+    // Kâğıt lifi × kâğıt rengi
+    g.drawImage(fiberCanvas(512, 7, 1400, 236), 0, 0, W, H);
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = p.paper;
+    g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = "source-over";
   }
-  for (const img of document.querySelectorAll<HTMLImageElement>(".hero .layer--back img, .hero .layer--front img, .hero .layer--floor img")) {
-    const b = box(img);
-    if (!b || !img.complete || !img.naturalWidth) continue;
-    // CSS: object-fit: cover; object-position: center bottom → kaynaktan aynı kırpmayı al
-    const nw = img.naturalWidth, nh = img.naturalHeight;
-    const k = Math.max(b.w / nw, b.h / nh);
-    const sw = b.w / k, sh = b.h / k;
-    g.drawImage(img, (nw - sw) / 2, nh - sh, sw, sh, b.x, b.y, b.w, b.h);
+
+  // Çift çerçeve + köşe pikselleri
+  const m = W * 0.04;
+  g.strokeStyle = gold;
+  g.lineWidth = W * 0.004;
+  g.strokeRect(m, m, W - 2 * m, H - 2 * m);
+  g.lineWidth = W * 0.0016;
+  g.strokeRect(m * 1.45, m * 1.45, W - 2.9 * m, H - 2.9 * m);
+  g.fillStyle = gold;
+  const q = W * 0.012;
+  for (const [cx, cy] of [[m, m], [W - m, m], [m, H - m], [W - m, H - m]] as const) {
+    g.fillRect(cx - q, cy - q, q * 2, q * 2);
+    g.fillRect(cx - q * 2.2, cy - q * 0.4, q * 4.4, q * 0.8);
+    g.fillRect(cx - q * 0.4, cy - q * 2.2, q * 0.8, q * 4.4);
   }
-  return c;
+
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  const cx = W / 2;
+
+  // Üst: Dino (varak)
+  const px = W * 0.0062;
+  drawDino(g, cx - 12 * px, H * 0.12, px, gold, metal ? null : p.paper);
+
+  g.fillStyle = metal ? "#000" : p.muted;
+  g.font = `${Math.round(W * 0.017)}px ${p.hud}`;
+  g.fillText("BALIKESİR ÜNİVERSİTESİ  ·  DAVETLİSİN", cx, H * 0.43);
+
+  // Başlık (varak)
+  g.fillStyle = gold;
+  let size = W * 0.1;
+  g.font = `700 ${Math.round(size)}px ${p.display}`;
+  while (g.measureText(title).width > W * 0.78 && size > 20) { size *= 0.92; g.font = `700 ${Math.round(size)}px ${p.display}`; }
+  g.fillText(title, cx, H * 0.6);
+
+  g.fillStyle = metal ? "#000" : p.ink;
+  g.font = `${Math.round(W * 0.024)}px ${p.body}`;
+  g.fillText("Oyun Geliştirme Kampı ve Game Jam", cx, H * 0.69);
+
+  // Ayraç
+  g.fillStyle = gold;
+  g.fillRect(cx - W * 0.12, H * 0.745, W * 0.24, W * 0.002);
+  g.fillRect(cx - q * 0.5, H * 0.745 - q * 0.5 + W * 0.001, q, q);
+
+  g.fillStyle = metal ? "#000" : p.ink;
+  g.font = `${Math.round(W * 0.016)}px ${p.hud}`;
+  g.fillText("KAMPÜSE GİRMEK İÇİN  ▶  PRESS START", cx, H * 0.83);
 }
 
-/** Kartın yüzü. mode "color": renkli; "glow": yalnızca neon öğeler (emissiveMap). Pencere boş bırakılır. */
-function drawCardFace(g: CanvasRenderingContext2D, W: number, H: number, win: { x: number; y: number; w: number; h: number }, tok: Tok, font: Font, title: string, mode: "color" | "glow") {
-  const glow = mode === "glow";
-  const u = W / 100; // ölçü birimi
-  g.fillStyle = glow ? "#000" : tok("bg-night");
-  g.fillRect(0, 0, W, H);
-  if (!glow) {
-    // ince piksel ızgara
-    g.fillStyle = tok("line");
-    g.globalAlpha = 0.35;
-    for (let x = 0; x < W; x += u * 2) g.fillRect(x, 0, 1, H);
-    for (let y = 0; y < H; y += u * 2) g.fillRect(0, y, W, 1);
-    g.globalAlpha = 1;
-  }
-  // Çerçeve: kesik köşe, neon
-  g.lineWidth = u * 0.55;
-  g.strokeStyle = tok("accent-cyan");
-  chamfer(g, u * 1.6, u * 1.6, W - u * 3.2, H - u * 3.2, u * 3);
-  g.stroke();
-  g.lineWidth = u * 0.18;
-  g.strokeStyle = glow ? tok("accent-cyan") : tok("line");
-  chamfer(g, u * 2.6, u * 2.6, W - u * 5.2, H - u * 5.2, u * 2.4);
-  g.stroke();
-
-  // Üst şerit: Dino + başlık + kart türü
-  const top = win.y;
-  const px = u * 0.28;
-  if (!glow) drawDino(g, u * 4.2, top * 0.5 - 12 * px, px, tok("mascot-white"), tok("mascot-ink"));
-  else drawDino(g, u * 4.2, top * 0.5 - 12 * px, px, tok("accent-glow"), "#000");
-  g.textBaseline = "middle";
-  g.textAlign = "left";
-  g.fillStyle = glow ? "#000" : tok("mascot-white");
-  let size = u * 5;
-  g.font = `700 ${size}px ${font("display")}`;
-  while (g.measureText(title).width > W * 0.52 && size > 10) { size *= 0.92; g.font = `700 ${size}px ${font("display")}`; }
-  g.fillText(title, u * 12.5, top * 0.5);
-  g.textAlign = "right";
-  g.font = `${u * 1.7}px ${font("hud")}`;
-  g.fillStyle = tok("accent-neon");
-  g.fillText("OYUNCU GİRİŞ KARTI", W - u * 5, top * 0.5 - u * 1.3);
-  g.fillStyle = glow ? "#000" : tok("text-muted");
-  g.fillText("SEZON 2027 · DAVETLİSİN", W - u * 5, top * 0.5 + u * 1.5);
-
-  // Pencere çerçevesi + köşe parantezleri
-  g.lineWidth = u * 0.3;
-  g.strokeStyle = tok("accent-cyan");
-  g.strokeRect(win.x - u * 0.4, win.y - u * 0.4, win.w + u * 0.8, win.h + u * 0.8);
-  g.fillStyle = tok("accent-neon");
-  const k = u * 2.2, t2 = u * 0.5;
-  for (const [cx, cy, sx, sy] of [[win.x, win.y, 1, 1], [win.x + win.w, win.y, -1, 1], [win.x, win.y + win.h, 1, -1], [win.x + win.w, win.y + win.h, -1, -1]] as const) {
-    const ox = cx - sx * u * 1.1, oy = cy - sy * u * 1.1;
-    g.fillRect(sx > 0 ? ox : ox - k, sy > 0 ? oy : oy - t2, k, t2);
-    g.fillRect(sx > 0 ? ox : ox - t2, sy > 0 ? oy : oy - k, t2, k);
-  }
-
-  // Alt şerit: açıklama + numara + barkod + PRESS START
-  const by = win.y + win.h + (H - win.y - win.h) / 2;
-  g.textAlign = "left";
-  g.font = `${u * 1.5}px ${font("hud")}`;
-  g.fillStyle = glow ? "#000" : tok("text-muted");
-  g.fillText("BAÜN · OYUN GELİŞTİRME KAMPI + GAME JAM", u * 5, by - u * 1.3);
-  g.fillStyle = glow ? "#000" : tok("accent-cyan");
-  g.font = `${u * 1.5}px ${font("hud")}`;
-  g.fillText("NO. DJ27-0001", u * 5, by + u * 1.5);
-  // barkod
-  const r = rng(27);
-  g.fillStyle = glow ? "#000" : tok("mascot-white");
-  for (let x = W * 0.42; x < W * 0.62; x += u * 0.5) if (r() > 0.35) g.fillRect(x, by - u * 1.8, u * (r() > 0.7 ? 0.45 : 0.22), u * 3.6);
-  g.textAlign = "right";
-  g.font = `${u * 2.3}px ${font("hud")}`;
-  g.fillStyle = tok("accent-neon");
-  g.fillText("▶ PRESS START", W - u * 5, by);
-}
-
-/** Kilit rozeti: sekizgen halka + Dino. Siyah zemin, neon çizgiler (emissiveMap). */
-function badgeCanvas(neon: string, white: string) {
+/** Mum mühür kabartması: halka + Dino silueti. Beyaz = yüksek (bumpMap). */
+function sealBumpCanvas() {
   const S = 512;
   const c = document.createElement("canvas");
   c.width = c.height = S;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#000";
+  g.fillStyle = "#777";
   g.fillRect(0, 0, S, S);
-  g.strokeStyle = neon;
-  g.lineWidth = S * 0.022;
-  g.beginPath();
-  for (let i = 0; i <= 8; i++) { const a = Math.PI / 8 + (i / 8) * Math.PI * 2; const x = S / 2 + Math.cos(a) * S * 0.34, y = S / 2 + Math.sin(a) * S * 0.34; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-  g.stroke();
-  g.fillStyle = neon;
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; g.fillRect(S / 2 + Math.cos(a) * S * 0.27 - 5, S / 2 + Math.sin(a) * S * 0.27 - 5, 10, 10); }
-  const px = S * 0.017;
-  drawDino(g, S / 2 - 12 * px, S / 2 - 13 * px, px, white, "#000");
-  return c;
-}
-
-/** Zarf yüzeyi: piksel ızgara + devre izleri. mode "glow": yalnızca izler (emissiveMap). */
-function circuitCanvas(line: string, neon: string, mode: "color" | "glow") {
-  const S = 512;
-  const c = document.createElement("canvas");
-  c.width = c.height = S;
-  const g = c.getContext("2d")!;
-  const glow = mode === "glow";
-  g.fillStyle = glow ? "#000" : "#fff";
-  g.fillRect(0, 0, S, S);
-  if (!glow) {
-    g.fillStyle = line;
-    g.globalAlpha = 0.5;
-    for (let i = 0; i < S; i += 16) { g.fillRect(i, 0, 1, S); g.fillRect(0, i, S, 1); }
-    g.globalAlpha = 1;
+  const r = rng(11);
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${r() > 0.5 ? "255,255,255" : "0,0,0"},0.05)`; g.fillRect(r() * S, r() * S, 3, 3); }
+  // Ezilmiş merkez çukuru
+  const grd = g.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S * 0.36);
+  grd.addColorStop(0, "#4a4a4a");
+  grd.addColorStop(0.9, "#555");
+  grd.addColorStop(1, "#888");
+  g.fillStyle = grd;
+  g.beginPath(); g.arc(S / 2, S / 2, S * 0.36, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#d8d8d8"; g.lineWidth = S * 0.018;
+  g.beginPath(); g.arc(S / 2, S / 2, S * 0.33, 0, Math.PI * 2); g.stroke();
+  // Halkadaki noktalar
+  g.fillStyle = "#cfcfcf";
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    g.fillRect(S / 2 + Math.cos(a) * S * 0.3 - 4, S / 2 + Math.sin(a) * S * 0.3 - 4, 8, 8);
   }
-  const r = rng(41);
-  g.strokeStyle = neon;
-  g.fillStyle = neon;
-  g.lineWidth = 3;
-  for (let k = 0; k < 14; k++) {
-    let x = Math.round(r() * 32) * 16, y = Math.round(r() * 32) * 16;
-    g.beginPath(); g.moveTo(x, y);
-    for (let n = 0; n < 4; n++) {
-      if (r() > 0.5) x += (r() > 0.5 ? 1 : -1) * (2 + Math.floor(r() * 5)) * 16; else y += (r() > 0.5 ? 1 : -1) * (2 + Math.floor(r() * 5)) * 16;
-      g.lineTo(x, y);
-    }
-    g.stroke();
-    g.fillRect(x - 6, y - 6, 12, 12);
-  }
+  const px = S * 0.019;
+  drawDino(g, S / 2 - 12 * px, S / 2 - 14 * px, px, "#f2f2f2", "#555");
   return c;
 }
 
 /**
- * SCR-01 3B davet açılışı (Three.js), oyun dünyasının diliyle: ızgaralı oyun masasında devre desenli
- * neon zarf, piksel Dino kilit rozeti kırılır, kapak açılır, içinden holografik oyuncu kartı yükselir.
- * Kartın penceresinde ana ekranın ilk görüntüsü birebir çizilidir; kamera pencereye dalar ve
- * pencere ekranı doldurduğunda gerçek ana ekrana fark edilmeden geçilir. Renkler CSS tokenlarından okunur.
+ * SCR-01 3B davetiye açılışı (Three.js). Masadaki lacivert zarfın Dino damgalı mum mührü çatlar,
+ * kapak açılır, varak yaldızlı kart yükselir, kameraya döner; kamera kartın içine dalar ve
+ * kampüs dünyasına (World3D) geçilir. Renkler CSS tokenlarından okunur.
  * WebGL yoksa hiçbir şey yapmaz: Splash'in piksel açılışı oynar.
  */
 export function InviteIntro({ title, onDone }: { title: string; onDone: () => void }) {
@@ -224,13 +179,7 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
     let disposed = false;
     let cleanup = () => {};
 
-    const imgs = [...document.querySelectorAll<HTMLImageElement>(".hero .layer img")];
-    Promise.all([
-      import("three"),
-      import("three/examples/jsm/environments/RoomEnvironment.js"),
-      document.fonts?.ready,
-      ...imgs.map((i) => i.decode().catch(() => undefined)),
-    ]).then(([THREE, { RoomEnvironment }]) => {
+    Promise.all([import("three"), import("three/examples/jsm/environments/RoomEnvironment.js"), document.fonts?.ready]).then(([THREE, { RoomEnvironment }]) => {
       if (disposed || root.dataset.intro !== "play") return;
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
@@ -238,9 +187,6 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       } catch {
         return; // WebGL yok: piksel açılış kalır
       }
-      // Ana ekranın katman animasyonları dursun ki pencereye çizilen görüntü son hâliyle aynı olsun
-      root.dataset.intro3d = "on";
-      splash?.setAttribute("data-intro3d", "on");
       const lowPower = (navigator.hardwareConcurrency ?? 8) <= 4 || matchMedia("(max-width: 700px)").matches;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, lowPower ? 1.5 : 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -250,8 +196,8 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
       const cs = getComputedStyle(canvas);
-      const tok: Tok = (k: string) => cs.getPropertyValue(`--color-${k}`).trim() || "#888";
-      const font: Font = (k: string) => cs.getPropertyValue(`--font-${k}`).trim() || "monospace";
+      const tok = (k: string) => cs.getPropertyValue(`--color-${k}`).trim() || "#888";
+      const font = (k: string) => cs.getPropertyValue(`--font-${k}`).trim() || "monospace";
       const col = (k: string) => new THREE.Color(tok(k));
       const aniso = renderer.capabilities.getMaxAnisotropy();
       const disposables: { dispose(): void }[] = [];
@@ -274,30 +220,18 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
 
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 300);
 
-      // ── Masa: koyu oyun matı (ızgara) ───────────────────
-      const matC = document.createElement("canvas");
-      matC.width = matC.height = 512;
-      {
-        const g = matC.getContext("2d")!;
-        g.fillStyle = tok("bg-night"); g.fillRect(0, 0, 512, 512);
-        g.fillStyle = tok("bg-sky");
-        for (let i = 0; i <= 512; i += 32) { g.fillRect(i, 0, 2, 512); g.fillRect(0, i, 512, 2); }
-        g.fillStyle = tok("bg-sky-light");
-        for (let i = 0; i <= 512; i += 128) { g.fillRect(i, 0, 3, 512); g.fillRect(0, i, 512, 3); }
-      }
-      const table = new THREE.Mesh(keep(new THREE.PlaneGeometry(220, 220)), keep(new THREE.MeshStandardMaterial({ map: tex(matC, true, 14), roughness: 0.75, metalness: 0.1 })));
+      // ── Masa: keten doku ───────────────────────────────
+      const linen = fiberCanvas(512, 3, 5200, 200);
+      const tableMat = keep(new THREE.MeshStandardMaterial({ color: col("bg-sky"), map: tex(linen, true, 6), bumpMap: tex(linen, false, 6), bumpScale: 0.6, roughness: 0.95 }));
+      const table = new THREE.Mesh(keep(new THREE.PlaneGeometry(200, 200)), tableMat);
       table.receiveShadow = true;
       scene.add(table);
 
       // ── Zarf ───────────────────────────────────────────
-      const vw = window.innerWidth, vh = window.innerHeight, aspect = Math.min(2.4, Math.max(0.45, vw / vh));
-      const portrait = aspect < 1;
-      const W = portrait ? 11 : 16, H = portrait ? 15 : 11, hw = W / 2, hh = H / 2;
-      const circuitMap = tex(circuitCanvas(tok("line"), tok("bg-sky-light"), "color"), true, 2);
-      const circuitGlow = tex(circuitCanvas(tok("line"), tok("accent-cyan"), "glow"), true, 2);
-      const envMat = (shade: number) => keep(new THREE.MeshPhysicalMaterial({
-        color: col("bg-sky").multiplyScalar(shade * 0.55), map: circuitMap, emissiveMap: circuitGlow, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.85,
-        roughness: 0.62, metalness: 0.1, clearcoat: 0.25, clearcoatRoughness: 0.45, side: THREE.DoubleSide,
+      const W = 16, H = 11, hw = W / 2, hh = H / 2;
+      const paperFiber = fiberCanvas(512, 5, 2600, 232);
+      const envMat = (shade: number) => keep(new THREE.MeshStandardMaterial({
+        color: col("bg-sky-light").multiplyScalar(shade * 0.62), map: tex(paperFiber, true, 2), bumpMap: tex(paperFiber, false, 2), bumpScale: 0.25, roughness: 0.82, side: THREE.DoubleSide,
       }));
       const shapeMesh = (pts: [number, number][], m: InstanceType<typeof THREE.Material>, z: number, parent: InstanceType<typeof THREE.Object3D>) => {
         const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -317,7 +251,7 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       {
         const g = liner.getContext("2d")!;
         g.fillStyle = tok("bg-night"); g.fillRect(0, 0, 256, 256);
-        g.fillStyle = tok("accent-neon");
+        g.fillStyle = tok("trophy");
         for (let y = 0; y < 256; y += 32) for (let x = (y / 32) % 2 ? 16 : 0; x < 256; x += 32) g.fillRect(x + 12, y + 12, 6, 6);
       }
       const linerMat = keep(new THREE.MeshStandardMaterial({ map: tex(liner, true, 3), roughness: 0.6, metalness: 0.2 }));
@@ -325,30 +259,29 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       const linerMesh = shapeMesh([[-hw + 0.35, -hh + 0.35], [hw - 0.35, -hh + 0.35], [hw - 0.35, hh - 0.2], [-hw + 0.35, hh - 0.2]], linerMat, 0.045, envelope);
       linerMesh.castShadow = false;
 
-      // ── Kart (zarfın içinde): holografik oyuncu kartı; pencere oranı = ekran oranı ──
-      const ratio = 0.88 / aspect + 0.26; // CH / CW
-      const CW = Math.min(W - 1.4, (H - 0.8) / ratio), CH = CW * ratio;
-      const side = CW * 0.06, topBand = CW * 0.14, winW = CW - side * 2, winH = winW / aspect;
-      const ppu = (lowPower ? 1400 : 1800) / CW;
-      const faceC = document.createElement("canvas");
-      faceC.width = Math.round(CW * ppu); faceC.height = Math.round(CH * ppu);
-      const win = { x: side * ppu, y: topBand * ppu, w: winW * ppu, h: winH * ppu };
-      drawCardFace(faceC.getContext("2d")!, faceC.width, faceC.height, win, tok, font, title, "color");
-      const glowC = document.createElement("canvas");
-      glowC.width = faceC.width; glowC.height = faceC.height;
-      drawCardFace(glowC.getContext("2d")!, glowC.width, glowC.height, win, tok, font, title, "glow");
+      // Kart (zarfın içinde)
+      const CW = 14.6, CH = CW / 1.5;
+      const pal: Palette = { ink: tok("mascot-ink"), paper: tok("paper"), gold: tok("trophy"), muted: tok("trophy-dark"), display: font("display"), hud: font("hud"), body: font("body") };
+      const mkCard = (mode: "color" | "metal") => {
+        const c = document.createElement("canvas");
+        c.width = lowPower ? 1536 : 2048; c.height = Math.round(c.width / 1.5);
+        drawCard(c.getContext("2d")!, c.width, c.height, pal, title, mode);
+        return c;
+      };
+      const metalCanvas = mkCard("metal");
       const cardFace = keep(new THREE.MeshPhysicalMaterial({
-        map: tex(faceC, true), emissiveMap: tex(glowC, true), emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.9,
-        roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12,
-        iridescence: 0.9, iridescenceIOR: 1.7, iridescenceThicknessRange: [180, 720],
+        map: tex(mkCard("color"), true), metalnessMap: tex(metalCanvas, false), metalness: 1,
+        bumpMap: tex(paperFiber, false, 3), bumpScale: 0.15, sheen: 0.4, sheenRoughness: 0.8, sheenColor: col("paper"),
       }));
-      const cardEdge = keep(new THREE.MeshStandardMaterial({ color: col("accent-cyan"), emissive: col("accent-cyan"), emissiveIntensity: 0.6, roughness: 0.4 }));
+      // roughnessMap'te beyaz = metal → pürüzsüz olsun diye ters çevrilmiş kopya
+      const roughC = document.createElement("canvas");
+      roughC.width = metalCanvas.width; roughC.height = metalCanvas.height;
+      { const g = roughC.getContext("2d")!; g.filter = "invert(1)"; g.drawImage(metalCanvas, 0, 0); g.filter = "none"; g.globalCompositeOperation = "multiply"; g.fillStyle = "#e0e0e0"; g.fillRect(0, 0, roughC.width, roughC.height); }
+      cardFace.roughnessMap = tex(roughC, false);
+      cardFace.roughness = 1;
+      const cardEdge = keep(new THREE.MeshStandardMaterial({ color: col("paper"), roughness: 0.9 }));
       const card = new THREE.Mesh(keep(new THREE.BoxGeometry(CW, CH, 0.06)), [cardEdge, cardEdge, cardEdge, cardEdge, cardFace, cardEdge]);
       card.castShadow = card.receiveShadow = true;
-      // Pencere: ışıktan etkilenmeyen ana ekran görüntüsü (gerçek ana ekranla aynı renk)
-      const winMesh = new THREE.Mesh(keep(new THREE.PlaneGeometry(winW, winH)), keep(new THREE.MeshBasicMaterial({ map: tex(drawHeroShot(tok, vw, vh), true), toneMapped: false })));
-      winMesh.position.set(0, CH / 2 - topBand - winH / 2, 0.031);
-      card.add(winMesh);
       const cardPivot = new THREE.Group(); // kartın alt kenarı etrafında döner
       envelope.add(cardPivot);
       cardPivot.add(card);
@@ -367,14 +300,12 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       const flapHinge = new THREE.Group();
       flapHinge.position.set(0, hh, 0.26);
       envelope.add(flapHinge);
-      const flapD = hh * 1.155;
-      shapeMesh([[-hw, 0], [hw, 0], [0.7, -flapD + 0.3], [0, -flapD], [-0.7, -flapD + 0.3]], envMat(1.06), 0, flapHinge);
+      shapeMesh([[-hw, 0], [hw, 0], [0.7, -6.05], [0, -6.35], [-0.7, -6.05]], envMat(1.06), 0, flapHinge);
 
       // ── Mum mühür: iki yarım (biri kapakta, biri cepte), çatlak çizgisi zikzak ──
       const R = 1.45;
       const wobble = rng(19);
-      // Sekizgen rozet kenarı (mum gibi dalgalı değil, keskin)
-      const rim = Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2 - Math.PI / 8; const sec = Math.PI / 4; const d = ((a % sec) + sec) % sec - sec / 2; return (R * Math.cos(Math.PI / 8)) / Math.cos(d); });
+      const rim = Array.from({ length: 48 }, (_, i) => R * (1 + (wobble() - 0.5) * 0.09 + Math.sin(i * 1.7) * 0.02));
       const crack: [number, number][] = [];
       for (let i = 0; i <= 8; i++) crack.push([-R * 1.1 + (i / 8) * R * 2.2, (i % 2 ? 0.12 : -0.1) + (wobble() - 0.5) * 0.12]);
       const half = (top: boolean) => {
@@ -390,14 +321,14 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
         const all = [...pts, ...line.filter(([x]) => Math.abs(x) < R * 0.98)];
         s.moveTo(all[0]![0], all[0]![1]);
         for (const [x, y] of all.slice(1)) s.lineTo(x, y);
-        const geo = keep(new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.06, bevelSegments: 1, curveSegments: 8 }));
+        const geo = keep(new THREE.ExtrudeGeometry(s, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.16, bevelSegments: 5, curveSegments: 24 }));
         return geo;
       };
-      const badgeTex = tex(badgeCanvas(tok("accent-neon"), tok("mascot-white")), true);
-      badgeTex.repeat.set(1 / (2 * R), 1 / (2 * R));
-      badgeTex.offset.set(0.5, 0.5);
-      const waxMat = keep(new THREE.MeshPhysicalMaterial({ color: col("bg-night"), emissiveMap: badgeTex, emissive: new THREE.Color(0xffffff), emissiveIntensity: 1.2, roughness: 0.55, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
-      const sealY = hh - flapD + 0.3; // zarf koordinatı (kapak ucunun hemen üstü)
+      const bumpTex = tex(sealBumpCanvas(), false);
+      bumpTex.repeat.set(1 / (2 * R), 1 / (2 * R));
+      bumpTex.offset.set(0.5, 0.5);
+      const waxMat = keep(new THREE.MeshPhysicalMaterial({ color: col("maroon").multiplyScalar(0.5), roughness: 0.46, clearcoat: 0.7, clearcoatRoughness: 0.25, bumpMap: bumpTex, bumpScale: 2.2 }));
+      const sealY = -0.55; // zarf koordinatı (kapak ucunun hemen üstü)
       const sealTop = new THREE.Mesh(half(true), waxMat);
       sealTop.position.set(0, sealY - hh, 0.06); // kapak yerel koordinatı
       flapHinge.add(sealTop);
@@ -405,11 +336,9 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       sealBottom.position.set(0, sealY, 0.33);
       envelope.add(sealBottom);
       for (const s of [sealTop, sealBottom]) s.castShadow = s.receiveShadow = true;
-      // Piksel kırıntıları (rozet kırılınca saçılır)
-      const chipMat = keep(new THREE.MeshStandardMaterial({ color: col("accent-neon"), emissive: col("accent-neon"), emissiveIntensity: 0.8 }));
+      // Mum kırıntıları
       const chips = Array.from({ length: 14 }, () => {
-        const sz = 0.08 + wobble() * 0.1;
-        const m = new THREE.Mesh(keep(new THREE.BoxGeometry(sz, sz, sz)), chipMat);
+        const m = new THREE.Mesh(keep(new THREE.TetrahedronGeometry(0.06 + wobble() * 0.07)), waxMat);
         m.visible = false;
         m.castShadow = true;
         envelope.add(m);
@@ -419,7 +348,7 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       // ── Piksel konfeti (masada + kart çıkınca yağar) ─────
       const confettiCols = ["accent-neon", "accent-cyan", "trophy", "mascot-white", "flag"];
       const confMats = confettiCols.map((k) => keep(new THREE.MeshStandardMaterial({ color: col(k), roughness: 0.5, metalness: k === "trophy" ? 0.8 : 0, emissive: k.startsWith("accent") ? col(k) : new THREE.Color(0), emissiveIntensity: 0.35 })));
-      const cube = keep(new THREE.BoxGeometry(0.28, 0.28, 0.28));
+      const cube = keep(new THREE.BoxGeometry(0.28, 0.28, 0.06));
       const confetti = Array.from({ length: lowPower ? 40 : 90 }, (_, i) => {
         const m = new THREE.Mesh(cube, confMats[i % confMats.length]!);
         const onTable = i < 26;
@@ -437,11 +366,11 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       for (let i = 0; i < dustN; i++) { dustPos[i * 3] = (wobble() - 0.5) * 34; dustPos[i * 3 + 1] = (wobble() - 0.5) * 26; dustPos[i * 3 + 2] = 1 + wobble() * 22; }
       const dustGeo = keep(new THREE.BufferGeometry());
       dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-      const dustMat = keep(new THREE.PointsMaterial({ color: col("accent-cyan"), size: 0.07, transparent: true, opacity: 0.55, depthWrite: false }));
+      const dustMat = keep(new THREE.PointsMaterial({ color: col("paper"), size: 0.07, transparent: true, opacity: 0.55, depthWrite: false }));
       scene.add(new THREE.Points(dustGeo, dustMat));
 
       // ── Işık: sıcak spot (yumuşak gölge) + soğuk dolgu + arka kenar ──
-      const key = new THREE.SpotLight(col("paper"), 620, 120, 0.55, 0.75, 1.6);
+      const key = new THREE.SpotLight(col("paper"), 900, 120, 0.55, 0.75, 1.6);
       key.position.set(-14, 12, 34);
       key.target.position.set(0, 0, 0);
       key.castShadow = true;
@@ -455,7 +384,7 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
       const rimLight = new THREE.DirectionalLight(col("accent-cyan"), 0.7);
       rimLight.position.set(18, 20, 6);
       scene.add(rimLight);
-      const cardGlow = new THREE.PointLight(col("accent-cyan"), 0, 30, 1.5);
+      const cardGlow = new THREE.PointLight(col("trophy"), 0, 30, 1.5);
       scene.add(cardGlow);
 
       // ── Kamera kadrajı ──────────────────────────────────
@@ -521,8 +450,7 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
         const rise = ease(seg(t, 4.5, 5.8));
         // Alt kenar cepte kalırken üst kenar kalkar: kart, açık kapağın üstünden çıkar.
         const tilt = easeOut(seg(t, 2.9, 3.6));
-        const D = CH * 1.09;
-        cardPivot.position.set(cardHome.x, cardHome.y + slide * D - rise * (D * 0.6 + CH / 2), cardHome.z + slide * 0.3 + easeOut(seg(t, 4.2, 5.0)) * 8.5); // önce yukarı (z), sonra merkeze
+        cardPivot.position.set(cardHome.x, cardHome.y + slide * 10.6 - rise * (10.6 * 0.6 + CH / 2), cardHome.z + slide * 0.3 + easeOut(seg(t, 4.2, 5.0)) * 8.5); // önce yukarı (z), sonra merkeze
         cardPivot.rotation.x = tilt * 0.22 * (1 - rise);
         cardPivot.rotation.z = rise * 0.06;
         // Zarf kart yükselince hafifçe aşağı çekilir
@@ -556,17 +484,16 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
         const base = camera.aspect < 1 ? fit(W * 1.12, H * 1.3) : fit(W * 1.35, H * 1.55);
         const dolly = ease(seg(t, 0, 2.2));
         cardPivot.updateMatrixWorld();
-        winMesh.getWorldPosition(cardWorld);
+        card.getWorldPosition(cardWorld);
         const toCard = ease(seg(t, 4.3, 5.8));
-        const dive = ease(seg(t, 5.8, 6.9));
+        const dive = ease(seg(t, 5.9, 7.0));
         const cardD = fit(CW * 1.12, CH * 1.12);
-        const winD = fit(winW, winH);
         // Zarf çekimi: hafif eğik, yukarıdan
         const ex = lerp(6, 1.2, dolly), ey = lerp(-base * 0.9, -base * 0.42, dolly), ez = lerp(base * 1.6, base * 0.92, dolly);
         camPos.set(ex, ey + slide * 2.5, ez);
         look.set(0, lerp(-1.5, 0.6, dolly) + slide * 2.6, 0);
         // Kart çekimi: tam karşıdan
-        tmp.set(cardWorld.x, cardWorld.y - cardD * 0.06 * (1 - dive), cardWorld.z + lerp(cardD, winD, dive));
+        tmp.set(cardWorld.x, cardWorld.y - cardD * 0.06, cardWorld.z + lerp(cardD, cardD * 0.18, dive));
         camPos.lerp(tmp, toCard);
         look.lerp(cardWorld, toCard);
         camPos.x += cmx * 2.2 * (1 - dive);
@@ -574,13 +501,14 @@ export function InviteIntro({ title, onDone }: { title: string; onDone: () => vo
         camera.position.copy(camPos);
         camera.lookAt(look);
 
-        cardFace.iridescenceThicknessRange = [180 + Math.sin(t * 0.8) * 60, 720];
-        // Pencere ekranı doldurunca Splash solar: altında aynı görüntüdeki gerçek ana ekran vardır
-        if (splash) splash.style.opacity = String(1 - seg(t, 6.85, 7.4));
+        // Son: beyaz-ışıklı geçiş (kart parlar), Splash solar
+        if (splash) splash.style.opacity = String(1 - seg(t, 6.6, 7.2));
         renderer.render(scene, camera);
         if (t * 1000 >= INVITE_MS) finish();
       };
 
+      splash?.setAttribute("data-intro3d", "on");
+      root.dataset.intro3d = "on";
       // İlk kare: shader'lar ve dokular burada derlenip yüklenir; saat sonra başlar.
       cardPivot.position.copy(cardHome);
       camera.position.set(6, -26, 46);
