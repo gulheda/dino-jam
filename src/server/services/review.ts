@@ -82,7 +82,7 @@ export async function listCandidates(db: Db, actor: Actor, eventId: string, f: C
     return {
       ...pub, score, reviewCount: rs.length, previousRejection, classPriority, gpaPoints, bonus, verified,
       total: score === null ? null : round1(score + bonus),
-      github: snap && { login: snap.login, publicRepos: snap.publicRepos, followers: snap.followers, topLanguages: snap.topLanguages, accountCreatedAt: snap.accountCreatedAt },
+      github: snap && { login: snap.login, publicRepos: snap.publicRepos, contributionsLastYear: snap.contributionsLastYear, activeDaysLastYear: snap.activeDaysLastYear, topLanguages: snap.topLanguages, accountCreatedAt: snap.accountCreatedAt },
       githubState,
       _private: { studentNo: a.studentNo, email: a.email },
     };

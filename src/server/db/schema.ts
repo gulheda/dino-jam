@@ -300,7 +300,9 @@ export const githubSnapshots = pgTable("github_snapshots", {
   applicationId: uuid("application_id").primaryKey().references(() => applications.id, { onDelete: "cascade" }),
   login: text("login").notNull(),
   publicRepos: integer("public_repos").notNull(),
-  followers: integer("followers").notNull(),
+  /** Katkı takvimi ("yeşil kareler"): son bir yıldaki katkı ve aktif gün sayısı; okunamazsa boş. */
+  contributionsLastYear: integer("contributions_last_year"),
+  activeDaysLastYear: integer("active_days_last_year"),
   accountCreatedAt: timestamp("account_created_at", { withTimezone: true }),
   topLanguages: jsonb("top_languages").$type<string[]>().notNull().default([]),
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),

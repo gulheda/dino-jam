@@ -13,7 +13,7 @@ import { applicationForm, freshDb, makeUser, pdfBytes } from "../helpers";
 
 const down: GithubClient = { fetchProfile: async () => { throw new Error("connect ETIMEDOUT api.github.com"); } };
 const up: GithubClient = {
-  fetchProfile: async (login) => ({ login, publicRepos: 12, followers: 4, accountCreatedAt: new Date("2021-03-01"), topLanguages: ["C#", "GDScript"] }),
+  fetchProfile: async (login) => ({ login, publicRepos: 12, contributionsLastYear: 340, activeDaysLastYear: 120, accountCreatedAt: new Date("2021-03-01"), topLanguages: ["C#", "GDScript"] }),
 };
 
 describe("AT-21 GitHub API kesintisinde başvuru ve değerlendirme çalışmaya devam eder", () => {
@@ -58,7 +58,7 @@ describe("AT-21 GitHub API kesintisinde başvuru ve değerlendirme çalışmaya 
   it("GitHub geri gelince veri dolar", async () => {
     expect(await runPendingJobs(db, { github: up, now: at(2) })).toEqual({ done: 1, retried: 0, failed: 0 });
     const [snap] = await db.select().from(githubSnapshots);
-    expect(snap).toMatchObject({ login: "dino-dev", publicRepos: 12, followers: 4 });
+    expect(snap).toMatchObject({ login: "dino-dev", publicRepos: 12, contributionsLastYear: 340, activeDaysLastYear: 120 });
     expect((await listCandidates(db, org, eventId))[0]!.githubState).toBe("ok");
   });
 

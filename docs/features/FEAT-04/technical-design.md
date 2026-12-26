@@ -8,7 +8,7 @@ FR-04.1–04.5, AT-03, AT-21. Kabul/ret ve kontenjan kilidi FEAT-05'te; bu FEAT 
 ## 2. Veri (migrasyon `0004_review.sql`)
 - `application_reviews(id, application_id FK cascade, reviewer_id FK users, scores jsonb {kriter: 0–10}, note, created_at, updated_at)`, `UNIQUE(application_id, reviewer_id)`.
 - `jobs(id, type, payload jsonb, status enum[pending, done, failed], attempts, run_at, last_error, created_at, updated_at)`; indeks `(status, run_at)`.
-- `github_snapshots(application_id PK FK cascade, login, public_repos, followers, account_created_at, top_languages jsonb, fetched_at)`.
+- `github_snapshots(application_id PK FK cascade, login, public_repos, contributions_last_year, active_days_last_year, account_created_at, top_languages jsonb, fetched_at)`.
 - Ayar bölümü `review: { criteria: [{name, weight}] }` toplam 100; varsayılan Motivasyon 40, Deneyim ve portfolyo 30, Akademik durum 30.
 
 ## 3. Puan

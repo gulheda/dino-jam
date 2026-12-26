@@ -27,7 +27,7 @@ export async function runPendingJobs(db: Db, { github, now = new Date(), limit =
     try {
       if (job.type === "github.fetch") {
         const p = await github.fetchProfile(job.payload.login!);
-        const values = { login: p.login, publicRepos: p.publicRepos, followers: p.followers, accountCreatedAt: p.accountCreatedAt, topLanguages: p.topLanguages, fetchedAt: now };
+        const values = { login: p.login, publicRepos: p.publicRepos, contributionsLastYear: p.contributionsLastYear, activeDaysLastYear: p.activeDaysLastYear, accountCreatedAt: p.accountCreatedAt, topLanguages: p.topLanguages, fetchedAt: now };
         await db.insert(githubSnapshots).values({ applicationId: job.payload.applicationId!, ...values })
           .onConflictDoUpdate({ target: githubSnapshots.applicationId, set: values });
       } else throw new Error(`Bilinmeyen iş türü: ${job.type}`);
