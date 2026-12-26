@@ -73,8 +73,15 @@ export function ScrollDino() {
       stops = found.map((s) => {
         const { px, py } = pos(s);
         const card = s.classList.contains("world");
-        const x = card ? px + s.offsetWidth / 2 : px + Math.min(s.offsetWidth - 30, 70);
-        const y = py;
+        let x = card ? px + s.offsetWidth / 2 : px + Math.min(s.offsetWidth - 30, 70);
+        if (!landing && !card) {
+          // Diğer sayfalar: başlık yazısının hemen sağına kon (üstteki küçük etiketi kapatmasın)
+          const r = document.createRange(); r.selectNodeContents(s);
+          const textEnd = px + (r.getBoundingClientRect().right - s.getBoundingClientRect().left);
+          x = Math.min(textEnd + 40, px + s.offsetWidth - 30);
+        }
+        // Diğer sayfalarda başlığın yanında, yazının taban çizgisinde durur
+        const y = !landing && !card ? py + s.offsetHeight : py;
         // Aynı satırdaki kartlar sırayla gelsin: her durak en az 110 px kaydırma sonra
         const key = Math.max(y + top - vh * 0.6, prev + 110);
         prev = key;
