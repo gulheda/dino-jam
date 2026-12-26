@@ -5,7 +5,7 @@
  */
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const n = Number(process.argv[3] ?? 100);
-const paths = ["/", "/harita", "/oyunlar", "/arsiv", "/medya", "/api/medya", "/api/health"];
+const paths = ["/", "/oyunlar", "/arsiv", "/medya", "/api/medya", "/api/health"];
 
 const pct = (xs, p) => xs[Math.min(xs.length - 1, Math.floor((p / 100) * xs.length))];
 let failedTotal = 0;

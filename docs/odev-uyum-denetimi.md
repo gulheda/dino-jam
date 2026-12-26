@@ -4,7 +4,7 @@ Tarih: 2026-12-14. Kaynak: `Game_Jam_Donem_Projesi.pdf` (27 madde ve 100 puanlı
 
 Yöntem: her maddeyi tek tek okuyup koddaki tabloyla, servisle ve ekranla karşılaştırdım. Bu belge yalnızca **eksik ya da kısmen yapılmış** maddeleri listeler; listede olmayanlar kodda vardır ve testlerle doğrulanmıştır (bkz. `docs/srs.md` RTM, `docs/test-report.md`).
 
-Not: Piksel Kampüs Haritası (SCR-02) ödev metninde yok. Tasarım dokümanının "Konsept C" kararıdır; UI/UX "modern ve özgün tasarım" ölçütüne katkı olarak duruyor.
+Not: Piksel Kampüs Haritası (SCR-02) ödev metninde olmadığı için 2026-12-26'da kullanıcı kararıyla kaldırıldı.
 
 ## Eksikler ve plan
 

@@ -14,13 +14,6 @@
       "art": "scripts/art/build_scene.py"
     },
     {
-      "id": "SCR-02",
-      "title": "Piksel Kampüs Haritası: Dino ok tuşları/WASD/tıklama ile yürür; kapıda canlı bilgi kartı; haritasız düz liste",
-      "source": "code",
-      "route": "/harita",
-      "status": "kodlandı"
-    },
-    {
       "id": "SCR-04",
       "title": "Giriş, şifre işlemleri ve profil düzenleme",
       "source": "code",

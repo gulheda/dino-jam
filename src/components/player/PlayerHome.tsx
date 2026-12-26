@@ -11,7 +11,7 @@ import type { PlayerDashboard } from "@/server/services/player";
 
 const INVENTORY: [string, string][] = [
   ["/panel", "Panel"], ["/egitim", "Eğitim"], ["/girdiler", "Girdiler"], ["/takim", "Takım"], ["/takim/oyun", "Oyun"],
-  ["/jam", "Jam"], ["/sertifikalarim", "Sertifikalar"], ["/bildirimler", "Bildirimler"], ["/harita", "Harita"],
+  ["/jam", "Jam"], ["/sertifikalarim", "Sertifikalar"], ["/bildirimler", "Bildirimler"],
 ];
 
 const SUBMIT_LABEL = ["Henüz sürüm yok", "Sürüm yüklendi", "Kesinleşti", "Yayında"];

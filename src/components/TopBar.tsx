@@ -4,7 +4,7 @@ import { Preferences } from "./ui/Preferences";
 import { currentSession } from "@/server/auth/current";
 
 const LINKS = [
-  ["/#etkinlik", "Etkinlik"], ["/harita", "Harita"], ["/oyunlar", "Oyunlar"],
+  ["/#etkinlik", "Etkinlik"], ["/oyunlar", "Oyunlar"],
   ["/arsiv", "Arşiv"], ["/sertifika", "Sertifika Doğrula"],
 ] as const;
 

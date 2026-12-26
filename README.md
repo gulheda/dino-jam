@@ -7,7 +7,7 @@
   <p><a href="#hızlı-başlangıç">Hızlı başlangıç</a> · <a href="#demo-hesapları">Demo hesapları</a> · <a href="#belgeler">Belgeler</a></p>
 </div>
 
-DINO JAM, öğrencilerin kamp başvurusu yapıp ekipleriyle oyun geliştirebildiği, organizatörlerin ise kabul, eğitim, değerlendirme ve etkinlik operasyonlarını yönetebildiği bir web platformu. Ziyaretçiler piksel kampüs haritasından etkinliği keşfedebilir, yayımlanan oyunları tarayıcıda oynayabilir ve halkın favorisi için oy verebilir.
+DINO JAM, öğrencilerin kamp başvurusu yapıp ekipleriyle oyun geliştirebildiği, organizatörlerin ise kabul, eğitim, değerlendirme ve etkinlik operasyonlarını yönetebildiği bir web platformu. Ziyaretçiler etkinliği ana sayfadan keşfedebilir, yayımlanan oyunları tarayıcıda oynayabilir ve halkın favorisi için oy verebilir.
 
 ## Canlı sürüm
 
@@ -41,7 +41,6 @@ npm run dev
 
 | Denemek istediğin ekran | Yerel adres |
 | --- | --- |
-| Piksel kampüs haritası | [/harita](http://localhost:3000/harita) |
 | Oyun galerisi | [/oyunlar](http://localhost:3000/oyunlar) |
 | Canlı medya duvarı | [/medya/canli](http://localhost:3000/medya/canli) |
 | Etkinlik arşivi | [/arsiv](http://localhost:3000/arsiv) |
