@@ -12,6 +12,7 @@ import { seedGameDetailsDemo } from "../src/server/db/seed-games";
 import { seedArchiveDemo, seedDemoUsers } from "../src/server/db/seed-demo";
 import { seedMediaDemo } from "../src/server/db/seed-media";
 import { seedProgramDemo } from "../src/server/db/seed-program";
+import { seedTrainingDemo } from "../src/server/db/seed-training";
 import { getStore } from "../src/server/storage";
 
 if (!process.argv.includes("--yes")) { console.error("Onay için --yes ekle: npm run db:demo -- --yes"); process.exit(1); }
@@ -28,6 +29,7 @@ const steps: [string, () => Promise<boolean>][] = [
   ["Oyun künyeleri, kapaklar ve ekip görevleri", () => seedGameDetailsDemo(db, getStore())],
   ["Etkinlik bilgisi ve ekip profilleri", () => seedProfilesDemo(db)],
   ["2027 programı (Teknokent kamp + GameJam yapısı)", () => seedProgramDemo(db)],
+  ["2026 eğitim kampı (katılımcı, oturum, yoklama, hakediş)", () => seedTrainingDemo(db)],
   ["Aday başvuruları (sentetik)", () => seedApplicationsDemo(db, getStore())],
 ];
 for (const [label, run] of steps) console.log(`${label}: ${(await run()) ? "eklendi" : "zaten var, atlandı"}`);

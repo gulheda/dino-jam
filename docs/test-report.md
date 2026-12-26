@@ -816,3 +816,9 @@ Elle kontrol (görsel, test kapsamı dışı): SCR-01 masaüstü 1440×900 ve mo
 - Aday GitHub özetinden takipçi sayısı çıkarıldı (alınmıyor, saklanmıyor). Yerine açık repo sayısı ve profildeki katkı takvimi ("yeşil kareler"): son bir yıldaki katkı sayısı ve aktif gün sayısı. Migrasyon `0024_github_contributions` (drizzle-kit: şema ile birebir).
 - Gerçek GitHub'dan deneme: octocat 8 repo / 0 katkı; torvalds 13 repo / 4.105 katkı, 363 aktif gün. Katkı sayfası okunamazsa profil yine kaydedilir, alanlar boş kalır (`tests/unit/github-contributions.test.ts`); GitHub kesintisi AT-21 ile.
 - Kontrol: typecheck temiz, `next build` geçti, 63 dosya / 310 test geçti.
+
+## 2026-12-26 · Ödev 27: "eğitim aşamasında" örnek etkinlik (DINO JAM 2026)
+
+- `seedTrainingDemo` (`tests/unit/seed-training.test.ts`): 2026 etkinliği yayında, sabit tarihli eğitim kampı aşamasında (1 Ara 2026 – 14 Şub 2027; GameJam 20–22 Şub 2027). 12 uydurma katılımcı + demo katılımcı (onaylı başvuru, jam rolü), demo organizatör ve eğitmen bu etkinlikte de görevli, giriş yapamayan bir yardımcı eğitmen. 8 cumartesi oturumu; ilk üçünde yoklama (geldi/geç/mazeretli/mazeretsiz, QR ve elle), bir değişiklik geçmişi, soru-cevap, değerlendirme, bağlantı materyalleri. Ücret tarifeleri bağımsız; hakediş onay ve ödeme gerçek servislerle (`approveWork`, `markPaid`, denetim kaydıyla).
+- Tarayıcı (yerel üretim derlemesi): katılımcı paneli "DÜNYA 2-1 · Eğitim kampı", görev listesi 3/8 tamamlandı, devam %100; eğitmen panelinde oturumlar ve QR; oturum detayında materyal ve soru-cevap; organizatör Eğitim (8 oturum), Yoklama (13 katılımcı, 3 kişi %70 eşiği altında), Hakediş (bekleyen 9.000 TL, onaylı 12.750 TL, ödenen 13.500 TL). Hata ve konsol hatası yok. Vitrin ve başvuru formu 2027'de kaldı.
+- Kontrol: typecheck temiz, `next build` geçti, 64 dosya / 311 test geçti.
