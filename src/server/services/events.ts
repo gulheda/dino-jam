@@ -1,8 +1,8 @@
-import { and, asc, desc, eq, isNotNull, lte, max } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, lte, max } from "drizzle-orm";
 import type { Actor } from "../auth/can";
 import { can } from "../auth/can";
 import type { Db } from "../db/client";
-import { announcements, auditLogs, eventFaqs, eventStages, eventThemes, events } from "../db/schema";
+import { announcements, auditLogs, eventFaqs, eventStages, eventThemes, events, sessionInstructors, trainingSessions, users } from "../db/schema";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
 import { publicSponsors } from "./budget";
 import { DEFAULT_SETTINGS, getEventSettings } from "./event-settings";
@@ -31,10 +31,11 @@ export async function getLandingData(db: Db, now = new Date(), preview?: { event
     ? (/^[0-9a-f-]{36}$/i.test(preview.eventId) ? await db.select(publicEventColumns).from(events).where(eq(events.id, preview.eventId)) : [])
     : await db.select(publicEventColumns).from(events).where(eq(events.status, "published")).orderBy(desc(events.year)).limit(1);
   if (preview && !event) throw new NotFoundError("Etkinlik bulunamadı.");
-  if (!event) return { event: null, stages: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [], sponsors: [], staff: [], visibility: DEFAULT_SETTINGS.visibility, preview: false };
+  if (!event) return { event: null, stages: [], program: [], news: [], theme: null, nextMilestone: null, archived: [], faqs: [], sponsors: [], staff: [], visibility: DEFAULT_SETTINGS.visibility, preview: false };
 
-  const [stages, news, theme, archived, faqs, sponsors, staff, settings] = await Promise.all([
+  const [stages, program, news, theme, archived, faqs, sponsors, staff, settings] = await Promise.all([
     db.select().from(eventStages).where(eq(eventStages.eventId, event.id)).orderBy(asc(eventStages.position)),
+    publicProgram(db, event.id),
     db.select({ id: announcements.id, title: announcements.title, publishedAt: announcements.publishedAt })
       .from(announcements)
       .where(and(eq(announcements.eventId, event.id), eq(announcements.isPublic, true), isNotNull(announcements.publishedAt), lte(announcements.publishedAt, now)))
@@ -60,10 +61,21 @@ export async function getLandingData(db: Db, now = new Date(), preview?: { event
   // Görünürlük ayarı kapalı bölümlerin verisi hiç dönmez.
   return {
     event: { ...event, rules: visibility.showRules ? event.rules : null },
-    stages, news, theme, archived,
+    stages, program, news, theme, archived,
     faqs: visibility.showFaq ? faqs : [], sponsors: visibility.showSponsors ? sponsors : [], staff: visibility.showTeam ? staff : [],
     visibility, preview: !!preview, nextMilestone: candidates[0] ?? null,
   };
+}
+
+/** Vitrindeki eğitim takvimi: oturum başlığı, zamanı, yeri; eğitmen adı yalnızca profili herkese açık olanlar için. */
+async function publicProgram(db: Db, eventId: string) {
+  const rows = await db.select({ id: trainingSessions.id, title: trainingSessions.title, description: trainingSessions.description,
+    startsAt: trainingSessions.startsAt, endsAt: trainingSessions.endsAt, location: trainingSessions.location })
+    .from(trainingSessions).where(eq(trainingSessions.eventId, eventId)).orderBy(asc(trainingSessions.startsAt), asc(trainingSessions.title));
+  const ins = rows.length ? await db.select({ sessionId: sessionInstructors.sessionId, fullName: users.fullName })
+    .from(sessionInstructors).innerJoin(users, eq(users.id, sessionInstructors.userId))
+    .where(and(inArray(sessionInstructors.sessionId, rows.map((r) => r.id)), eq(users.publicProfile, true), eq(users.isActive, true))) : [];
+  return rows.map(({ id, ...r }) => ({ ...r, instructors: ins.filter((i) => i.sessionId === id).map((i) => i.fullName) }));
 }
 
 export async function getThemeById(db: Db, themeId: string) {

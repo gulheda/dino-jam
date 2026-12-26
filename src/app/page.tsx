@@ -3,7 +3,6 @@ import { TopBar } from "@/components/TopBar";
 import { ParallaxScene } from "@/components/scene/ParallaxScene";
 import { SceneLayers } from "@/components/scene/SceneLayers";
 import { HeroDino } from "@/components/scene/HeroDino";
-import { ScrollDino } from "@/components/scene/ScrollDino";
 import { Splash } from "@/components/scene/Splash";
 import { Countdown } from "@/components/ui/Countdown";
 import { Dino } from "@/components/ui/Dino";
@@ -22,6 +21,7 @@ import { orNotFound } from "@/server/auth/guards";
 
 export const dynamic = "force-dynamic";
 
+const clock = (d: Date) => d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Istanbul" });
 const STATE_BADGE = { done: "done", active: "active", upcoming: "upcoming" } as const;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ onizleme?: string }> }) {
@@ -29,7 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
   const { onizleme } = await searchParams;
   // Yayın ön izlemesi (ödev 02): ?onizleme=<etkinlik> yalnızca o etkinliği yönetebilen kişiye açılır.
   const preview = onizleme ? { eventId: onizleme, actor: (await currentSession())?.actor ?? null } : undefined;
-  const { event, stages, news, theme, nextMilestone, archived, faqs, sponsors, staff, visibility } =
+  const { event, stages, program, news, theme, nextMilestone, archived, faqs, sponsors, staff, visibility } =
     await orNotFound(getLandingData(await getDb(), now, preview));
   const applicationOpen = !!event?.applicationOpensAt && event.applicationOpensAt <= now
     && (!event.applicationClosesAt || now < event.applicationClosesAt);
@@ -122,7 +122,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
           <section id="etkinlik" className="worlds" aria-labelledby="worlds-title">
             <div className="container">
               <p className="eyebrow">Bölüm haritası</p>
-              <h2 id="worlds-title" className="section-title">Kamptan jam’e 7 dünya</h2>
+              <h2 id="worlds-title" className="section-title">Kamptan jam’e {stages.length} dünya</h2>
               <p style={{ color: "var(--color-text-muted)", maxWidth: 620 }}>
                 Etkinlik bir oyun gibi ilerler. Yanan dünya şu an oynanan bölüm; Dino da orada seni bekliyor.
               </p>
@@ -139,6 +139,24 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
                     </HudCard>
                   );
                 })}
+              </ol>
+            </div>
+          </section>
+        )}
+        {program.length > 0 && (
+          <section id="takvim" className="event-info" aria-labelledby="takvim-baslik">
+            <div className="container">
+              <p className="eyebrow">Etkinlik takvimi</p>
+              <h2 id="takvim-baslik" className="section-title">Kamp programı</h2>
+              <ol className="program">
+                {program.map((t) => (
+                  <li key={t.title + t.startsAt.toISOString()} className="program__item hud-card chamfer">
+                    <p className="program__when font-mono">{shortDate(t.startsAt)} · {clock(t.startsAt)}–{clock(t.endsAt)}{t.location ? ` · ${t.location}` : ""}</p>
+                    <p className="program__title">{t.title}</p>
+                    {t.instructors.length > 0 && <p className="staff__title">{t.instructors.join(", ")}</p>}
+                    {t.description && <p className="staff__bio">{t.description}</p>}
+                  </li>
+                ))}
               </ol>
             </div>
           </section>
@@ -210,7 +228,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
           </section>
         )}
       </main>
-      <ScrollDino />
 
       <footer className="footer">
         <div className="container footer__grid">
@@ -222,7 +239,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ o
               </ul>
             ) : <p style={{ margin: 0 }}>Henüz arşivlenmiş etkinlik yok.</p>}
           </div>
-          <p style={{ margin: 0 }}>Balıkesir Üniversitesi · Balıkesir Teknokent</p>
+          <address className="footer__contact">
+            <span className="eyebrow">İletişim</span>
+            Balıkesir Teknokent · Balıkesir Üniversitesi Çağış Yerleşkesi, Altıeylül/Balıkesir<br />
+            <a href="tel:+902666121100">0266 612 11 00</a> · <a href="https://www.bauntek.com.tr" target="_blank" rel="noopener noreferrer">bauntek.com.tr</a>
+          </address>
         </div>
       </footer>
 

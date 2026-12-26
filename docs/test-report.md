@@ -801,3 +801,12 @@ Ortam: Node 24, Vitest 4, bellek içi PGlite (PostgreSQL 17 WASM). Komut: `npx v
 Kısmi kapsam: AT-07 ve AT-18 için `can()` birim testleri var (`tests/unit/can.test.ts`); entegrasyon testleri FEAT-01 ve FEAT-07'de yazılacak.
 
 Elle kontrol (görsel, test kapsamı dışı): SCR-01 masaüstü 1440×900 ve mobil 390×844 ekran görüntüleriyle kontrol edildi; yatay taşma yok (`scrollWidth = 390`).
+
+## 2026-12-26 · Başvuru akışı (canlı + yerel), Teknokent programı, ışıksız hero, her sayfada Dino
+
+- **Başvuru, canlı (kayıt oluşturmadan):** `/basvuru` dört adım (KİMLİK, OKUL, YETENEKLER, ONAY) açılıyor; boş alan, AGNO biçimi (5,10 reddedildi), transkriptsiz ve kategorisiz "İleri" adımı geçmiyor; 10 fakülte, 35 bölüm önerisi, etkinliğe özel zorunlu alan (`laptop`) doluyor; özet ve "Geri" seçimleri koruyor. BAÜN dışı e-postayla gönderim sunucuda reddedildi, hatalı alanın adımı açıldı; doğrulama dosya kaydından önce olduğu için canlıda kayıt oluşmadı. Mobil 390 px taşma yok, konsol hatası yok.
+- **Başvuru, yerel üretim derlemesi (uçtan uca):** gerçek gönderim → `/lobi/basvuru?...&yeni=1` "KARAKTERİN OLUŞTURULDU!"; takip bağlantısı e-postayı doğruladı; organizatör adaylar listesinde gördü (GitHub verisi çekildi), transkript indirildi (200, application/pdf), öğrencilik onaylandı, kabul edildi; adayın "Katılıyorum" yanıtıyla durum **KATILIM ONAYLANDI**.
+- **Teknokent programı (`seedProgramDemo`, `tests/unit/seed-program.test.ts`):** 2027 etkinliği bauntek.com.tr "Oyun Geliştirme Kampı + GameJam 2026" yapısına göre: 24 kontenjan (16 yazılımcı + 8 tasarımcı), 3 kişilik takımlar (en az 1 tasarımcı), 7 aşama, 8 eğitim oturumu ve eğitmenler, kurallar, Teknokent Ön Kuluçka Merkezi; tarihler 2027'ye kaydırıldı. Var olan veritabanında bir kez çalışır (ikinci çalıştırma atlar). Ana sayfada "Kamp programı" bölümü ve altbilgide Teknokent iletişim bilgisi.
+- **Hero:** kampüs sahnesinin ışıkları (3B diorama: yanıp sönen pencereler, ateş böcekleri) kaldırıldı; sahne sabit piksel resim olarak görünüyor.
+- **Dino her sayfada:** kök yerleşimde yaşar, sayfa değişince kaldığı ekran konumundan yeni sayfanın ilk başlığına zıplar; kaydırdıkça iner, en altta sayfanın alt ortasında durur (ana sayfa, /oyunlar, mobil /oyunlar ölçüldü). Kısa sayfada başlıkta kalır. Hareket kapalıyken gizli.
+- **Kontrol:** typecheck temiz, `next build` geçti, 62 dosya / 307 test geçti.

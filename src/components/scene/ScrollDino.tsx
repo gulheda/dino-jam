@@ -1,18 +1,23 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Dino } from "../ui/Dino";
 
 type Pose = "idle" | "run" | "jump" | "look";
 const POSES: Pose[] = ["idle", "run", "jump", "look"];
 
-/** Dino'nun konduğu yerler (DOM sırasıyla): şerit, bölüm haritası, dünya kartları, SSS, arşiv kapısı. */
-const STOPS = ".ticker__label, #worlds-title, .worlds__path > .world, #sss-baslik, .footer .eyebrow";
+/** Dino'nun konduğu yerler (DOM sırasıyla). Ana sayfa: şerit, bölüm haritası, dünya kartları, SSS, altbilgi. */
+const HOME_STOPS = ".ticker__label, #worlds-title, .worlds__path > .world, #takvim-baslik, #sss-baslik, .footer .eyebrow";
+/** Diğer sayfalar: başlıklar. Her sayfada son durak sayfanın dibidir. */
+const PAGE_STOPS = "main h1, main h2, footer .eyebrow";
+/** Sayfa değişince Dino kaldığı ekran konumundan yeni sayfaya zıplar (kök yerleşimde yaşar). */
+let carry: { x: number; vy: number } | null = null;
 /** Kaydırınca sırayla beliren öğeler. */
 const REVEAL = ".ticker, .worlds .eyebrow, .worlds .section-title, .worlds__path > .world, .faq .eyebrow, .faq .section-title, .faq__item, .footer__grid > *";
 
 /**
- * Sayfa aşağı kaydırıldıkça bölümler arasında gezen Dino (hero'dan sonra).
+ * Sayfa aşağı kaydırıldıkça bölümler arasında gezen Dino; her sayfada, sayfanın dibine kadar (ana sayfada hero'dan sonra).
  * Konumu tamamen kaydırmaya bağlıdır: her durağın bir "kaydırma anahtarı" vardır (öğe okuma çizgisine
  * geldiğinde scrollY); iki durak arasında önce bekler, sonra yay çizerek bir sonrakine zıplar. Yukarı
  * kaydırınca geri gider. Konduğu öğe hafifçe sarsılıp parlar; aktif dünyada sevinir.
@@ -20,23 +25,26 @@ const REVEAL = ".ticker, .worlds .eyebrow, .worlds .section-title, .worlds__path
  */
 export function ScrollDino() {
   const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const el = ref.current;
-    const page = el?.parentElement;
-    if (!el || !page) return;
+    const page = document.body;
+    if (!el) return;
+    const landing = document.querySelector<HTMLElement>(".landing");
+    const STOPS = landing ? HOME_STOPS : PAGE_STOPS;
     const root = document.documentElement;
     const body = el.querySelector<HTMLElement>(".scroll-dino__body")!;
     const motion = () => root.dataset.motion === "on";
 
     // ── Sırayla belirme ────────────────────────────────
-    const revealEls = [...page.querySelectorAll<HTMLElement>(REVEAL)];
+    const revealEls = landing ? [...landing.querySelectorAll<HTMLElement>(REVEAL)] : [];
     revealEls.forEach((r) => {
       const sib = r.parentElement ? [...r.parentElement.children].indexOf(r) : 0;
       r.style.setProperty("--reveal-i", String(Math.min(sib, 8)));
       r.dataset.reveal = "";
     });
-    page.dataset.revealReady = "";
+    if (landing) landing.dataset.revealReady = "";
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = ""; io.unobserve(e.target); }
     }, { rootMargin: "0px 0px -4% 0px" });
@@ -49,7 +57,7 @@ export function ScrollDino() {
     window.addEventListener("scroll", revealRest, { passive: true });
 
     // ── Duraklar ───────────────────────────────────────
-    type Stop = { el: HTMLElement; x: number; y: number; key: number; active: boolean };
+    type Stop = { el: HTMLElement | null; x: number; y: number; key: number; active: boolean };
     let stops: Stop[] = [];
     // Sayfaya göre konum: offset zinciri (belirme animasyonunun transform'u ölçümü bozmasın)
     const pos = (n: HTMLElement) => {
@@ -61,7 +69,8 @@ export function ScrollDino() {
       const top = page.getBoundingClientRect().top + window.scrollY;
       const vh = window.innerHeight;
       let prev = -Infinity;
-      stops = [...page.querySelectorAll<HTMLElement>(STOPS)].map((s) => {
+      const found = [...page.querySelectorAll<HTMLElement>(STOPS)].filter((s) => s.offsetParent && !s.closest(".splash, [hidden]"));
+      stops = found.map((s) => {
         const { px, py } = pos(s);
         const card = s.classList.contains("world");
         const x = card ? px + s.offsetWidth / 2 : px + Math.min(s.offsetWidth - 30, 70);
@@ -69,10 +78,22 @@ export function ScrollDino() {
         // Aynı satırdaki kartlar sırayla gelsin: her durak en az 110 px kaydırma sonra
         const key = Math.max(y + top - vh * 0.6, prev + 110);
         prev = key;
-        return { el: s, x, y, key, active: card && s.classList.contains("hud-card--active") };
+        return { el: s as HTMLElement | null, x, y, key, active: card && s.classList.contains("hud-card--active") };
       });
-      // Kısa sayfada son duraklar en fazla kaydırmanın ötesinde kalmasın: anahtarları sığdır
+      // Son durak: sayfanın dibi (alt orta; sağ altta rehber Dino durur); en aşağı kaydırınca Dino da en aşağıda
+      const bottom = root.scrollHeight - 8;
+      if (!stops.length || bottom - stops[stops.length - 1]!.y > 80) {
+        stops.push({ el: null, x: page.clientWidth / 2, y: bottom, key: Math.max(bottom - vh, prev + 110), active: false });
+      }
       const maxS = Math.max(0, root.scrollHeight - vh);
+      if (!landing) {
+        // Diğer sayfalar: konum kaydırma oranına bağlı; en üstte ilk başlıkta, en altta sayfanın dibinde
+        stops.sort((p, q) => p.y - q.y);
+        const y0 = stops[0]!.y, span = stops[stops.length - 1]!.y - y0;
+        stops.forEach((st, i) => { st.key = maxS < 1 ? (i === 0 ? 0 : Infinity) : span > 0 ? (maxS * (st.y - y0)) / span : 0; });
+        return;
+      }
+      // Kısa sayfada son duraklar en fazla kaydırmanın ötesinde kalmasın: anahtarları sığdır
       const k0 = Math.max(0, stops[0]?.key ?? 0);
       const kn = stops[stops.length - 1]?.key ?? 0;
       if (kn > maxS && stops.length > 1) {
@@ -102,6 +123,8 @@ export function ScrollDino() {
     // kısa çömelme → yay çizen zıplama → konma (sarsıntı + toz) → kısa bekleme. Hızlı kaydırmada
     // atlar biraz hızlanır ama hiçbir zaman ışınlanmaz.
     const ENTRY = { dx: -160, dy: -420 };
+    // Ana sayfada Dino hero'dan sonra her zamanki gibi yukarıdan girer; diğer sayfalarda eski konumundan zıplar
+    let from = landing ? null : carry; carry = null;
     const want = () => {
       const S = window.scrollY;
       let i = -1;
@@ -110,7 +133,10 @@ export function ScrollDino() {
     };
     const spot = (i: number) => {
       const first = stops[0];
-      if (i < 0 || !stops[i]) return first ? { x: first.x + ENTRY.dx, y: first.y + ENTRY.dy } : { x: 0, y: 0 };
+      if (i < 0 || !stops[i]) {
+        if (from) return { x: from.x, y: from.vy + window.scrollY };
+        return first ? { x: first.x + ENTRY.dx, y: first.y + ENTRY.dy } : { x: 0, y: 0 };
+      }
       return { x: stops[i]!.x, y: stops[i]!.y };
     };
     let cur = -1; // üzerinde durduğu durak (-1: sahnede değil)
@@ -157,7 +183,7 @@ export function ScrollDino() {
             cur = hop.to;
             hop = null;
             rest = 0.18;
-            if (cur >= 0) { squash = 1; landedOn = stops[cur]!.el; bump(landedOn); }
+            if (cur >= 0) { from = null; squash = 1; landedOn = stops[cur]!.el; if (landedOn) bump(landedOn); }
           }
         }
       } else {
@@ -166,7 +192,7 @@ export function ScrollDino() {
         x += (p.x - x) * Math.min(1, dt * 6);
         y += (p.y - y) * Math.min(1, dt * 6);
       }
-      const visTarget = cur >= 0 || (hop && hop.to >= 0) ? 1 : 0;
+      const visTarget = cur >= 0 || (hop && hop.to >= 0) || from ? 1 : 0;
       shown += (visTarget - shown) * Math.min(1, dt * 5);
 
       turn += (face - turn) * Math.min(1, dt * 10);
@@ -181,7 +207,7 @@ export function ScrollDino() {
 
       const size = el.offsetWidth;
       el.style.opacity = String(shown.toFixed(3));
-      el.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size - cheer).toFixed(1)}px, 0)`;
+      el.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px, ${(y - size - cheer - window.scrollY).toFixed(1)}px, 0)`;
       body.style.transform = `scale(${((1 + squash * 0.16) * turn).toFixed(3)}, ${(1 - squash * 0.18).toFixed(3)})`;
     };
     const loop = (now: number) => {
@@ -197,10 +223,11 @@ export function ScrollDino() {
       const should = motion() && !document.hidden && pastHero;
       el.hidden = !motion();
       if (should && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
-      if (!should && running) { running = false; cancelAnimationFrame(raf); }
+      if (!should && running) { running = false; cancelAnimationFrame(raf); if (!pastHero) el.style.opacity = "0"; } // fixed: hero'da ekranda asılı kalmasın
     };
     const heroIo = new IntersectionObserver(([e]) => { pastHero = !e || e.intersectionRatio < 0.6; sync(); }, { threshold: [0, 0.6, 1] });
     if (hero) heroIo.observe(hero);
+    if (from) shown = 1; else el.style.opacity = "0";
 
     measure();
     const ro = new ResizeObserver(() => measure());
@@ -209,19 +236,19 @@ export function ScrollDino() {
     document.addEventListener("visibilitychange", onVis);
     const mo = new MutationObserver(() => sync());
     mo.observe(root, { attributes: true, attributeFilter: ["data-motion"] });
-    page.dataset.scrollDino = "";
+    if (landing) landing.dataset.scrollDino = "";
     el.dataset.pose = "idle";
     sync();
 
     return () => {
+      if (shown > 0.5 && motion()) carry = { x, vy: y - window.scrollY };
       running = false; cancelAnimationFrame(raf);
       window.removeEventListener("scroll", revealRest);
       io.disconnect(); heroIo.disconnect(); ro.disconnect(); mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      delete page.dataset.scrollDino;
-      delete page.dataset.revealReady;
+      if (landing) { delete landing.dataset.scrollDino; delete landing.dataset.revealReady; }
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <div ref={ref} className="scroll-dino" aria-hidden="true">

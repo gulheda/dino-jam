@@ -7,6 +7,7 @@ import "@fontsource/space-grotesk/400.css";
 import "@fontsource/space-grotesk/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "@/styles/globals.css";
+import { ScrollDino } from "@/components/scene/ScrollDino";
 
 export const metadata: Metadata = {
   title: { default: "DINO JAM · BAÜN Oyun Geliştirme Kampı", template: "%s · DINO JAM" },
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <a href="#icerik" className="skip-link">İçeriğe atla</a>
         {children}
+        <ScrollDino />
       </body>
     </html>
   );
