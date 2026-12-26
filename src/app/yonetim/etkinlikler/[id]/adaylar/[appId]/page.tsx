@@ -90,7 +90,8 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
             {c.github ? (
               <dl className="kv">
                 <div><dt>Profil</dt><dd><a href={`https://github.com/${c.github.login}`} rel="noopener noreferrer" target="_blank">{c.github.login}</a></dd></div>
-                <div><dt>Repo / takipçi</dt><dd className="font-mono">{c.github.publicRepos} / {c.github.followers}</dd></div>
+                <div><dt>Açık repo</dt><dd className="font-mono">{c.github.publicRepos}</dd></div>
+                <div><dt>Son 1 yıl katkı</dt><dd className="font-mono">{c.github.contributionsLastYear ?? "okunamadı"}{c.github.activeDaysLastYear != null && ` · ${c.github.activeDaysLastYear} aktif gün`}</dd></div>
                 {c.github.accountCreatedAt && <div><dt>Hesap açılışı</dt><dd>{shortDate(c.github.accountCreatedAt)}</dd></div>}
                 {c.github.topLanguages.length > 0 && <div><dt>Diller</dt><dd>{c.github.topLanguages.join(", ")}</dd></div>}
               </dl>

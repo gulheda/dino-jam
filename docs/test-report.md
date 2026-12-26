@@ -810,3 +810,9 @@ Elle kontrol (görsel, test kapsamı dışı): SCR-01 masaüstü 1440×900 ve mo
 - **Hero:** kampüs sahnesinin ışıkları (3B diorama: yanıp sönen pencereler, ateş böcekleri) kaldırıldı; sahne sabit piksel resim olarak görünüyor.
 - **Dino her sayfada:** kök yerleşimde yaşar, sayfa değişince kaldığı ekran konumundan yeni sayfanın ilk başlığına zıplar; kaydırdıkça iner, en altta sayfanın alt ortasında durur (ana sayfa, /oyunlar, mobil /oyunlar ölçüldü). Kısa sayfada başlıkta kalır. Hareket kapalıyken gizli.
 - **Kontrol:** typecheck temiz, `next build` geçti, 62 dosya / 307 test geçti.
+
+## 2026-12-26 · GitHub değerlendirmesi: takipçi yerine katkı takvimi
+
+- Aday GitHub özetinden takipçi sayısı çıkarıldı (alınmıyor, saklanmıyor). Yerine açık repo sayısı ve profildeki katkı takvimi ("yeşil kareler"): son bir yıldaki katkı sayısı ve aktif gün sayısı. Migrasyon `0024_github_contributions` (drizzle-kit: şema ile birebir).
+- Gerçek GitHub'dan deneme: octocat 8 repo / 0 katkı; torvalds 13 repo / 4.105 katkı, 363 aktif gün. Katkı sayfası okunamazsa profil yine kaydedilir, alanlar boş kalır (`tests/unit/github-contributions.test.ts`); GitHub kesintisi AT-21 ile.
+- Kontrol: typecheck temiz, `next build` geçti, 63 dosya / 310 test geçti.

@@ -88,7 +88,7 @@ export default async function CandidatesPage({ params, searchParams }: {
                     <td><strong>{c.fullName}</strong><br /><span className="field__help">{CATEGORY_LABEL[c.category]} · {c.department} · {c.classYear}. sınıf</span>{!c.verified && <><br /><span className="badge badge--muted">{!c.emailVerifiedAt ? "E-POSTA DOĞRULANMADI" : "ÖĞRENCİLİK ONAYI BEKLİYOR"}</span></>}{listOf.get(c.id) && <><br /><span className={`badge ${listOf.get(c.id) === "ASİL" ? "badge--neon" : "badge--cyan"}`}>{listOf.get(c.id)}</span></>}</td>
                     <td className="font-mono">{formatGpa(c.gpaCenti)}</td>
                     <td>{c.gpaPoints > 0 && <span className="badge badge--neon">AGNO +{fmt(c.gpaPoints)}</span>} {c.classPriority && settings.selection.classYearBonus > 0 && <span className="badge badge--cyan">{c.classYear}. SINIF +{settings.selection.classYearBonus}</span>} {c.previousRejection && <span className="badge badge--brick">ÖNCEKİ RET +{settings.selection.previousRejectBonus}</span>}{c.bonus === 0 && "—"}</td>
-                    <td>{c.github ? <span className="font-mono">{c.github.publicRepos} repo · {c.github.followers} takipçi</span> : <span className="field__help">{GH[c.githubState]}</span>}</td>
+                    <td>{c.github ? <span className="font-mono">{c.github.publicRepos} repo · {c.github.contributionsLastYear ?? "?"} katkı</span> : <span className="field__help">{GH[c.githubState]}</span>}</td>
                     <td className="font-mono">{fmt(c.score)} <span className="field__help">({c.reviewCount})</span></td>
                     <td className="font-mono leaderboard__total">{fmt(c.total)}</td>
                     <td><StatusBadge status={b} label={l} /></td>
