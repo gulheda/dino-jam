@@ -40,7 +40,7 @@ DATABASE_URL=... APP_ORIGIN=... PLAY_ORIGIN=... FILES_DIR=/srv/dinojam/files npm
 ## 4. Demo hesaplar (NFR-OPS.2)
 
 `npm run db:demo -- --yes` şunları ekler:
-- 3 örnek etkinlik: 2027 yayında, 2026 taslak, 2025 arşiv;
+- 3 örnek etkinlik: 2027 başvurusu açık (Teknokent kamp + GameJam programı), 2026 eğitim kampı aşamasında (13 katılımcı, 8 oturum, yoklama, hakediş; eğitim 1 Ara 2026 – 14 Şub 2027), 2025 tamamlanmış ve arşivde;
 - her rol için bir demo hesap;
 - arşivde Hall of Fame;
 - medya duvarı;
