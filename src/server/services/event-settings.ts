@@ -21,7 +21,9 @@ export const SETTINGS_SCHEMA = {
     priorityClassYears: z.array(int(1, 6)).max(6),
     classYearBonus: int(0, 100), previousRejectBonus: int(0, 100), waitlistSize: int(0, 200), confirmationDays: int(1, 30),
     /** AGNO katkısı: 4,00 ortalama bu kadar puan getirir, diğerleri orantılı (0 kapalı). */
-    gpaBonus: int(0, 100).default(0),
+    gpaBonus: int(0, 100).default(20),
+    /** GitHub katkısı: son 1 yıl 300+ katkı ve 10+ açık repo bu kadar puan getirir, azı orantılı (0 kapalı). */
+    githubBonus: int(0, 100).default(10),
   }),
   /** Vitrin görünürlüğü (ödev 02 "görünürlük ayarları"): açılış sayfasında hangi bölümler gösterilir. */
   visibility: z.object({ showQuota: z.boolean(), showTeam: z.boolean(), showSponsors: z.boolean(), showFaq: z.boolean(), showRules: z.boolean() }),
@@ -73,7 +75,7 @@ export type SettingsSection = keyof typeof SETTINGS_SCHEMA;
 export type EventSettings = { [K in SettingsSection]: z.output<(typeof SETTINGS_SCHEMA)[K]> };
 
 export const DEFAULT_SETTINGS: EventSettings = {
-  selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3, gpaBonus: 0 },
+  selection: { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3, gpaBonus: 20, githubBonus: 10 },
   faculties: { text: DEFAULT_FACULTIES },
   visibility: { showQuota: true, showTeam: true, showSponsors: true, showFaq: true, showRules: true },
   attendance: { thresholdPercent: 70, qrTtlSeconds: 30 },

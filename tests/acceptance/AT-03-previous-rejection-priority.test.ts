@@ -27,6 +27,8 @@ describe("AT-03 Önceki yıl reddedilen aday tanınır ve önceliklendirilir", (
     ids.fresh = (await insertApplication(db, ev27, { studentNo: "202233333", fullName: "Yeni Aday", classYear: 4 })).id;
     ids.second = (await insertApplication(db, ev27, { studentNo: "202344444", fullName: "İkinci Sınıf", classYear: 2 })).id;
     for (const id of Object.values(ids)) await saveReview(db, org, id, { scores });
+    // Bu test yalnızca ödevdeki öncelik bonuslarını ölçer; AGNO ve GitHub katkısı kapalı.
+    await updateEventSettings(db, org, ev27, "selection", { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 5, waitlistSize: 10, confirmationDays: 3, gpaBonus: 0, githubBonus: 0 });
   });
 
   const row = async (id: string) => (await listCandidates(db, org, ev27)).find((c) => c.id === id)!;
@@ -51,7 +53,7 @@ describe("AT-03 Önceki yıl reddedilen aday tanınır ve önceliklendirilir", (
   });
 
   it("bonuslar yapılandırma merkezinden gelir (kodda sabit değil)", async () => {
-    await updateEventSettings(db, org, ev27, "selection", { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 20, waitlistSize: 10, confirmationDays: 3 });
+    await updateEventSettings(db, org, ev27, "selection", { priorityClassYears: [2, 3], classYearBonus: 10, previousRejectBonus: 20, waitlistSize: 10, confirmationDays: 3, gpaBonus: 0, githubBonus: 0 });
     expect((await row(ids.rejectedBefore!)).total).toBe(90);
     const order = (await listCandidates(db, org, ev27)).map((c) => c.fullName);
     expect(order[0]).toBe("Önceki Ret");

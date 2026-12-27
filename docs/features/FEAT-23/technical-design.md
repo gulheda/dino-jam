@@ -38,7 +38,8 @@ Kaynak: ödev metni maddeleri 02, 03, 04 ve 10; eksiklerin tamamı `docs/odev-uy
 - İkisi de doluysa toplamları `quota` değerine eşit olmalıdır. Bu kural servis katmanında denetlenir.
 
 **Ayarlar:**
-- `selection.gpaBonus` (0–100, varsayılan 0): AGNO 4,00 olan adayın alacağı katkı puanı.
+- `selection.gpaBonus` (0–100, varsayılan 20): AGNO 4,00 olan adayın alacağı katkı puanı.
+- `selection.githubBonus` (0–100, varsayılan 10): GitHub katkısı; %70 son 1 yıl katkı (300'de tavan), %30 açık repo (10'da tavan). `githubPoints()` `review.ts` içinde.
 - `faculties.text`: fakülte ve bölüm listesi, her satırda `Fakülte: Bölüm, Bölüm` biçiminde.
 
 ## 3. Servisler
@@ -79,7 +80,8 @@ Kaynak: ödev metni maddeleri 02, 03, 04 ve 10; eksiklerin tamamı `docs/odev-uy
 
 **`listCandidates`**
 - Yeni süzgeçler: `category`, `minGpaCenti`. Yeni sıralama: `gpa`.
-- `bonus` değerine AGNO katkısı da eklenir: `AGNO / 4 × gpaBonus`.
+- `bonus` değerine AGNO katkısı (`AGNO / 4 × gpaBonus`) ve GitHub katkısı eklenir. "Yalnızca öncelikliler" filtresi bunlara değil, sınıf önceliği ve önceki ret işaretine bakar.
+- Otomatik transkript ön incelemesi (`services/transcript.ts`, `unpdf`): PDF metninden son AGNO, "Balıkesir Üniversitesi" ibaresi ve öğrenci numarası okunur, aday kartında beyanla karşılaştırılır. Yalnızca ipucudur; öğrencilik onayı yine organizatördedir. Taranmış PDF'te metin yoksa "elle incele" uyarısı çıkar.
 
 ## 4. Eş zamanlılık
 

@@ -65,6 +65,7 @@ export default async function SettingsPage({ params, searchParams }: { params: P
               {num("waitlistSize", "Yedek liste", st.selection.waitlistSize, 0, 200, "Kişi")}
               {num("confirmationDays", "Katılım onay süresi", st.selection.confirmationDays, 1, 30, "Gün")}
               {num("gpaBonus", "AGNO katkısı", st.selection.gpaBonus, 0, 100, "4,00 ortalamanın getirdiği puan; diğerleri orantılı. 0 kapalı")}
+              {num("githubBonus", "GitHub katkısı", st.selection.githubBonus, 0, 100, "300+ yıllık katkı ve 10+ repo bu puanı alır; azı orantılı. 0 kapalı")}
             </div>
             {save}
           </ActionForm>

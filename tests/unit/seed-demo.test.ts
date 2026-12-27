@@ -83,6 +83,16 @@ describe("demo hesaplar", () => {
     expect(list.primary.length + list.waitlist.length).toBe(5);
     expect(list.unverified).toBe(1);
     expect(list.unreviewed).toBe(2);
+    // Demo transkriptleri metin içerir: otomatik kontrol okur, Kerem'in beyanı transkriptten yüksek.
+    const { checkTranscript } = await import("@/server/services/transcript");
+    const { applications } = await import("@/server/db/schema");
+    const orgActor = await loadActor(db, org!.id);
+    const apps = await db.select({ id: applications.id, name: applications.fullName, gpa: applications.gpaCenti }).from(applications).where(eq(applications.eventId, evId));
+    for (const a of apps) {
+      const tc = await checkTranscript(db, store, orgActor, a.id);
+      expect(tc).toMatchObject({ hasText: true, isBaun: true, studentNoFound: true });
+      expect(tc!.gpaCenti).toBe(a.name === "Kerem Öztürk" ? a.gpa! - 20 : a.gpa);
+    }
   });
 
   it("profil demosu: etkinlik konumu, ekip unvanları, 2025 arşivinde program ve eğitmen; ikinci çağrı bir şey eklemez", async () => {

@@ -22,6 +22,10 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const normNo = (s: string) => s.replace(/\s/g, "");
 
 /** Değerlendirici puanı: Σ (puan/10 × ağırlık), 0–100. Eksik kriter 0 sayılır. */
+/** GitHub puanı: %70 son 1 yıl katkı (300'de tavan), %30 açık repo (10'da tavan); veri yoksa 0. */
+export const githubPoints = (gh: { publicRepos: number; contributionsLastYear: number | null } | null, max: number) =>
+  gh ? round1(max * (0.7 * Math.min((gh.contributionsLastYear ?? 0) / 300, 1) + 0.3 * Math.min(gh.publicRepos / 10, 1))) : 0;
+
 export const weighted = (scores: Record<string, number>, criteria: Criteria) =>
   criteria.reduce((sum, c) => sum + ((scores[c.name] ?? 0) / 10) * c.weight, 0);
 
@@ -73,14 +77,15 @@ export async function listCandidates(db: Db, actor: Actor, eventId: string, f: C
     const classPriority = sel.priorityClassYears.includes(a.classYear);
     // AGNO katkısı: 4,00 → gpaBonus puan, orantılı; ortalaması olmayan eski kayıt 0 alır.
     const gpaPoints = a.gpaCenti === null ? 0 : round1((a.gpaCenti / 400) * sel.gpaBonus);
-    const bonus = round1((classPriority ? sel.classYearBonus : 0) + (previousRejection ? sel.previousRejectBonus : 0) + gpaPoints);
-    const verified = !!a.emailVerifiedAt && !!a.studentVerifiedAt;
     const snap = snaps.find((s) => s.applicationId === a.id) ?? null;
+    const ghPoints = githubPoints(snap, sel.githubBonus);
+    const bonus = round1((classPriority ? sel.classYearBonus : 0) + (previousRejection ? sel.previousRejectBonus : 0) + gpaPoints + ghPoints);
+    const verified = !!a.emailVerifiedAt && !!a.studentVerifiedAt;
     const job = jobRows.find((j) => j.appId === a.id);
     const githubState: GithubState = snap ? "ok" : !job ? "none" : job.status === "failed" ? "failed" : job.attempts > 0 ? "retrying" : "pending";
     const { studentNo: _no, email: _e, ...pub } = a;
     return {
-      ...pub, score, reviewCount: rs.length, previousRejection, classPriority, gpaPoints, bonus, verified,
+      ...pub, score, reviewCount: rs.length, previousRejection, classPriority, gpaPoints, githubPoints: ghPoints, bonus, verified,
       total: score === null ? null : round1(score + bonus),
       github: snap && { login: snap.login, publicRepos: snap.publicRepos, contributionsLastYear: snap.contributionsLastYear, activeDaysLastYear: snap.activeDaysLastYear, topLanguages: snap.topLanguages, accountCreatedAt: snap.accountCreatedAt },
       githubState,
@@ -94,7 +99,7 @@ export async function listCandidates(db: Db, actor: Actor, eventId: string, f: C
     sort === "date" ? p.createdAt.getTime() - q.createdAt.getTime()
       : sort === "gpa" ? (byNull(q.gpaCenti) - byNull(p.gpaCenti)) || (byNull(q.total) - byNull(p.total))
       : (byNull(sort === "score" ? q.score : q.total) - byNull(sort === "score" ? p.score : p.total)) || p.createdAt.getTime() - q.createdAt.getTime());
-  const filtered = f.priorityOnly ? rows.filter((r) => r.bonus > 0) : rows;
+  const filtered = f.priorityOnly ? rows.filter((r) => r.classPriority || r.previousRejection) : rows;
   return filtered.map(({ _private: _p, ...r }) => r);
 }
 
