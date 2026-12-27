@@ -19,3 +19,15 @@ describe("GitHub katkı takvimi", () => {
     expect(parseContributions("<html>beklenmeyen sayfa</html>")).toBeNull();
   });
 });
+
+import { githubPoints } from "@/server/services/review";
+
+describe("githubPoints", () => {
+  it("katkı %70, repo %30 ağırlıkla; tavanlar 300 katkı ve 10 repo", () => {
+    expect(githubPoints(null, 10)).toBe(0);
+    expect(githubPoints({ publicRepos: 20, contributionsLastYear: 900 }, 10)).toBe(10);
+    expect(githubPoints({ publicRepos: 5, contributionsLastYear: 150 }, 10)).toBe(5); // 3,5 + 1,5
+    expect(githubPoints({ publicRepos: 8, contributionsLastYear: null }, 10)).toBe(2.4);
+    expect(githubPoints({ publicRepos: 20, contributionsLastYear: 900 }, 0)).toBe(0);
+  });
+});

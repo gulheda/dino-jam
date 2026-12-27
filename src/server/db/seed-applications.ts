@@ -1,13 +1,38 @@
 import { createHash } from "node:crypto";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, like } from "drizzle-orm";
 import { randomToken, tokenHash } from "../auth/tokens";
 import type { BlobStore } from "../storage";
 import type { Db } from "./client";
 import { applicationReviews, applications, events, files, users } from "./schema";
 
-/** Sentetik transkript: gerçek öğrenci verisi değil, yalnızca PDF imzasını geçen küçük bir belge. */
-const pdf = (name: string, gpa: string) =>
-  new TextEncoder().encode(`%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\n% SENTETIK TRANSKRIPT - ${name} - AGNO ${gpa}\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
+/** Metin içeren en küçük geçerli PDF (Helvetica, yalnızca ASCII). Demo transkriptleri ve testler için. */
+export function textPdf(lines: string[]): Uint8Array {
+  const body = lines.map((l, i) => `BT /F1 10 Tf 40 ${780 - i * 14} Td (${l.replace(/[()\\]/g, "")}) Tj ET`).join("\n");
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${body.length} >>\nstream\n${body}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let out = "%PDF-1.4\n";
+  const offs = objs.map((o, i) => { const at = out.length; out += `${i + 1} 0 obj\n${o}\nendobj\n`; return at; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new TextEncoder().encode(out);
+}
+
+const ascii = (s: string) => s.replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u")
+  .replace(/Ç/g, "C").replace(/Ğ/g, "G").replace(/İ/g, "I").replace(/Ö/g, "O").replace(/Ş/g, "S").replace(/Ü/g, "U");
+
+/** Sentetik BAÜN transkripti: uydurma ad, 9999'lu numara; gerçek öğrenci verisi değil. */
+const transcript = (name: string, studentNo: string, gpaCenti: number) => textPdf([
+  "T.C. Balikesir Universitesi", "Not Durum Belgesi (SENTETIK DEMO)", `Ad Soyad: ${ascii(name)}`, `Ogrenci No: ${studentNo}`,
+  `AGNO: ${(gpaCenti / 100).toFixed(2).replace(".", ",")}`,
+]);
+/** Demoda otomatik kontrolün uyarısı görülsün diye bir adayın transkripti beyanından düşük. */
+const transcriptGpa = (name: string, gpa: number) => (name === "Kerem Öztürk" ? gpa - 20 : gpa);
 
 type Demo = [name: string, category: "programmer" | "designer", classYear: number, gpa: number, verified: "both" | "email" | "none", scores: [number, number, number] | null];
 
@@ -28,13 +53,13 @@ export async function seedApplicationsDemo(db: Db, store: BlobStore) {
   const [ev] = await db.select({ id: events.id }).from(events).where(eq(events.slug, "dino-jam-2027"));
   if (!ev) return false;
   const [{ n } = { n: 0 }] = await db.select({ n: count() }).from(applications).where(eq(applications.eventId, ev.id));
-  if (n > 0) return false;
+  if (n > 0) return refreshOldTranscripts(db, store, ev.id);
   const [org] = await db.select({ id: users.id }).from(users).where(eq(users.email, "organizator@demo.dinojam.test"));
   const now = Date.now();
   let i = 0;
   for (const [name, category, classYear, gpa, verified, scores] of DEMO) {
     i++;
-    const bytes = pdf(name, (gpa / 100).toFixed(2));
+    const bytes = transcript(name, `99990${String(i).padStart(4, "0")}`, transcriptGpa(name, gpa));
     const storageKey = `transcripts/${randomToken()}`;
     await store.put(storageKey, bytes);
     const [file] = await db.insert(files).values({
@@ -61,4 +86,21 @@ export async function seedApplicationsDemo(db: Db, store: BlobStore) {
     }
   }
   return true;
+}
+
+/** Eski demo transkriptleri metinsizdi; otomatik kontrol okuyabilsin diye bir kez yenilenir (tekrar çalışınca bir şey yapmaz). */
+async function refreshOldTranscripts(db: Db, store: BlobStore, eventId: string) {
+  const rows = await db.select({ fileId: files.id, key: files.storageKey, name: applications.fullName, no: applications.studentNo, gpa: applications.gpaCenti })
+    .from(applications).innerJoin(files, eq(files.id, applications.transcriptFileId))
+    .where(and(eq(applications.eventId, eventId), like(applications.studentNo, "99990%")));
+  let changed = false;
+  for (const r of rows) {
+    const old = await store.get(r.key);
+    if (!old || !new TextDecoder().decode(old).includes("SENTETIK TRANSKRIPT")) continue;
+    const bytes = transcript(r.name, r.no, transcriptGpa(r.name, r.gpa ?? 300));
+    await store.put(r.key, bytes);
+    await db.update(files).set({ sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") }).where(eq(files.id, r.fileId));
+    changed = true;
+  }
+  return changed;
 }

@@ -15,6 +15,8 @@ import { orNotFound } from "@/server/auth/guards";
 import { getDb } from "@/server/db/client";
 import { getApplicationForm } from "@/server/services/application";
 import { getCandidate, listCandidates } from "@/server/services/review";
+import { checkTranscript } from "@/server/services/transcript";
+import { getStore } from "@/server/storage";
 import { CATEGORY_LABEL, formatGpa } from "@/server/services/application.schema";
 
 export const metadata: Metadata = { title: "Aday kartı" };
@@ -35,6 +37,8 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
   const fields = await getApplicationForm(db).then((f) => (f.event.id === id ? f.fields : []), () => []);
   const label = (k: string) => fields.find((f) => f.key === k)?.label ?? k;
   const [b, l] = APP_STATUS[c.status] ?? ["pending", c.status];
+  const tc = c.transcriptFileId ? await checkTranscript(db, getStore(), s.actor, c.id).catch(() => null) : null;
+  const ok = (v: boolean, yes: string, no: string) => (v ? `✓ ${yes}` : `⚠ ${no}`);
 
   return (
     <div className="candidate">
@@ -54,7 +58,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
               <div><dt>AGNO</dt><dd className="font-mono">{formatGpa(c.gpaCenti)}{c.gpaPoints > 0 && <span className="field__help"> (+{fmt(c.gpaPoints)} puan)</span>}</dd></div>
               <div><dt>Kategori</dt><dd>{CATEGORY_LABEL[c.category]}</dd></div>
               <div><dt>Başvuru</dt><dd>{shortDate(c.createdAt)}{c.updatedAt && <span className="field__help"> · güncellendi {shortDate(c.updatedAt)}</span>}</dd></div>
-              <div><dt>Öncelik</dt><dd>{c.bonus > 0 ? `+${c.bonus} (${[c.classPriority && "sınıf", c.previousRejection && "önceki yıl ret"].filter(Boolean).join(", ")})` : "—"}</dd></div>
+              <div><dt>Bonus</dt><dd>{c.bonus > 0 ? `+${fmt(c.bonus)} (${[c.classPriority && "sınıf", c.previousRejection && "önceki yıl ret", c.gpaPoints > 0 && "AGNO", c.githubPoints > 0 && "GitHub"].filter(Boolean).join(", ")})` : "—"}</dd></div>
             </dl>
             {c.transcriptFileId ? <a className="pixel-btn pixel-btn--secondary" href={`/api/dosyalar/${c.transcriptFileId}`}>Transkripti indir (PDF)</a> : <p className="field__help">Transkript yok.</p>}
           </HudCard>
@@ -63,7 +67,14 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
               <div><dt>E-posta</dt><dd>{c.emailVerifiedAt ? `Doğrulandı · ${shortDate(c.emailVerifiedAt)}` : "Aday takip bağlantısını henüz açmadı"}</dd></div>
               <div><dt>Öğrencilik</dt><dd>{c.studentVerifiedAt ? `Transkriptten onaylandı · ${shortDate(c.studentVerifiedAt)}` : "Onay bekliyor"}</dd></div>
             </dl>
-            <p className="field__help">OBS bağlantısı yok: transkripti indirip BAÜN öğrencisi olduğunu ve not ortalamasını kontrol et. İkisi de doğrulanmadan aday kabul edilemez.</p>
+            {tc && (tc.hasText ? (
+              <dl className="kv" aria-label="Otomatik transkript kontrolü">
+                <div><dt>Transkriptte AGNO</dt><dd className="font-mono">{tc.gpaCenti === null ? "⚠ okunamadı" : ok(c.gpaCenti !== null && Math.abs(tc.gpaCenti - c.gpaCenti) <= 1, `${formatGpa(tc.gpaCenti)}, beyanla aynı`, `${formatGpa(tc.gpaCenti)}, beyan ${formatGpa(c.gpaCenti)}`)}</dd></div>
+                <div><dt>Okul</dt><dd>{ok(tc.isBaun, "Balıkesir Üniversitesi yazıyor", "Balıkesir Üniversitesi ibaresi bulunamadı")}</dd></div>
+                <div><dt>Öğrenci no</dt><dd>{ok(tc.studentNoFound, "transkriptte geçiyor", "transkriptte bulunamadı")}</dd></div>
+              </dl>
+            ) : <p className="field__help">⚠ Transkriptte okunabilir metin yok (taranmış olabilir); elle incele.</p>)}
+            <p className="field__help">Otomatik kontrol yalnızca ipucudur. OBS bağlantısı yok: transkripti indirip BAÜN öğrencisi olduğunu ve not ortalamasını kontrol et. İkisi de doğrulanmadan aday kabul edilemez.</p>
             {c.canReview && ["submitted", "under_review", "waitlisted"].includes(c.status) && (c.studentVerifiedAt ? (
               <ActionForm action={verifyStudentAction} hidden={{ applicationId: c.id, eventId: id, verified: "0" }} className="inline-form"><SubmitButton variant="secondary" pendingText="…">Öğrencilik onayını kaldır</SubmitButton></ActionForm>
             ) : c.transcriptFileId && (
@@ -92,6 +103,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
                 <div><dt>Profil</dt><dd><a href={`https://github.com/${c.github.login}`} rel="noopener noreferrer" target="_blank">{c.github.login}</a></dd></div>
                 <div><dt>Açık repo</dt><dd className="font-mono">{c.github.publicRepos}</dd></div>
                 <div><dt>Son 1 yıl katkı</dt><dd className="font-mono">{c.github.contributionsLastYear ?? "okunamadı"}{c.github.activeDaysLastYear != null && ` · ${c.github.activeDaysLastYear} aktif gün`}</dd></div>
+                <div><dt>Otomatik puan</dt><dd className="font-mono">+{fmt(c.githubPoints)}</dd></div>
                 {c.github.accountCreatedAt && <div><dt>Hesap açılışı</dt><dd>{shortDate(c.github.accountCreatedAt)}</dd></div>}
                 {c.github.topLanguages.length > 0 && <div><dt>Diller</dt><dd>{c.github.topLanguages.join(", ")}</dd></div>}
               </dl>
