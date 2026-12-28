@@ -14,6 +14,11 @@ describe("parseTranscript", () => {
     expect(r).toEqual({ hasText: true, gpaCenti: 308, isBaun: false, studentNoFound: false });
   });
 
+  it("BAÜN düzeni: GNO ile sayı arasında parantezli İngilizce karşılık, açıklama satırları sayısız", () => {
+    const t = "Balıkesir Üniversitesi (4.0 Scale) 3.12: Genel Not Ortalaması (Cumulative GPA) Kredi Türü ... DNO: (GPA) 3.40 GNO: (CGPA) 3.12 ... DNO: Dönem Not Ortalaması (Grade Point Average) GNO: Genel Not Ortalaması (Cumulative Grade Point Average) KL: Kaldı";
+    expect(parseTranscript(t, "1").gpaCenti).toBe(312);
+  });
+
   it("metin yoksa ya da ortalama yoksa null döner", () => {
     expect(parseTranscript("   ", "1")).toMatchObject({ hasText: false, gpaCenti: null });
     expect(parseTranscript("Balıkesir Üniversitesi YANO 3,10", "1").gpaCenti).toBeNull();

@@ -15,8 +15,9 @@ export type TranscriptCheck = {
   studentNoFound: boolean;
 };
 
-// shortcut: etiketler BAÜN OBS ve e-Devlet transkript düzenine göre tahmin; gerçek bir BAÜN transkriptiyle denenmedi, okunamazsa komisyon elle bakar.
-const GPA_RE = /(?:A\s?G\s?N\s?O|G\s?A\s?N\s?O|\bG\s?N\s?O|A[ğg][ıi]rl[ıi]kl[ıi]\s+Genel\s+Not\s+Ortalamas[ıi]|Genel\s+(?:A[ğg][ıi]rl[ıi]kl[ıi]\s+)?Not\s+Ortalamas[ıi])\s*[:=]?\s*([0-4][.,]\d{1,2})\b/giu;
+// BAÜN transkripti "GNO: (CGPA) 2.73" yazar (2026-12-28 gerçek belgeyle görüldü); parantezli İngilizce karşılık atlanır.
+// shortcut: diğer etiketler tahmin; okunamazsa komisyon elle bakar.
+const GPA_RE = /(?:A\s?G\s?N\s?O|G\s?A\s?N\s?O|\bG\s?N\s?O|A[ğg][ıi]rl[ıi]kl[ıi]\s+Genel\s+Not\s+Ortalamas[ıi]|Genel\s+(?:A[ğg][ıi]rl[ıi]kl[ıi]\s+)?Not\s+Ortalamas[ıi])\s*[:=]?\s*(?:\([^)]{0,40}\)\s*)?([0-4][.,]\d{1,2})\b/giu;
 
 /** Transkript metninden AGNO, BAÜN ibaresi ve öğrenci numarası (saf fonksiyon). Birden çok AGNO varsa sonuncusu güncel olandır. */
 export function parseTranscript(text: string, studentNo: string): TranscriptCheck {
