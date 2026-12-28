@@ -98,8 +98,11 @@ async function refreshOldTranscripts(db: Db, store: BlobStore, eventId: string) 
     const old = await store.get(r.key);
     if (!old || !new TextDecoder().decode(old).includes("SENTETIK TRANSKRIPT")) continue;
     const bytes = transcript(r.name, r.no, transcriptGpa(r.name, r.gpa ?? 300));
-    await store.put(r.key, bytes);
-    await db.update(files).set({ sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") }).where(eq(files.id, r.fileId));
+    // Depo aynı anahtara ikinci yazımı reddeder: yeni anahtara yaz, kaydı çevir, eskisini sil.
+    const storageKey = `transcripts/${randomToken()}`;
+    await store.put(storageKey, bytes);
+    await db.update(files).set({ storageKey, sizeBytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") }).where(eq(files.id, r.fileId));
+    await store.delete(r.key);
     changed = true;
   }
   return changed;

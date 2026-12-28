@@ -93,6 +93,18 @@ describe("demo hesaplar", () => {
       expect(tc).toMatchObject({ hasText: true, isBaun: true, studentNoFound: true });
       expect(tc!.gpaCenti).toBe(a.name === "Kerem Öztürk" ? a.gpa! - 20 : a.gpa);
     }
+    // Canlıdaki eski metinsiz demo transkripti: tekrar yazmayı reddeden veritabanı deposunda bir kez yenilenir.
+    const { dbStore } = await import("@/server/storage");
+    const { files } = await import("@/server/db/schema");
+    const strict = dbStore(async () => db);
+    const [ece] = await db.select({ fileId: applications.transcriptFileId }).from(applications).where(eq(applications.fullName, "Ece Yıldırım"));
+    await strict.put("transcripts/eskidemotranskriptanahtari", new TextEncoder().encode("%PDF-1.7\n% SENTETIK TRANSKRIPT - eski\n%%EOF\n"));
+    await db.update(files).set({ storageKey: "transcripts/eskidemotranskriptanahtari" }).where(eq(files.id, ece!.fileId!));
+    expect(await seedApplicationsDemo(db, strict)).toBe(true);
+    expect(await seedApplicationsDemo(db, strict)).toBe(false);
+    expect(await strict.get("transcripts/eskidemotranskriptanahtari")).toBeNull();
+    const eceApp = apps.find((a) => a.name === "Ece Yıldırım")!;
+    expect(await checkTranscript(db, strict, orgActor, eceApp.id)).toMatchObject({ hasText: true, gpaCenti: eceApp.gpa });
   });
 
   it("profil demosu: etkinlik konumu, ekip unvanları, 2025 arşivinde program ve eğitmen; ikinci çağrı bir şey eklemez", async () => {
