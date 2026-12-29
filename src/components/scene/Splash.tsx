@@ -17,7 +17,7 @@ const TILES = Array.from({ length: COLS * ROWS }, (_, i) => {
 });
 
 /**
- * Açılış animasyonu (ana sayfa her yüklendiğinde bir kez; site içi gezinmede tekrar etmez). <html data-intro="play"> değerini
+ * Açılış animasyonu (sekme başına bir kez, ilk ana sayfa yüklemesinde; sonra tekrar etmez). <html data-intro="play"> değerini
  * layout'taki satır içi betik ilk boyamadan önce koyar; hareket kapalıysa hiç oynamaz.
  * Tıklama veya herhangi bir tuş anında atlar ve sahneyi son hâline getirir.
  */
