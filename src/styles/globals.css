@@ -152,11 +152,12 @@ a { color: var(--color-accent-cyan); }
 .topbar__index { display: none; margin-left: auto; }
 .topbar__index summary { list-style: none; cursor: pointer; font-family: var(--font-hud); font-size: 13px; padding: var(--space-2) var(--space-3); border: 2px solid var(--color-accent-cyan); color: var(--color-accent-cyan); }
 .topbar__index nav { position: absolute; right: var(--space-3); top: 64px; display: grid; background: var(--color-bg-surface); border: 2px solid var(--color-line); min-width: 220px; }
+.topbar__index nav .prefs { padding: var(--space-3); flex-wrap: wrap; }
 .topbar__index nav a { padding: var(--space-3); font-family: var(--font-hud); font-size: 14px; color: var(--color-text); text-decoration: none; border-bottom: 1px solid var(--color-line); }
 @media (max-width: 900px) {
   .topbar__nav { display: none; }
   .topbar__index { display: block; }
-  .topbar .prefs { display: none; }
+  .topbar__inner > .prefs { display: none; }
 }
 
 .prefs { display: flex; gap: var(--space-2); }

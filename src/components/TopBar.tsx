@@ -31,6 +31,7 @@ export async function TopBar() {
           <nav aria-label="Ana menü (mobil)">
             {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
             {logout}
+            <Preferences />
           </nav>
         </details>
       </div>
