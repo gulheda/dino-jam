@@ -8,7 +8,7 @@
 Başvurudan arşive, bir kampın bütün yolculuğu tek bir piksel dünyada.
 
 [![Canlı](https://img.shields.io/badge/canl%C4%B1-dino--jam.onrender.com-8CFF3F?style=for-the-badge&labelColor=0B1A3A)](https://dino-jam.onrender.com)
-[![Testler](https://img.shields.io/badge/testler-316%20ge%C3%A7ti-2FD4E6?style=for-the-badge&labelColor=0B1A3A)](docs/test-report.md)
+[![Testler](https://img.shields.io/badge/testler-317%20ge%C3%A7ti-2FD4E6?style=for-the-badge&labelColor=0B1A3A)](docs/test-report.md)
 [![Kabul testleri](https://img.shields.io/badge/kabul%20testleri-24%2F24-2FD4E6?style=for-the-badge&labelColor=0B1A3A)](tests/acceptance/)
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000?logo=nextdotjs&logoColor=white)
@@ -133,7 +133,7 @@ Her özellik (FEAT) veritabanından ekrana kadar tek parça, bir "dikey dilim" o
 | 📋 Ödev maddesi → gereksinim | 27 → 79 fonksiyonel gereksinim |
 | 🧩 Dikey dilim | 28 (FEAT-00 … FEAT-27) |
 | ✅ Kabul testi | 24 / 24 geçiyor |
-| 🧪 Test | 65 dosya, 316 test (birim, kabul, eşzamanlılık, güvenlik, performans) |
+| 🧪 Test | 65 dosya, 317 test (birim, kabul, eşzamanlılık, güvenlik, performans) |
 | 🗄️ Veritabanı | 65 tablo, 25 migrasyon |
 | 🖥️ Sayfa | 59 (vitrin, lobi, oyuncu, usta, jüri, kontrol odası) |
 | 🌿 Git | 70+ anlamlı commit, özellik dalları ve merge'ler, [sürüm notları](docs/surum-notlari.md) |
