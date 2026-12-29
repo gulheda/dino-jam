@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getDb } from "@/server/db/client";
 import { unreadCount } from "@/server/services/notifications";
-import { logoutAction, switchRoleAction } from "@/app/actions/auth";
+import { switchRoleAction } from "@/app/actions/auth";
 import { ROLE_LABEL } from "@/lib/format";
 import type { SessionInfo } from "@/server/services/auth";
 
@@ -19,7 +19,7 @@ function Bell({ unread }: { unread: number }) {
   );
 }
 
-/** HUD çubuğu: KARAKTER SEÇ + bildirim zili + kullanıcı adı + Çıkış. JS kapalıyken de çalışır (Uygula düğmesi). */
+/** HUD çubuğu: KARAKTER SEÇ + bildirim zili + kullanıcı adı (Çıkış üst menüde). JS kapalıyken de çalışır (Uygula düğmesi). */
 export async function PanelBar({ s }: { s: SessionInfo }) {
   const unread = await unreadCount(await getDb(), s.actor).catch(() => 0);
   const active = `${s.session.activeEventId ?? ""}|${s.session.activeRole ?? ""}`;
@@ -41,7 +41,6 @@ export async function PanelBar({ s }: { s: SessionInfo }) {
         )}
         <Bell unread={unread} />
         <span className="panelbar__user">{s.user.fullName}</span>
-        <form action={logoutAction}><button type="submit" className="pixel-btn pixel-btn--secondary">Çıkış</button></form>
       </div>
     </div>
   );

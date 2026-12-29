@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Dino } from "./ui/Dino";
 import { Preferences } from "./ui/Preferences";
+import { logoutAction } from "@/app/actions/auth";
 import { currentSession } from "@/server/auth/current";
 
 const LINKS = [
@@ -10,7 +11,10 @@ const LINKS = [
 
 export async function TopBar() {
   // Giriş yapmış kişiye "Giriş" yerine kendi paneli gösterilir.
-  const links = [...LINKS, (await currentSession()) ? ["/panel", "Panel"] as const : ["/giris", "Giriş"] as const];
+  const session = await currentSession();
+  const links = [...LINKS, session ? ["/panel", "Panel"] as const : ["/giris", "Giriş"] as const];
+  // Çıkış her sayfada: tek yer burası (panel çubuğunda ayrıca yok).
+  const logout = session && <form action={logoutAction} className="topbar__logout"><button type="submit">Çıkış</button></form>;
   return (
     <header className="topbar">
       <div className="container topbar__inner">
@@ -19,12 +23,14 @@ export async function TopBar() {
         </Link>
         <nav className="topbar__nav" aria-label="Ana menü">
           {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+          {logout}
         </nav>
         <Preferences />
         <details className="topbar__index">
           <summary>INDEX</summary>
           <nav aria-label="Ana menü (mobil)">
             {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+            {logout}
           </nav>
         </details>
       </div>
