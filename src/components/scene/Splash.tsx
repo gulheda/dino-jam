@@ -55,7 +55,14 @@ export function Splash({ title }: { title: string }) {
   }, []);
 
   return (
-    <div className="splash" aria-hidden="true" onClick={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()}>
+    <div className="splash" aria-hidden="true" onClick={(e) => {
+      (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.();
+      // Açılış kapanınca altta kalan düğme/bağlantı da aynı tıklamayla çalışsın (ilk tıklama yutulmasın).
+      const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("a, button, summary, label, select, input");
+      if (!under || under.closest(".splash")) return;
+      if (under instanceof HTMLSelectElement || under instanceof HTMLInputElement) under.focus();
+      else under.click();
+    }}>
       <InviteIntro title={title} onDone={() => (window as unknown as { __dinoSkip?: () => void }).__dinoSkip?.()} />
       <p className="intro3d__hint">Atlamak için bir tuşa bas ya da tıkla</p>
       <div className="splash__tiles">
