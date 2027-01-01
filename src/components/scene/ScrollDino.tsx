@@ -196,7 +196,7 @@ export function ScrollDino() {
         else {
           const dist = Math.hypot(b.x - a.x, b.y - a.y);
           // Başka sayfadan gelirken (cur < 0) çömelmeden hemen zıplar: takip gecikmesiz görünsün
-          hop = { from: { x, y }, to: next, t: 0, prep: far || cur < 0 ? 0.03 : 0.14, dur: far ? Math.min(0.75, 0.4 + dist / 2400) : Math.min(0.95, Math.max(0.5, 0.45 + dist / 1400)) };
+          hop = { from: { x, y }, to: next, t: 0, prep: far || cur < 0 ? 0.03 : 0.14, dur: far ? Math.min(0.75, 0.4 + dist / 2400) : cur < 0 ? Math.min(0.5, 0.3 + dist / 2000) : Math.min(0.95, Math.max(0.5, 0.45 + dist / 1400)) };
           if (b.x - a.x) face = b.x > a.x ? 1 : -1;
           landedOn = null;
         }
@@ -303,7 +303,7 @@ export function ScrollDino() {
       const r = a.getBoundingClientRect();
       lead = { x: r.left + r.width / 2, y: r.bottom + window.scrollY };
       face = lead.x >= x ? 1 : -1;
-      hop = { from: { x, y }, to: LEAD, t: 0, prep: 0.04, dur: 0.4 };
+      hop = { from: { x, y }, to: LEAD, t: 0, prep: 0.02, dur: 0.32 };
       landedOn = null;
       clearTimeout(leadTimer);
       // Geçiş olmazsa (iptal, indirme) kaldığı yerden duraklarına döner

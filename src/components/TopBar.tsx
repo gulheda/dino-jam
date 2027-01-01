@@ -18,18 +18,19 @@ export async function TopBar() {
   return (
     <header className="topbar">
       <div className="container topbar__inner">
-        <Link href="/" className="topbar__logo" aria-label="DINO JAM ana sayfa">
+        {/* Ana sayfa tam önceden yüklenir: geçişte yükleme ekranı çıkmaz, Dino beklemeden başlığa zıplar */}
+        <Link href="/" prefetch className="topbar__logo" aria-label="DINO JAM ana sayfa">
           <Dino size={28} label="" /> DINO JAM
         </Link>
         <nav className="topbar__nav" aria-label="Ana menü">
-          {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+          {links.map(([href, label]) => <Link key={href} href={href} prefetch={href.startsWith("/#") || undefined}>{label}</Link>)}
           {logout}
         </nav>
         <Preferences />
         <details className="topbar__index">
           <summary>INDEX</summary>
           <nav aria-label="Ana menü (mobil)">
-            {links.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
+            {links.map(([href, label]) => <Link key={href} href={href} prefetch={href.startsWith("/#") || undefined}>{label}</Link>)}
             {logout}
             <Preferences />
           </nav>
