@@ -32,7 +32,12 @@ export function ScrollDino() {
     const page = document.body;
     if (!el) return;
     const landing = document.querySelector<HTMLElement>(".landing");
-    const STOPS = landing ? HOME_STOPS : PAGE_STOPS;
+    // Tam sayfa yüklemesinde (çıkış, yenileme) de kaldığı yerden devam etsin
+    if (!carry) { try { carry = JSON.parse(sessionStorage.getItem("dinoCarry") ?? "null"); } catch { carry = null; } }
+    sessionStorage.removeItem("dinoCarry");
+    // Başka sayfadan gelindiyse ana sayfada önce hero başlığına konar (gökyüzünde asılı kalmasın)
+    const carried = !!carry;
+    const STOPS = landing ? (carried ? "#hero-title, " : "") + HOME_STOPS : PAGE_STOPS;
     const root = document.documentElement;
     const body = el.querySelector<HTMLElement>(".scroll-dino__body")!;
     const motion = () => root.dataset.motion === "on";
@@ -70,18 +75,26 @@ export function ScrollDino() {
       const vh = window.innerHeight;
       let prev = -Infinity;
       const found = [...page.querySelectorAll<HTMLElement>(STOPS)].filter((s) => s.offsetParent && !s.closest(".splash, [hidden]"));
+      const pr = page.getBoundingClientRect();
       stops = found.map((s) => {
-        const { px, py } = pos(s);
+        // Hero başlığı transform ile ortalanıyor: offset zinciri bunu görmez, ekrandaki kutusu esas
+        const hr = s.id === "hero-title" ? s.getBoundingClientRect() : null;
+        const { px, py } = hr ? { px: hr.left - pr.left, py: hr.top - pr.top } : pos(s);
         const card = s.classList.contains("world");
+        const side = (!landing || s.id === "hero-title") && !card;
         let x = card ? px + s.offsetWidth / 2 : px + Math.min(s.offsetWidth - 30, 70);
-        if (!landing && !card) {
+        let onTop = !side;
+        if (side) {
           // Diğer sayfalar: başlık yazısının hemen sağına kon (üstteki küçük etiketi kapatmasın)
           const r = document.createRange(); r.selectNodeContents(s);
           const textEnd = px + (r.getBoundingClientRect().right - s.getBoundingClientRect().left);
-          x = Math.min(textEnd + 40, px + s.offsetWidth - 30);
+          x = hr ? textEnd + 44 : Math.min(textEnd + 40, px + s.offsetWidth - 30);
+          // Hero başlığının yanına sığmıyorsa (dar ekran) başlığın üstüne, son harfin üzerine konar
+          if (hr && x > page.clientWidth - 30) { x = textEnd - 30; onTop = true; }
         }
+        x = Math.min(x, page.clientWidth - 30); // dar ekranda sağdan taşmasın
         // Diğer sayfalarda başlığın yanında, yazının taban çizgisinde durur
-        const y = !landing && !card ? py + s.offsetHeight : py;
+        const y = onTop ? py : py + s.offsetHeight;
         // Aynı satırdaki kartlar sırayla gelsin: her durak en az 110 px kaydırma sonra
         const key = Math.max(y + top - vh * 0.6, prev + 110);
         prev = key;
@@ -131,14 +144,17 @@ export function ScrollDino() {
     // atlar biraz hızlanır ama hiçbir zaman ışınlanmaz.
     const ENTRY = { dx: -160, dy: -420 };
     // Ana sayfada Dino hero'dan sonra her zamanki gibi yukarıdan girer; diğer sayfalarda eski konumundan zıplar
-    let from = landing ? null : carry; carry = null;
+    let from = carry; carry = null;
     const want = () => {
       const S = window.scrollY;
       let i = -1;
       for (let k = 0; k < stops.length; k++) if (stops[k]!.key <= S) i = k;
       return i;
     };
+    const LEAD = -99; // tıklanan bağlantı
+    let lead: { x: number; y: number } | null = null;
     const spot = (i: number) => {
+      if (i === LEAD && lead) return lead;
       const first = stops[0];
       if (i < 0 || !stops[i]) {
         if (from) return { x: from.x, y: from.vy + window.scrollY };
@@ -147,7 +163,7 @@ export function ScrollDino() {
       return { x: stops[i]!.x, y: stops[i]!.y };
     };
     let cur = -1; // üzerinde durduğu durak (-1: sahnede değil)
-    let hop: { from: { x: number; y: number }; to: number; t: number; dur: number; prep: number } | null = null;
+    let hop: { from: { x: number; y: number }; to: number; t: number; dur: number; prep: number; bx?: number; by?: number } | null = null;
     let rest = 0; // konduktan sonraki kısa bekleme
     let cheerT = 0;
 
@@ -159,21 +175,31 @@ export function ScrollDino() {
       squash = Math.max(0, squash - dt * 4);
       rest = Math.max(0, rest - dt);
 
-      if (!hop && rest <= 0 && goal !== cur) {
+      if (!hop && !lead && rest <= 0 && goal !== cur) {
         const next = cur + Math.sign(goal - cur);
-        const from = { x, y };
         const a = spot(cur), b = spot(next);
-        const far = Math.abs(goal - cur) > 2;
-        const dist = Math.hypot(b.x - a.x, b.y - a.y);
-        hop = { from, to: next, t: 0, prep: far ? 0.06 : 0.14, dur: Math.min(far ? 0.55 : 0.95, Math.max(0.5, 0.45 + dist / 1400)) };
-        if (b.x - a.x) face = b.x > a.x ? 1 : -1;
-        landedOn = null;
+        if (Math.hypot(b.x - x, b.y - y) < 12) { cur = next; from = null; } // zaten orada (yenileme): yerinde zıplamasın
+        else {
+          const far = Math.abs(goal - cur) > 2;
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          // Başka sayfadan gelirken (cur < 0) çömelmeden hemen zıplar: takip gecikmesiz görünsün
+          hop = { from: { x, y }, to: next, t: 0, prep: far || cur < 0 ? 0.03 : 0.14, dur: Math.min(far ? 0.55 : 0.95, Math.max(0.5, 0.45 + dist / 1400)) };
+          if (b.x - a.x) face = b.x > a.x ? 1 : -1;
+          landedOn = null;
+        }
       }
 
       let air = false;
       if (hop) {
         hop.t += dt;
         const b = spot(hop.to);
+        // Hedef zıplarken yer değiştirdiyse (sayfa içeriği yükleme ekranından sonra geldi) ışınlanmasın:
+        // zıplamayı olduğu yerden, kalan süreyle yeniden başlat
+        if (hop.bx !== undefined && hop.by !== undefined && hop.t > hop.prep && Math.hypot(b.x - hop.bx, b.y - hop.by) > 4) {
+          const f = Math.min(1, (hop.t - dt - hop.prep) / hop.dur);
+          hop.from = { x, y }; hop.dur = Math.max(0.25, hop.dur * (1 - f)); hop.t = hop.prep;
+        }
+        hop.bx = b.x; hop.by = b.y;
         if (hop.t < hop.prep) {
           // çömelme
           x = hop.from.x; y = hop.from.y;
@@ -199,7 +225,7 @@ export function ScrollDino() {
         x += (p.x - x) * Math.min(1, dt * 6);
         y += (p.y - y) * Math.min(1, dt * 6);
       }
-      const visTarget = cur >= 0 || (hop && hop.to >= 0) || from ? 1 : 0;
+      const visTarget = cur >= 0 || (hop && hop.to >= 0) || from || lead ? 1 : 0;
       shown += (visTarget - shown) * Math.min(1, dt * 5);
 
       turn += (face - turn) * Math.min(1, dt * 10);
@@ -227,7 +253,7 @@ export function ScrollDino() {
     const hero = document.querySelector<HTMLElement>(".hero");
     let pastHero = !hero;
     const sync = () => {
-      const should = motion() && !document.hidden && pastHero;
+      const should = motion() && !document.hidden && (pastHero || carried);
       el.hidden = !motion();
       if (should && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
       if (!should && running) { running = false; cancelAnimationFrame(raf); if (!pastHero) el.style.opacity = "0"; } // fixed: hero'da ekranda asılı kalmasın
@@ -247,9 +273,30 @@ export function ScrollDino() {
     el.dataset.pose = "idle";
     sync();
 
+    // Bağlantıya tıklanınca Dino beklemeden ona zıplar; yeni sayfa gelince oradan devam eder (takip eder gibi)
+    let leadTimer = 0;
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+      if (!a || a.target || a.origin !== location.origin || a.pathname === location.pathname || !running || shown < 0.5) return;
+      const r = a.getBoundingClientRect();
+      lead = { x: r.left + r.width / 2, y: r.bottom + window.scrollY };
+      face = lead.x >= x ? 1 : -1;
+      hop = { from: { x, y }, to: LEAD, t: 0, prep: 0.04, dur: 0.4 };
+      landedOn = null;
+      clearTimeout(leadTimer);
+      // Geçiş olmazsa (iptal, indirme) kaldığı yerden duraklarına döner
+      leadTimer = window.setTimeout(() => { from = { x, vy: y - window.scrollY }; lead = null; hop = null; cur = -1; }, 4000);
+    };
+    document.addEventListener("click", onClick, true);
+    const saveCarry = () => { if (shown > 0.5 && motion()) sessionStorage.setItem("dinoCarry", JSON.stringify({ x, vy: y - window.scrollY })); };
+    window.addEventListener("pagehide", saveCarry);
+
     return () => {
       if (shown > 0.5 && motion()) carry = { x, vy: y - window.scrollY };
-      running = false; cancelAnimationFrame(raf);
+      running = false; cancelAnimationFrame(raf); clearTimeout(leadTimer);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("pagehide", saveCarry);
       window.removeEventListener("scroll", revealRest);
       io.disconnect(); heroIo.disconnect(); ro.disconnect(); mo.disconnect();
       document.removeEventListener("visibilitychange", onVis);
